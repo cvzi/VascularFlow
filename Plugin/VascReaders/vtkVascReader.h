@@ -1,20 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#ifndef vtkIsotropicRemeshingFilter_h
-#define vtkIsotropicRemeshingFilter_h
+#ifndef vtkVascReader_h
+#define vtkVascReader_h
 // Gives access to macros for communication with the UI
 #include "vtkFiltersCoreModule.h"
 #include "vtkGeometryFilter.h"
-#ifndef CGAL_ISOTROPIC_REMESHING_NO_MODULE
-#  include "IsotropicRemeshingFiltersModule.h"
-#endif
 
 // Inherit from the desired filter
-class ISOTROPICREMESHINGFILTERS_EXPORT vtkIsotropicRemeshingFilter : public vtkGeometryFilter
+class vtkVascReader : public vtkGeometryFilter
 {
 public:
   // VTK requirements
-  static vtkIsotropicRemeshingFilter* New();
-  vtkTypeMacro(vtkIsotropicRemeshingFilter, vtkGeometryFilter);
+  static vtkVascReader* New();
+  vtkTypeMacro(vtkVascReader, vtkGeometryFilter);
   // Prints the values of the specific data
   void PrintSelf(ostream& os, vtkIndent indent) override;
 
@@ -35,8 +32,8 @@ public:
   int FillOutputPortInformation(int, vtkInformation *info)override;
 
 protected:
-  vtkIsotropicRemeshingFilter();
-  virtual ~vtkIsotropicRemeshingFilter(){}
+  vtkVascReader();
+  virtual ~vtkVascReader(){}
 
   // Computes the bbox's diagonal length to set the default target edge length.
   int RequestInformation(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
@@ -48,7 +45,7 @@ private:
   int MainIterations;
 
   // needed but not implemented
-  vtkIsotropicRemeshingFilter(const vtkIsotropicRemeshingFilter&);
-  void operator=(const vtkIsotropicRemeshingFilter&);
+  vtkVascReader(const vtkVascReader&);
+  void operator=(const vtkVascReader&);
 };
 #endif

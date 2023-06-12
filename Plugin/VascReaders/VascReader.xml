@@ -1,6 +1,6 @@
 <ServerManagerConfiguration>
   <ProxyGroup name="filters">
-    <SourceProxy name="IsotropicRemeshingFilter" class="vtkIsotropicRemeshingFilter" label="CGAL Isotropic Remeshing">
+    <SourceProxy name="VascReader" class="vtkVascReader" label="My Vasc reader label">
     <Documentation
       short_help="Remeshes datasets."
       long_help="Remeshes a dataset.">

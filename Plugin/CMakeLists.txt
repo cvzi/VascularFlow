@@ -5,18 +5,18 @@ set(BUILD_SHARED_LIBS TRUE)
 #in the UI
 if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)
   ## ParaView 5.6
-    add_subdirectory(IsotropicRemeshingFilters)
+    add_subdirectory(VascReaders)
 else()
   ## ParaView 6.x
   vtk_module_scan(
-    MODULE_FILES      "${CMAKE_CURRENT_SOURCE_DIR}/IsotropicRemeshingFilters/vtk.module"
-    REQUEST_MODULES   IsotropicRemeshingFilters
+    MODULE_FILES      "${CMAKE_CURRENT_SOURCE_DIR}/VascReaders/vtk.module"
+    REQUEST_MODULES   VascReaders
     PROVIDES_MODULES  provided_modules)
   
   vtk_module_build(MODULES ${provided_modules})
   
-  paraview_add_plugin(IsotropicRemeshingFilter
+  paraview_add_plugin(VascReader
     VERSION "1.0"
-    MODULES IsotropicRemeshingFilters)
+    MODULES VascReaders)
 endif()
 

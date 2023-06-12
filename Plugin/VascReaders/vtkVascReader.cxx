@@ -2,7 +2,7 @@
 #include <ostream>
 #include <sstream>
 #include "vtkInformationVector.h"
-#include "vtkIsotropicRemeshingFilter.h"
+#include "vtkVascReader.h"
 #include "vtkPolyData.h"
 #include "vtkInformation.h"
 #include <CGAL/Surface_mesh.h>
@@ -10,7 +10,7 @@
 #include <CGAL/Polygon_mesh_processing/remesh.h>
 
 // Declare the plugin
-vtkStandardNewMacro(vtkIsotropicRemeshingFilter);
+vtkStandardNewMacro(vtkVascReader);
 
 namespace PMP = CGAL::Polygon_mesh_processing;
 // Useful typedefs
@@ -27,7 +27,7 @@ typedef boost::graph_traits<SM>::halfedge_descriptor              halfedge_descr
 // Constructor
 // Fills the number of input and output objects.
 // Initializes the members that need it.
-vtkIsotropicRemeshingFilter::vtkIsotropicRemeshingFilter()
+vtkVascReader::vtkVascReader()
 {
   SetNumberOfInputPorts(1);
   SetNumberOfOutputPorts(1);
@@ -38,7 +38,7 @@ vtkIsotropicRemeshingFilter::vtkIsotropicRemeshingFilter()
 // Creates CGAL::Surface_mesh from vtkPolydata
 // Calls the CGAL::isotropic_remeshing algorithm
 // Fills the output vtkPolyData from the result.
-int vtkIsotropicRemeshingFilter::RequestData(vtkInformation *,
+int vtkVascReader::RequestData(vtkInformation *,
                                              vtkInformationVector **inputVector,
                                              vtkInformationVector *outputVector)
 {
@@ -144,7 +144,7 @@ int vtkIsotropicRemeshingFilter::RequestData(vtkInformation *,
 }
 
 // ----------------------------------------------------------------------------
-void vtkIsotropicRemeshingFilter::PrintSelf(std::ostream& os,
+void vtkVascReader::PrintSelf(std::ostream& os,
                                             vtkIndent indent)
 {
   this->Superclass::PrintSelf(os,indent);
@@ -154,7 +154,7 @@ void vtkIsotropicRemeshingFilter::PrintSelf(std::ostream& os,
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::FillInputPortInformation(int vtkNotUsed(port),
+int vtkVascReader::FillInputPortInformation(int vtkNotUsed(port),
                                                           vtkInformation* info)
 {
   info->Set(vtkAlgorithm::INPUT_REQUIRED_DATA_TYPE(), "vtkPolyData");
@@ -162,7 +162,7 @@ int vtkIsotropicRemeshingFilter::FillInputPortInformation(int vtkNotUsed(port),
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::FillOutputPortInformation(int,
+int vtkVascReader::FillOutputPortInformation(int,
                                                            vtkInformation *info)
 {
   // Always returns a vtkPolyData
@@ -171,7 +171,7 @@ int vtkIsotropicRemeshingFilter::FillOutputPortInformation(int,
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::RequestInformation(vtkInformation *,
+int vtkVascReader::RequestInformation(vtkInformation *,
                                                     vtkInformationVector ** inputVector,
                                                     vtkInformationVector *outputVector)
 {

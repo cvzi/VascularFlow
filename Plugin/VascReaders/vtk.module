@@ -1,5 +1,5 @@
 NAME
-  IsotropicRemeshingFilters
+  VascReaders
 DEPENDS
   VTK::FiltersCore
   VTK::FiltersGeometry

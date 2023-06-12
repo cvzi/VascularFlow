@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.1...3.13 FATAL_ERROR)
-project(CGAL_Isotropic_remeshing_filter)
+project(Vasc_Reader)
 #If the plugin is used internally (inside Paraview's source directory),
 #then we don't need to call find_package.
 if (NOT ParaView_BINARY_DIR)
@@ -26,7 +26,7 @@ else()
   # --------------------
   #  `paraview_plugin_build` uses `add_subdirectory` so it has to be in a sub-directory
   paraview_plugin_scan(
-    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/IsotropicRemeshingFilter.plugin"
+    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/VascReader.plugin"
     ENABLE_BY_DEFAULT ON
     HIDE_PLUGINS_FROM_CACHE ON
     PROVIDES_PLUGINS  plugins

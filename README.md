@@ -48,19 +48,19 @@ In our case, the filter must implement the following methods to interact with th
 
 #### Header File
 ```c++
-#ifndef vtkIsotropicRemeshingFilter_h
-#define vtkIsotropicRemeshingFilter_h
+#ifndef vtkVascReader_h
+#define vtkVascReader_h
 // Gives access to macros for communication with the UI
 #include "vtkFiltersCoreModule.h" 
 #include "vtkGeometryFilter.h"
 
 // Inherit from the desired filter
-class vtkIsotropicRemeshingFilter : public vtkGeometryFilter
+class vtkVascReader : public vtkGeometryFilter
 {
 public:
   // VTK requirements
-  static vtkIsotropicRemeshingFilter* New();
-  vtkTypeMacro(vtkIsotropicRemeshingFilter, vtkGeometryFilter);
+  static vtkVascReader* New();
+  vtkTypeMacro(vtkVascReader, vtkGeometryFilter);
   // Prints the values of the specific data
   void PrintSelf(ostream& os, vtkIndent indent) override;
 
@@ -81,8 +81,8 @@ public:
   int FillOutputPortInformation(int, vtkInformation *info)override;
 
 protected:
-  vtkIsotropicRemeshingFilter();
-  ~vtkIsotropicRemeshingFilter(){}
+  vtkVascReader();
+  ~vtkVascReader(){}
 
   // Computes the bbox's diagonal length to set the default target edge length.
   int RequestInformation(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
@@ -94,8 +94,8 @@ private:
   int MainIterations;
   
   // needed but not implemented
-  vtkIsotropicRemeshingFilter(const vtkIsotropicRemeshingFilter&);
-  void operator=(const vtkIsotropicRemeshingFilter&);
+  vtkVascReader(const vtkVascReader&);
+  void operator=(const vtkVascReader&);
 };
 #endif
 
@@ -106,7 +106,7 @@ private:
 #include <ostream>
 #include <sstream>
 #include "vtkInformationVector.h"
-#include "vtkIsotropicRemeshingFilter.h"
+#include "vtkVascReader.h"
 #include "vtkPolyData.h"
 #include "vtkInformation.h"
 #include <CGAL/Surface_mesh.h>
@@ -114,7 +114,7 @@ private:
 #include <CGAL/Polygon_mesh_processing/remesh.h>
 
 // Declare the plugin
-vtkStandardNewMacro(vtkIsotropicRemeshingFilter);
+vtkStandardNewMacro(vtkVascReader);
 
 namespace PMP = CGAL::Polygon_mesh_processing;
 // Useful typedefs
@@ -131,7 +131,7 @@ typedef boost::graph_traits<SM>::halfedge_descriptor              halfedge_descr
 // Constructor
 // Fills the number of input and output objects.
 // Initializes the members that need it.
-vtkIsotropicRemeshingFilter::vtkIsotropicRemeshingFilter()
+vtkVascReader::vtkVascReader()
 {
   SetNumberOfInputPorts(1);
   SetNumberOfOutputPorts(1);
@@ -142,7 +142,7 @@ vtkIsotropicRemeshingFilter::vtkIsotropicRemeshingFilter()
 // Creates CGAL::Surface_mesh from vtkPolydata
 // Calls the CGAL::isotropic_remeshing algorithm
 // Fills the output vtkPolyData from the result.
-int vtkIsotropicRemeshingFilter::RequestData(vtkInformation *,
+int vtkVascReader::RequestData(vtkInformation *,
                                              vtkInformationVector **inputVector,
                                              vtkInformationVector *outputVector)
 {
@@ -248,7 +248,7 @@ int vtkIsotropicRemeshingFilter::RequestData(vtkInformation *,
 }
 
 // ----------------------------------------------------------------------------
-void vtkIsotropicRemeshingFilter::PrintSelf(std::ostream& os, 
+void vtkVascReader::PrintSelf(std::ostream& os, 
                                             vtkIndent indent)
 {
   this->Superclass::PrintSelf(os,indent);
@@ -258,7 +258,7 @@ void vtkIsotropicRemeshingFilter::PrintSelf(std::ostream& os,
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::FillInputPortInformation(int vtkNotUsed(port),
+int vtkVascReader::FillInputPortInformation(int vtkNotUsed(port),
                                                           vtkInformation* info)
 {
   info->Set(vtkAlgorithm::INPUT_REQUIRED_DATA_TYPE(), "vtkPolyData");
@@ -266,7 +266,7 @@ int vtkIsotropicRemeshingFilter::FillInputPortInformation(int vtkNotUsed(port),
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::FillOutputPortInformation(int,
+int vtkVascReader::FillOutputPortInformation(int,
                                                            vtkInformation *info)
 {
   // Always returns a vtkPolyData
@@ -275,7 +275,7 @@ int vtkIsotropicRemeshingFilter::FillOutputPortInformation(int,
 }
 
 // ------------------------------------------------------------------------------
-int vtkIsotropicRemeshingFilter::RequestInformation(vtkInformation *,
+int vtkVascReader::RequestInformation(vtkInformation *,
                                                     vtkInformationVector ** inputVector,
                                                     vtkInformationVector *outputVector)
 {
@@ -308,7 +308,7 @@ The XML file is used to configure the widget in the UI. This is where we define 
 ```xml
 <ServerManagerConfiguration>
   <ProxyGroup name="filters">
-    <SourceProxy name="IsotropicRemeshingFilter" class="vtkIsotropicRemeshingFilter" label="Isotropic Remeshing">
+    <SourceProxy name="VascReader" class="vtkVascReader" label="Isotropic Remeshing">
     <Documentation
       short_help="Remeshes datasets."
       long_help="Remeshes a dataset.">
@@ -376,7 +376,7 @@ On the CMake side, the most important thing is the `ADD_PARAVIEW_PLUGIN` macro. 
 
 ```cmake
 cmake_minimum_required(VERSION 3.1 FATAL_ERROR)
-project(CGAL_Isotropic_remeshing_filter)
+project(Vasc_Reader)
 #If the plugin is used internally (inside Paraview's source directory),
 #then we don't need to call find_package.
 if (NOT ParaView_BINARY_DIR)
@@ -396,16 +396,16 @@ if(ParaView_FOUND)
   #Paraview's macro to add the plugin. It takes care of all the vtk 
   #and paraview parts of the process, like link and integration
   #in the UI
-  ADD_PARAVIEW_PLUGIN(IsotropicRemeshingFilter "1.0"
-    SERVER_MANAGER_XML IsotropicRemeshingFilter.xml
-    SERVER_MANAGER_SOURCES vtkIsotropicRemeshingFilter.cxx)
+  ADD_PARAVIEW_PLUGIN(VascReader "1.0"
+    SERVER_MANAGER_XML VascReader.xml
+    SERVER_MANAGER_SOURCES vtkVascReader.cxx)
 else()
   message("WARNING : The Paraview plugins need Paraview, so they won't be compiled.")
 endif(ParaView_FOUND)
 # Link with CGAL
 if(CGAL_FOUND)
   if(ParaView_FOUND)
-    target_link_libraries(IsotropicRemeshingFilter LINK_PRIVATE
+    target_link_libraries(VascReader LINK_PRIVATE
       CGAL::CGAL 
       ${Boost_LIBRARIES})
   endif(ParaView_FOUND)
