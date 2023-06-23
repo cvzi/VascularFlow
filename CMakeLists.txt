@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.1...3.13 FATAL_ERROR)
 project(Vasc_Reader)
+enable_language(CXX)
+
 #If the plugin is used internally (inside Paraview's source directory),
 #then we don't need to call find_package.
 if (NOT ParaView_BINARY_DIR)

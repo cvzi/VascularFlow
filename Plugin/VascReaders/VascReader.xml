@@ -1,6 +1,6 @@
 <ServerManagerConfiguration>
-  <ProxyGroup name="filters">
-    <SourceProxy name="VascReader" class="vtkVascReader" label="My Vasc reader label">
+  <ProxyGroup name="sources">
+    <SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HD5 reader">
     <Documentation
       short_help="Remeshes datasets."
       long_help="Remeshes a dataset.">
@@ -8,25 +8,31 @@
       as input, and returns a PolyData containing the remeshed input.
     </Documentation>
 <!-- Dialog to choose the input -->
-      <InputProperty
-        name="Mesh"
-        port_index="0"
-        command="SetInputConnection">
-        <ProxyGroupDomain name="groups">
-          <Group name="sources"/>
-          <Group name="filters"/>
-        </ProxyGroupDomain>
-        <DataTypeDomain name="input_type">
-          <DataType value="vtkPolyData"/>
-        </DataTypeDomain>
-        <Documentation>
-          The input Meshes.
-        </Documentation>
-      </InputProperty>
+      <StringVectorProperty
+          name="FileName"
+          animateable="0"
+          command="SetFileName"
+          number_of_elements="1">
+          <FileListDomain name="files"/>
+          <Documentation>
+            This property specifies the file name for the Vasc reader.
+          </Documentation>
+      </StringVectorProperty>
 <!-- Elements of configuration of the filter -->
+      <IntVectorProperty name="BucketSize"
+        command="SetBucketSize"
+        label="Bucket size"
+        number_of_elements="1"
+        default_values="10">
+        <Documentation>
+          Maximum number of points per octree leaf cell.
+        </Documentation>
+      </IntVectorProperty>
+
+
       <DoubleVectorProperty name="Length"
         command="SetLength"
-        label="Target Edge Length"
+        label="Example: Target Edge Length"
         number_of_elements="1"
         default_values="0"
         information_property="LengthInfo"
@@ -43,7 +49,7 @@
       </DoubleVectorProperty>
       <IntVectorProperty name="MainIterations"
         command="SetMainIterations"
-        label="#Main Iterations"
+        label="Example: #Main Iterations"
         number_of_elements="1"
         default_values="1">
         <Documentation>
@@ -52,9 +58,10 @@
           to generate a smooth mesh with a prescribed edge length).
         </Documentation>
       </IntVectorProperty>
-      <!-- Show in the Filters menu under "CGAL"-->
+      <!-- Show in the Filters menu under "HDF5"-->
       <Hints>
-        <ShowInMenu category="CGAL" />
+       <ReaderFactory extensions="hdf5 h5"
+                      file_description="Hierarchical Data Format 5" />
       </Hints>
     </SourceProxy>
   </ProxyGroup>

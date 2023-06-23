@@ -1,4 +1,11 @@
+enable_language(CXX)
+
 find_package(CGAL REQUIRED)
+find_package(HDF5 REQUIRED COMPONENTS C HL)
+
+include_directories(${HDF5_INCLUDE_DIR})
+
+include( ${CGAL_USE_FILE} )
 
 #Paraview's macro to add the plugin. It takes care of all the vtk
 #and paraview parts of the process, like link and integration
@@ -6,14 +13,23 @@ find_package(CGAL REQUIRED)
 
 ## ParaView 6.0 or later
 set(classes
-  vtkVascReader)
+  vtkVascReader
+  VascCache)
+
+set(private_headers
+  VascCache.h
+  myTypes.h)
 
 vtk_module_add_module(VascReaders FORCE_STATIC
-  CLASSES ${classes})
+  CLASSES ${classes}
+  PRIVATE_HEADERS ${private_headers})
 
 paraview_add_server_manager_xmls(
   XMLS  VascReader.xml)
 
 # Link with CGAL
-target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
+target_link_libraries(VascReaders PRIVATE CGAL::CGAL HDF5::HDF5)
+
+
+target_compile_features(VascReaders PRIVATE cxx_std_17)
 
