@@ -1,0 +1,153 @@
+<ServerManagerConfiguration>
+  <ProxyGroup name="sources">
+    <SourceProxy name="VascularOctree" class="vtkVascularOctree" label="Vascular Octree from HDF5">
+      <Documentation short_help="Read HDF5 vascular data sets" long_help="Generates an octree to view large vascular networks">
+        This plugin generates an octree from a vascular network from an HDF5 file.
+        It outputs an unstructured grid with the octree and a polydata with the edges of the vascular network.
+      </Documentation>
+      <!-- Dialog to choose the input -->
+      <StringVectorProperty name="FileName" animateable="0" command="SetFileName" number_of_elements="1">
+        <FileListDomain name="files"/>
+        <Documentation>
+          Filename of the HDF5 vascular dataset to read.
+        </Documentation>
+      </StringVectorProperty>
+      <!-- Elements of configuration of the filter -->
+      <IntVectorProperty name="BucketSize" command="SetBucketSize" label="Bucket size" number_of_elements="1" panel_visibility="default" default_values="0">
+        <IntRangeDomain max="100000" min="0" name="range" />
+        <Documentation>
+          Maximum number of points per octree leaf cell.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty name="MinOctreeLevels" command="SetMinOctreeLevels" default_values="1" label="Min. depth level" number_of_elements="1" panel_visibility="default">
+        <IntRangeDomain max="10" min="1" name="range" />
+        <Documentation>
+          Set the minimum depth level for the leaf nodes.
+          If set to 1, then only the bucket size is used to determine the octree depth.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty command="SetScalarFilterEnabled" label="Filter by value" default_values="0" name="ScalarFilterEnabled" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          Filter the octree with an interval query.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty command="SetPercentageFilterEnabled" label="Filter by percent" default_values="0" name="PercentageFilterEnabled" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          Filter the octree with an interval query.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty command="SetScalarFilterInverted" label="Invert" default_values="0" name="ScalarFilterInverted" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          Invert the interval query selection.
+        </Documentation>
+      </IntVectorProperty>
+      <DoubleVectorProperty name="ScalarRange" label="Value (min/max):" command="SetScalarRange" number_of_elements="2" default_values="-20.0 20.0">
+        <DoubleRangeDomain name="range"/>
+        <Hints>
+          <MinimumLabel text="Min. Limit"/>
+          <MaximumLabel text="Max. Limit" />
+        </Hints>
+
+      </DoubleVectorProperty>
+
+      <StringVectorProperty name="ScalarSelectionArrayInfo" information_only="1">
+        <ArraySelectionInformationHelper attribute_name="ScalarSelection" />
+      </StringVectorProperty>
+
+
+      <StringVectorProperty name="ScalarSelectionArrayStatus" command="SetScalarSelectionArrayStatus" number_of_elements="2" repeat_command="1" number_of_elements_per_command="2" element_types="2 0" information_property="ScalarSelectionArrayInfo" label="Filter by">
+        <ArraySelectionDomain name="array_list">
+          <RequiredProperties>
+            <Property name="ScalarSelectionArrayInfo" function="ArrayList" />
+          </RequiredProperties>
+        </ArraySelectionDomain>
+        <Documentation>
+          This property contains a list of the available scalar arrays.
+        </Documentation>
+      </StringVectorProperty>
+
+
+      <IntVectorProperty name="MaxOctreeLevelsToDisplay" command="SetMaxOctreeLevelsToDisplay" default_values="0" label="Max. octree level" number_of_elements="1" panel_visibility="default">
+        <IntRangeDomain max="20" min="0" name="range" />
+        <Documentation>
+          This property indicates the deepest level of the octree to be displayed.
+          If the level is set to 0, the full octree is displayed.
+        </Documentation>
+      </IntVectorProperty>
+
+      <IntVectorProperty command="SetShowEdgesEnabled" label="Show edges" default_values="0" name="ShowEdgesEnabled" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          Show the edges from the vascular network.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty name="ShowEdgesLevel" command="SetShowEdgesLevel" default_values="3" label="Show edges until octree level" number_of_elements="1" panel_visibility="default">
+        <IntRangeDomain max="30" min="0" name="range" />
+        <Documentation>
+          Show edges for the specified range of octree levels.
+        </Documentation>
+      </IntVectorProperty>
+
+      <IntVectorProperty name="SubtreeEnabled" command="SetSubtreeEnabled" label="Show only a subtree" default_values="0" number_of_elements="1" panel_visibility="advanced">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          Show the subtree that contains the specified point.
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty name="SubtreeLevel" command="SetSubtreeLevel" label="Parents" default_values="3" number_of_elements="1" panel_visibility="advanced">
+        <IntRangeDomain max="30" min="1" name="range" />
+        <Documentation>
+          Show this number of parents of the subtree that contains the specified point.
+        </Documentation>
+      </IntVectorProperty>
+      <StringVectorProperty name="SubtreePoint" command="SetSubtreePoint" label="Subtree Point" number_of_elements="1" default_values="0.0634123,0.18927,0.0534191" panel_visibility="advanced">
+        <Documentation>
+          Show the substree that contains this point
+        </Documentation>
+      </StringVectorProperty>
+
+      <StringVectorProperty name="FakePoint" command="SetFakePoint" number_of_elements="1" label="Move octree" default_values="1.0,0.6,0.6" panel_visibility="advanced">
+        <Documentation>
+          Add a fake point to the octree to move the octree away from the coordinate axes.
+        </Documentation>
+      </StringVectorProperty>
+
+      <OutputPort index="0" name="Octree" />
+      <OutputPort index="1" name="Edges" />
+      <Hints>
+        <!-- Show in the Filters menu under "HDF5"-->
+        <ReaderFactory extensions="hdf5 h5" file_description="Vascular dataset (Hierarchical Data Format 5)" />
+        <View type="RenderView" port="0" />
+        <View type="None" port="1" />
+
+
+      </Hints>
+
+
+      <!-- Group related properties together-->
+      <PropertyGroup label="Interval Query">
+        <Property name="ScalarFilterEnabled"/>
+        <Property name="PercentageFilterEnabled"/>
+        <Property name="ScalarFilterInverted"/>
+        <Property name="ScalarSelectionArrayStatus" />
+        <Property name="ScalarRange"/>
+      </PropertyGroup>
+
+      <PropertyGroup label="Display Options">
+        <Property name="ShowEdgesEnabled"/>
+        <Property name="ShowEdgesLevel"/>
+        <Property name="MaxOctreeLevelsToDisplay"/>
+      </PropertyGroup>
+
+      <PropertyGroup label="Subtree Selection">
+        <Property name="SubtreeEnabled"/>
+        <Property name="SubtreeLevel"/>
+        <Property name="SubtreePoint"/>
+      </PropertyGroup>
+
+    </SourceProxy>
+  </ProxyGroup>
+</ServerManagerConfiguration>

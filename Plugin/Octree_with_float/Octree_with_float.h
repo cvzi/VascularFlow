@@ -1,16 +1,6 @@
-#ifndef CGALTYPES_H
-#define CGALTYPES_H
 
-#include <CGAL/Simple_cartesian.h>
-#include <CGAL/Box_intersection_d/Box_d.h>
-#include <CGAL/Box_intersection_d/Box_traits_d.h>
-#include <CGAL/box_intersection_d.h>
-#include <CGAL/Octree.h>
-#include <CGAL/Point_set_3.h>
-#include <CGAL/Point_set_3/IO.h>
-#include <CGAL/Orthtree/Node.h>
 
-// Useful typedefs
+
 typedef CGAL::Simple_cartesian<float> K;
 typedef K::FT FT;
 typedef K::Point_3 Point;
@@ -24,11 +14,17 @@ typedef Point_set::Point_map Point_map;
 typedef CGAL::Bbox_3 Bbox;
 
 typedef std::list<Segment>::iterator Iterator;
+typedef CGAL::AABB_segment_primitive<K, Iterator> Primitive;
+typedef CGAL::AABB_traits<K, Primitive> Traits;
+typedef CGAL::AABB_tree<Traits> Tree;
 typedef CGAL::Octree<K, Point_set, Point_map> Octree;
 typedef Octree::Node Node;
 typedef Octree::Node::Global_coordinates Global_coordinates;
 typedef Octree::Node::Local_coordinates Local_coordinates;
 typedef Octree::Node::Adjacency Adjacency;
+
+
+
 
 struct Vertex
 {
@@ -39,6 +35,9 @@ struct NodeId
 {
 	std::uint32_t x, y, z, d;
 };
+
+
+NodeId nodeId(Node const&);
 
 namespace std {
 	template<> struct hash<::Vertex> : boost::hash<::Vertex> {};
@@ -51,7 +50,6 @@ using vertex_map = std::unordered_map<Vertex, Point>;
 //using node_seg_map = std::unordered_map<Global_coordinates, std::list<Segment*>>;
 using node_seg_map = std::unordered_map<NodeId, std::list<Segment*>>;
 
+int main(int, char* []);
+Node makeIntersectionsVtk(Node, bool, Octree*, node_seg_map*, vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkUnstructuredGrid>);
 
-
-
-#endif

@@ -1,8 +1,10 @@
 NAME
-  VascReaders
+  VascularFlow
 DEPENDS
   VTK::FiltersCore
-  VTK::FiltersGeometry
+  VTK::hdf5
+
 PRIVATE_DEPENDS
   VTK::CommonCore
-
+  VTK::CommonDataModel
+  VTK::vtksys

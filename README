@@ -1,0 +1,44 @@
+VascularFlow – ParaView Plugin for Vascular Network Visualization
+=================================================================
+
+A longer version of this README with full instructions, screenshots, and links is available in README.md.
+
+This ParaView plugin reads vascular network data from HDF5 files and generates an octree representation for visualization.
+
+
+Requirements
+------------
+- CMake 3.11 or newer
+- Boost 1.71 or newer
+- CGAL 5.3 or newer
+- ParaView (tested with 5.6 and 5.11)
+- HDF5 (included with ParaView)
+- C++17 compiler (GCC ≥ 9)
+
+
+Build Instructions
+------------------
+1. Build ParaView from source if not already available.
+2. Configure the plugin with CMake, specifying the paths to CGAL and ParaView:
+   cmake -DCGAL_DIR=<path-to-CGAL> -DParaView_DIR=<path-to-Paraview> <path-to-plugin>
+   make
+3. Optionally set USE_DOUBLE_PRECISION=ON for double-precision builds.
+
+
+Loading the Plugin in ParaView
+------------------------------
+1. Open ParaView.
+2. Go to Tools --> Manage Plugins --> Load New.
+3. Select the compiled plugin from
+   bin/paraview-<version>/plugins/VascularOctree/Release/
+4. Open an HDF5 dataset and click Apply to generate the octree.
+
+
+Plugin Parameters
+-----------------
+- Bucket size: Maximum number of vertices per leaf cell.
+- Min. depth level: Minimum octree level for leaves.
+- Filter by value / percent: Apply value-based filtering with interval queries.
+- Max. octree level: Limit displayed depth.
+- Show edges until level: Display vascular edges up to a certain depth.
+- Subtree selection: Show only part of the octree containing a given point.
