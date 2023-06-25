@@ -23,7 +23,7 @@ jobs:
     steps:
 
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
       with:
         path: 'source'
         fetch-depth: 0
@@ -33,10 +33,22 @@ jobs:
       working-directory: ${{github.workspace}}
       run: mkdir build
 
-    - name: Install CGAL and hdf5
+    - name: Install CGAL
       run: |
-        apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 42D5A192B819C5DA
-        apt update && apt install -y libcgal-dev libhdf5-dev
+        apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 1A127079A92F09ED
+        apt update && apt install -y libcgal-dev
+
+    - name: Update CGAL
+      run: |
+        wget https://archive.ubuntu.com/ubuntu/pool/universe/c/cgal/libcgal-dev_5.6-1build3_amd64.deb
+        apt install -y ./libcgal-dev_5.6-1build3_amd64.deb
+        
+    - name: gcc version
+      run: |
+        gcc --version
+        g++ --version
+        /sbin/ldconfig -p | grep stdc++
+        dpkg -s libboost-dev | grep 'Version'
 
     - name: Configure
       working-directory: ${{github.workspace}}/build
@@ -49,3 +61,8 @@ jobs:
     - name: Test
       working-directory: ${{github.workspace}}/build
       run: xvfb-run ctest -j 2 --output-on-failure || xvfb-run ctest -j 1 --rerun-failed -VV
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: build-${{ matrix.paraview_version }}
+        path: ${{github.workspace}}/build

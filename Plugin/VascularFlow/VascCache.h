@@ -1,15 +1,13 @@
 #ifndef VASCCACHE_H
 #define VASCCACHE_H
 
-#include "myTypes.h"
-
 #include <vtkPoints.h>
 #include <vtkNew.h>
-#include <vtkFloatArray.h>
 #include <vtkIntArray.h>
 #include <vtkCellArray.h>
+#include <vtk_hdf5.h>
 
-typedef K::Segment_3 Segment;
+#include "myTypes.h"
 
 class VascCache
 {
@@ -21,41 +19,40 @@ public:
 	char* GetFileName();
 	void SetFileName(char* newFileName);
 	void SetBucketSize(int newBucketSize);
+	void SetMinOctreeLevels(int newMinOctreeLevels);
 
 	// File specific data
-
 	std::vector<Segment> segments;
 	Point_set points;
-	float* radius, *flow_healthy, *flow_damaged;
+	Real* radius, *flow_healthy, *flow_damaged, *radii_damaged;
+	hsize_t rows;
+
 
 	// Octree specific data
-
 	Octree* octree;
 
 	// Cell specific data
+	int number_of_leaves;
+	MapNodeIdToNodeData node_data_map;
+	MapNodeIdToNodeMinMax node_min_max_map;
 
-	vtkNew<vtkCellArray> all_cells;
-	vtkNew<vtkPoints> all_vtk_points;
-
-	vtkNew<vtkFloatArray> healthy_flow_cell_array;
-	vtkNew<vtkFloatArray> damaged_flow_cell_array;
-	vtkNew<vtkFloatArray> changed_flow_cell_array;
-	vtkNew<vtkIntArray> segment_count_cell_array;
-	vtkNew<vtkIntArray> depth_cell_array;
-
-
+	void SetCacheFilled();
 	bool ShouldReloadOctree();
 	bool ShouldReloadCells();
+	void ResetFileCompletely();
 
+	boost::shared_ptr<NodeData> get_from_octree_cell(Node const& node);
+	boost::shared_ptr<NodeMinMax> get_cell_min_max(Node const& node);
 private:
 	int BucketSize;
+	int MinOctreeLevels;
 	char* FileName;
 
 	bool shouldReloadOctree;
-	bool shoudReloadCells;
+	bool shouldReloadCells;
 
 
 	void ResetOctreeCellsOnly();
-	void ResetOctreeCompletly();
+
 };
 #endif

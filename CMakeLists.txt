@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.1...3.13 FATAL_ERROR)
-project(Vasc_Reader)
+cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
+project(Vascular_Octree)
 enable_language(CXX)
 
 #If the plugin is used internally (inside Paraview's source directory),
@@ -12,6 +12,16 @@ include(GNUInstallDirs)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
+
+
+# Use float or double
+option(USE_DOUBLE_PRECISION "Use double precision (Real=double, VtkRealArray=vtkDoubleArray)" OFF)
+if(USE_DOUBLE_PRECISION)
+    add_compile_definitions(USE_DOUBLE_PRECISION)
+endif()
+
+
+
 
 message("ParaView version: ${ParaView_VERSION}")
 
@@ -28,7 +38,7 @@ else()
   # --------------------
   #  `paraview_plugin_build` uses `add_subdirectory` so it has to be in a sub-directory
   paraview_plugin_scan(
-    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/VascReader.plugin"
+    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/VascularOctree.plugin"
     ENABLE_BY_DEFAULT ON
     HIDE_PLUGINS_FROM_CACHE ON
     PROVIDES_PLUGINS  plugins
