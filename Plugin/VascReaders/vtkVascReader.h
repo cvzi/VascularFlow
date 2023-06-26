@@ -47,7 +47,7 @@ public:
 
 protected:
 	vtkVascReader();
-	virtual ~vtkVascReader() {}
+	~vtkVascReader();
 
 	// Computes the bbox's diagonal length to set the default target edge length.
 	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*);

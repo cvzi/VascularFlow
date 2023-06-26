@@ -227,6 +227,15 @@ vtkVascReader::vtkVascReader() : Cache()
 	SetNumberOfOutputPorts(1);
 }
 
+// -----------------------------------------------------------------------------
+// Destructor
+// Deletes the cache
+vtkVascReader::~vtkVascReader()
+{
+	Cache.ResetFileCompletely();
+}
+
+
 // ----------------------------------------------------------------------------
 // Gets the input
 // Creates CGAL::Surface_mesh from vtkPolydata
@@ -608,6 +617,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		intersectionDataList.clear();
 	}
+	Cache.SetCacheFilled();
 
 	// Generate unstructrured grid with octree-cell-hexahedrons and cell data
 	vtkWarningWithObjectMacro(this, << "Generate unstructrured grid with octree-cell-hexahedrons and cell data");
@@ -627,6 +637,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	segment_count_cell_array->SetName("Segment Count");
 	depth_cell_array->SetName("Octree depth");
 
+	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
+	float cell_volume, cell_changed_flow;
+	CGAL::Bbox_3 bbox;
+	std::vector<std::array<float, 3>> pointCoordinates;
+
 	int leaf_counter = 0;
 	for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 		leaf_counter++;
@@ -644,16 +659,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			continue;
 		}
 
-		auto bbox = Cache.octree->bbox(leaf);
+		bbox = Cache.octree->bbox(leaf);
 
-		float cell_volume = volume(bbox);
+		cell_volume = volume(bbox);
 
-		float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
+		cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
 
 
 		// Hexahedron
-		float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
-
 		box_x0 = bbox.xmin();
 		box_y0 = bbox.ymin();
 		box_z0 = bbox.zmin();
@@ -661,7 +674,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		box_y1 = bbox.ymax();
 		box_z1 = bbox.zmax();
 
-		std::vector<std::array<float, 3>> pointCoordinates;
+		pointCoordinates.clear();
 		pointCoordinates.push_back({ {box_x0, box_y0, box_z0} }); // Face 1
 		pointCoordinates.push_back({ {box_x1, box_y0, box_z0} });
 		pointCoordinates.push_back({ {box_x1, box_y1, box_z0} });
@@ -675,7 +688,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		// Create a hexahedron from the points.
 		vtkNew<vtkHexahedron> hex;
 
-		for (auto i = 0; i < pointCoordinates.size(); ++i)
+		for (int i = 0; i < pointCoordinates.size(); ++i)
 		{
 			all_vtk_points->InsertNextPoint(pointCoordinates[i].data());
 			hex->GetPointIds()->SetId(i, all_vtk_points->GetNumberOfPoints() - 1);
@@ -688,8 +701,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		changed_flow_cell_array->InsertNextValue(cell_changed_flow);
 		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
 		depth_cell_array->InsertNextValue(leaf.depth());
-
-
 	}
 
 

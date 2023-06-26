@@ -53,6 +53,11 @@ void VascCache::SetBucketSize(int newBucketSize)
 	ResetOctreeCellsOnly();
 }
 
+void VascCache::SetCacheFilled() {
+	shoudReloadCells = false;
+	shouldReloadOctree = false;
+}
+
 bool VascCache::ShouldReloadOctree() {
 	return shouldReloadOctree;
 }
@@ -65,12 +70,26 @@ bool VascCache::ShouldReloadCells() {
 void VascCache::ResetOctreeCellsOnly() {
 	shoudReloadCells = true;
 
+	number_of_leaves = -1;
 	node_data_map.clear();
 }
 
 
 void VascCache::ResetFileCompletely() {
 	shouldReloadOctree = true;
+	ResetOctreeCellsOnly();
+
+	// Delete octre
+	if (octree) {
+		delete octree;
+		octree = nullptr;
+	}
+
+	// Delete points and segments
+	segments.clear();
+	points.clear();
+
+	// Delete scalar arrays
 	if (radius) {
 		free(radius);
 		radius = nullptr;
@@ -83,21 +102,4 @@ void VascCache::ResetFileCompletely() {
 		free(flow_damaged);
 		flow_damaged = nullptr;
 	}
-	ResetOctreeCompletely();
-}
-
-void VascCache::ResetOctreeCompletely() {
-	shouldReloadOctree = true;
-	if (octree) {
-		delete octree;
-		octree = nullptr;
-	}
-
-	// Delete points and segments
-	segments.clear();
-	points.clear();
-
-	number_of_leaves = -1;
-
-	ResetOctreeCellsOnly();
 }

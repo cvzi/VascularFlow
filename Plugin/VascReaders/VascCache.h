@@ -32,9 +32,10 @@ public:
 	int number_of_leaves;
 	MapNodeIdToNodeData node_data_map;
 
-
+	void SetCacheFilled();
 	bool ShouldReloadOctree();
 	bool ShouldReloadCells();
+	void ResetFileCompletely();
 
 private:
 	int BucketSize;
@@ -45,7 +46,5 @@ private:
 
 
 	void ResetOctreeCellsOnly();
-	void ResetOctreeCompletely();
-	void ResetFileCompletely();
 };
 #endif
