@@ -29,26 +29,26 @@
         </Documentation>
       </IntVectorProperty>
 
-      <StringVectorProperty name="PointArrayInfo"
+      <StringVectorProperty name="ScalarSelectionArrayInfo"
                             information_only="1">
-        <ArraySelectionInformationHelper attribute_name="Point" />
+        <ArraySelectionInformationHelper attribute_name="ScalarSelection" />
       </StringVectorProperty>
       
-      <StringVectorProperty name="PointArrayStatus"
-                            command="SetPointArrayStatus"
+      <StringVectorProperty name="ScalarSelectionArrayStatus"
+                            command="SetScalarSelectionArrayStatus"
                             number_of_elements="2"
                             repeat_command="1"
                             number_of_elements_per_command="2"
                             element_types="2 0"
-                            information_property="PointArrayInfo"
-                            label="Point Arrays">
+                            information_property="ScalarSelectionArrayInfo"
+                            label="Scalar Arrays">
         <ArraySelectionDomain name="array_list">
           <RequiredProperties>
-            <Property name="PointArrayInfo" function="ArrayList" />
+            <Property name="ScalarSelectionArrayInfo" function="ArrayList" />
           </RequiredProperties>
         </ArraySelectionDomain>
         <Documentation>
-          This property contains a list of the point-centered arrays to read.
+          This property contains a list of the available scalar arrays.
         </Documentation>
       </StringVectorProperty>
 

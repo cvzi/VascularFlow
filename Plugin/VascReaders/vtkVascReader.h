@@ -43,13 +43,13 @@ public:
 	//@{
 	/** Array selector
 	 */
-	int GetNumberOfPointArrays();
-	const char* GetPointArrayName(int index);
-	int GetPointArrayStatus(const char* name);
-	void SetPointArrayStatus(const char* name, int status);
+	int GetNumberOfScalarSelectionArrays();
+	const char* GetScalarSelectionArrayName(int index);
+	int GetScalarSelectionArrayStatus(const char* name);
+	void SetScalarSelectionArrayStatus(const char* name, int status);
 
-	void DisableAllPointArrays();
-	void EnableAllPointArrays();
+	void DisableAllScalarSelectionArrays();
+	void EnableAllScalarSelectionArrays();
 	//@}
 
 

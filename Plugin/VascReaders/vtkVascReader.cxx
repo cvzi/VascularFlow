@@ -38,6 +38,14 @@ vtkStandardNewMacro(vtkVascReader);
 
 
 
+static const char array_name_healthy_flow[] = "Healthy Flow";
+static const char array_name_damaged_flow[] = "Damaged Flow";
+static const char array_name_flow_change[] = "Flow Change";
+static const char array_name_segment_count[] = "Segment Count";
+static const char array_name_octree_level[] = "Octree depth/Level";
+
+
+
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
 }
@@ -267,6 +275,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkInformationVector** vtkNotUsed(inputVector),
 	vtkInformationVector* outputVector)
 {
+	vtkWarningWithObjectMacro(this, << "vtkVascReader::RequestData()");
+
 	char* filename = GetFileName();
 
 	int bucketSize = GetBucketSize();
@@ -653,11 +663,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkNew<vtkIntArray> segment_count_cell_array;
 	vtkNew<vtkIntArray> depth_cell_array;
 
-	healthy_flow_cell_array->SetName("Healthy Flow");
-	damaged_flow_cell_array->SetName("Damaged Flow");
-	changed_flow_cell_array->SetName("Flow Change");
-	segment_count_cell_array->SetName("Segment Count");
-	depth_cell_array->SetName("Octree depth");
+	healthy_flow_cell_array->SetName(array_name_healthy_flow);
+	damaged_flow_cell_array->SetName(array_name_damaged_flow);
+	changed_flow_cell_array->SetName(array_name_flow_change);
+	segment_count_cell_array->SetName(array_name_segment_count);
+	depth_cell_array->SetName(array_name_octree_level);
 
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 	float cell_volume, cell_changed_flow;
@@ -686,6 +696,21 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		cell_volume = volume(bbox);
 
 		cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
+
+
+
+		vtkWarningWithObjectMacro(this, << "this->PointDataArraySelection->ArrayIsEnabled(Flow Change)): " << (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change) ? "true": "false"));
+
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+			if (cell_changed_flow > 0.0) {
+				vtkWarningWithObjectMacro(this, << "Skipping cell because > 0.0");
+
+				continue;
+			}
+
+
+		}
+
 
 
 		// Hexahedron
@@ -783,37 +808,37 @@ void vtkVascReader::UpdateFileName(char* currentFileName)
 
 
 //----------------------------------------------------------------------------
-void vtkVascReader::DisableAllPointArrays()
+void vtkVascReader::DisableAllScalarSelectionArrays()
 {
 	this->PointDataArraySelection->DisableAllArrays();
 }
 
 //----------------------------------------------------------------------------
-void vtkVascReader::EnableAllPointArrays()
+void vtkVascReader::EnableAllScalarSelectionArrays()
 {
 	this->PointDataArraySelection->EnableAllArrays();
 }
 
 //----------------------------------------------------------------------------
-int vtkVascReader::GetNumberOfPointArrays()
+int vtkVascReader::GetNumberOfScalarSelectionArrays()
 {
 	return this->PointDataArraySelection->GetNumberOfArrays();
 }
 
 //----------------------------------------------------------------------------
-const char* vtkVascReader::GetPointArrayName(int index)
+const char* vtkVascReader::GetScalarSelectionArrayName(int index)
 {
 	return this->PointDataArraySelection->GetArrayName(index);
 }
 
 //----------------------------------------------------------------------------
-int vtkVascReader::GetPointArrayStatus(const char* name)
+int vtkVascReader::GetScalarSelectionArrayStatus(const char* name)
 {
 	return this->PointDataArraySelection->ArrayIsEnabled(name);
 }
 
 //----------------------------------------------------------------------------
-void vtkVascReader::SetPointArrayStatus(const char* name, int status)
+void vtkVascReader::SetScalarSelectionArrayStatus(const char* name, int status)
 {
 	if (status)
 	{
