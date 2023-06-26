@@ -15,12 +15,16 @@ class NodeData
 {
 public:
 
-	NodeData(float healthy_flow, float damaged_flow, IntersectionData** involvedEdges, int involvedEdgesSize);
+	NodeData(float healthy_flow, float damaged_flow, std::list<IntersectionData*>* intersectionDataList);
 	NodeData();
 	~NodeData();
+	IntersectionData** GetInvolvedEdges();
+	int InvolvedEdgesSize();
 
 	float healthy_flow;
 	float damaged_flow;
+
+private:
 	IntersectionData** involvedEdges;
 	int involvedEdgesSize;
 

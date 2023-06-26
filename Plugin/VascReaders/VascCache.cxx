@@ -3,9 +3,10 @@
 #include <stdio.h>
 #include "vtkSetGet.h"
 
-VascCache::VascCache()
+VascCache::VascCache() : node_data_map()
 {
 	FileName = nullptr;
+
 	radius = nullptr;
 	flow_healthy = nullptr;
 	flow_damaged  = nullptr;
@@ -14,12 +15,12 @@ VascCache::VascCache()
 	BucketSize = 10;
 	shouldReloadOctree = true;
 	shoudReloadCells = true;
-	node_data_map = MapNodeIdToNodeData();
+	number_of_leaves = -1;
 }
 
 VascCache::~VascCache()
 {
-	delete octree;
+	ResetFileCompletely();
 }
 
 
@@ -35,7 +36,7 @@ void VascCache::SetFileName(char* newFileName)
 		return;
 	}
 	this->FileName = newFileName;
-	ResetOctreeCompletly();
+	ResetFileCompletely();
 }
 
 void VascCache::SetBucketSize(int newBucketSize)
@@ -63,43 +64,40 @@ bool VascCache::ShouldReloadCells() {
 
 void VascCache::ResetOctreeCellsOnly() {
 	shoudReloadCells = true;
-	all_cells.Reset();
-	all_vtk_points.Reset();
 
-	node_data_map = MapNodeIdToNodeData();
-	healthy_flow_cell_array.Reset();
-	damaged_flow_cell_array.Reset();
-	changed_flow_cell_array.Reset();
-	segment_count_cell_array.Reset();
-	depth_cell_array.Reset();
-
+	node_data_map.clear();
 }
 
 
-void VascCache::ResetOctreeCompletly() {
+void VascCache::ResetFileCompletely() {
+	shouldReloadOctree = true;
+	if (radius) {
+		free(radius);
+		radius = nullptr;
+	}
+	if (flow_healthy) {
+		free(flow_healthy);
+		flow_healthy = nullptr;
+	}
+	if (flow_damaged) {
+		free(flow_damaged);
+		flow_damaged = nullptr;
+	}
+	ResetOctreeCompletely();
+}
+
+void VascCache::ResetOctreeCompletely() {
 	shouldReloadOctree = true;
 	if (octree) {
 		delete octree;
 		octree = nullptr;
 	}
-	if (radius) {
-		delete[] radius;
-		radius = nullptr;
-	}
-	if (flow_healthy) {
-		delete[] flow_healthy;
-		flow_healthy = nullptr;
-	}
-	if (flow_damaged) {
-		delete[] flow_damaged;
-		flow_damaged = nullptr;
-	}	
-
 
 	// Delete points and segments
 	segments.clear();
 	points.clear();
 
+	number_of_leaves = -1;
 
 	ResetOctreeCellsOnly();
 }

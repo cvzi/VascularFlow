@@ -113,13 +113,13 @@ void add_to_octree_cell(MapNodeIdToSegmentList* m, Node const& node, Segment* se
 	}
 }
 
-NodeData* get_from_octree_cell(MapNodeIdToNodeData* m, Node const& node) {
+boost::shared_ptr<NodeData> get_from_octree_cell(MapNodeIdToNodeData* m, Node const& node) {
 	auto iter = m->find(nodeId(node));
 	if (iter == m->end()) {
 		return nullptr;
 	}
 	else {
-		return &(iter->second);
+		return iter->second;
 	}
 }
 
@@ -220,7 +220,7 @@ int index_of(std::vector<Segment>* vct, Segment* element) {
 // Initializes the members that need it.
 vtkVascReader::vtkVascReader() : Cache()
 {
-	vtkWarningWithObjectMacro(this, << "vtkVascReader::vtkVascReader(): Cache:"<< &Cache);
+	vtkWarningWithObjectMacro(this, << "vtkVascReader::vtkVascReader(): Cache:" << &Cache);
 
 	FileName = nullptr;
 	SetNumberOfInputPorts(0);
@@ -245,9 +245,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	vtkWarningWithObjectMacro(this, << "Cache.SetFileName");
 	Cache.SetFileName(filename);
+	vtkWarningWithObjectMacro(this, << "Cache.SetFileName Done");
 
 	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize");
 	Cache.SetBucketSize(bucketSize);
+	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize Done");
+
+	vtkWarningWithObjectMacro(this, << "Cache.  Reset");
+	Cache.node_data_map.clear();
+	vtkWarningWithObjectMacro(this, << "Cache.  Reset Done");
+
 
 	vtkWarningWithObjectMacro(this, << "H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);");
 	hid_t file = H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);
@@ -291,7 +298,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		hsize_t buffer_start[2] = { 0,0 };
 		float* buffer = (float*)malloc(sizeof(float) * row_chunk_size * cols);
 
-		Cache.radius = (float*)malloc(sizeof(float) * rows);
+		if (!Cache.radius) {
+			Cache.radius = (float*)malloc(sizeof(float) * rows);
+		}
 
 		vtkWarningWithObjectMacro(this, << "Create Segments from points.... ");
 
@@ -374,21 +383,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		vtkWarningWithObjectMacro(this, << "Octree refined!");
 		vtkWarningWithObjectMacro(this, << "Octree depth:" << Cache.octree->depth());
 
-
-		vtkNew<vtkCellArray> all_cells;
-		vtkNew<vtkPoints> all_vtk_points;
-		vtkNew<vtkFloatArray> healthy_flow_cell_array;
-		vtkNew<vtkFloatArray> damaged_flow_cell_array;
-		vtkNew<vtkFloatArray> changed_flow_cell_array;
-		vtkNew<vtkIntArray> segment_count_cell_array;
-		vtkNew<vtkIntArray> depth_cell_array;
-
-		healthy_flow_cell_array->SetName("Healthy Flow");
-		damaged_flow_cell_array->SetName("Damaged Flow");
-		changed_flow_cell_array->SetName("Flow Change");
-		segment_count_cell_array->SetName("Segment Count");
-		depth_cell_array->SetName("Octree depth");
-
 		// Add edges into octree
 		SetProgressText("Sort edges into octree");
 		UpdateProgress(0.0);
@@ -453,17 +447,20 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		uint64_t intersection_count = 0;
 		SetProgressText("Read flow values");
 		vtkWarningWithObjectMacro(this, << "Read flow values from hdf5:");
-		float* healthy_flows = read_healthy_flow(file);
+		if (!Cache.flow_healthy) {
+			Cache.flow_healthy = read_healthy_flow(file);
+		}
 
 		vtkWarningWithObjectMacro(this, << "Read damaged flow values from hdf5:");
 		SetProgressText("Read damaged flow values");
-		float* damaged_flows = read_damaged_flow(file);
-
-		if (damaged_flows == nullptr) {
-			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged flow, using healthy flow.");
-			damaged_flows = healthy_flows;
+		if (!Cache.flow_damaged) {
+			Cache.flow_damaged = read_damaged_flow(file);
 		}
 
+		if (Cache.flow_damaged == nullptr) {
+			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged flow, using healthy flow.");
+			Cache.flow_damaged = read_healthy_flow(file);
+		}
 
 		SetProgressText("Create hash map for flow values");
 		vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
@@ -480,35 +477,38 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
 
 		std::list<std::list<Segment*>*> contained_segments = std::list<std::list<Segment*>*>();
-		vtkWarningWithObjectMacro(this, << "Traverse octree leaves and calculate intersections...");
+		vtkWarningWithObjectMacro(this, << "Count octree leaves...");
 		SetProgressText("Traverse octree leaves and calculate intersections...");
 
-		int leaves_counter = 0;
-		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-			++leaves_counter;
+		if (Cache.number_of_leaves < 0) {
+			int leaf_counter = 0;
+			for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
+				++leaf_counter;
+			}
+			Cache.number_of_leaves = leaf_counter;
 		}
-		vtkWarningWithObjectMacro(this, << "Leaves: " << leaves_counter);
 
-		SetProgressText(("Traverse octree leaves and calculate intersections... " + std::to_string(leaves_counter)).c_str());
+		vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
+
+		SetProgressText(("Traverse octree leaves and calculate intersections... " + std::to_string(Cache.number_of_leaves)).c_str());
 		UpdateProgress(0.0);
 
 		auto intersectionDataList = std::list<IntersectionData*>();
 		int leaf_counter = 0;
+		vtkWarningWithObjectMacro(this, << "octree->traverse<CGAL::Orthtrees::Leaves_traversal>()");
 		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 			leaf_counter++;
 
 			if (!(leaf_counter % 100)) {
-				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(leaves_counter));
+				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
 				if (this->GetAbortExecute())
 				{
 					return 0;
 				}
 			}
-
 			auto bbox = Cache.octree->bbox(leaf);
 
 			// Calculate intersection of the segment with the cell
-
 
 			float sum = 0.0;
 			int segment_counter = 0;
@@ -526,8 +526,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					r = Cache.radius[segment_index];
 					len = length(*segment);
 					segment_volume = boost::math::constants::pi<float>() * r * r * len;
-					total_healthy_flow += segment_volume * healthy_flows[segment_index];
-					total_damaged_flow += segment_volume * damaged_flows[segment_index];
+					total_healthy_flow += segment_volume * Cache.flow_healthy[segment_index];
+					total_damaged_flow += segment_volume * Cache.flow_damaged[segment_index];
 
 					intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
 
@@ -551,12 +551,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				for (auto segment = (*interesting_segments_iter)->begin(); segment != (*interesting_segments_iter)->end(); ++segment) {
 					// Calculate intersection of the segment with the cell
 
-					// TODO calculate neighboring cells if they share the parent, because we already have a list of the interesting segments at this point
-					// TODO then skip them in the next iteration
-
 					// TODO parallelize the loop over the leaves?
-
-					// TODO subclass Segment class and store radius, flow, damage in there
 
 					auto intersection = CGAL::intersection(**segment, bbox);
 					if (intersection) {
@@ -580,8 +575,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							intersection_count++;
 
-							total_healthy_flow += healthy_flows[segment_index] * contained_segment_volume;
-							total_damaged_flow += damaged_flows[segment_index] * contained_segment_volume;
+							total_healthy_flow += Cache.flow_healthy[segment_index] * contained_segment_volume;
+							total_damaged_flow += Cache.flow_damaged[segment_index] * contained_segment_volume;
 
 						}
 						else {
@@ -601,156 +596,112 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				// skip empty cells
 				continue;
 			}
-
 			float cell_volume = volume(bbox);
 			float cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
 			float cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
-
-
-			IntersectionData** involvedEdges = (IntersectionData**)malloc(intersectionDataList.size() * sizeof(IntersectionData*));
-			std::copy(intersectionDataList.begin(), intersectionDataList.end(), involvedEdges);
-
-			Cache.node_data_map[nodeId(leaf)] = NodeData(cell_healthy_flow, cell_damaged_flow, involvedEdges, intersectionDataList.size());
-
-
-			/*
-			
-			float cell_changed_flow = segment_counter > 0 ? 2 * (cell_damaged_flow - cell_healthy_flow) / (cell_damaged_flow + cell_healthy_flow) : 0;
-
-			// Hexahedron
-
-			float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
-
-			box_x0 = bbox.xmin();
-			box_y0 = bbox.ymin();
-			box_z0 = bbox.zmin();
-			box_x1 = bbox.xmax();
-			box_y1 = bbox.ymax();
-			box_z1 = bbox.zmax();
-
-			std::vector<std::array<float, 3>> pointCoordinates;
-			pointCoordinates.push_back({ {box_x0, box_y0, box_z0} }); // Face 1
-			pointCoordinates.push_back({ {box_x1, box_y0, box_z0} });
-			pointCoordinates.push_back({ {box_x1, box_y1, box_z0} });
-			pointCoordinates.push_back({ {box_x0, box_y1, box_z0} });
-			pointCoordinates.push_back({ {box_x0, box_y0, box_z1} }); // Face 2
-			pointCoordinates.push_back({ {box_x1, box_y0, box_z1} });
-			pointCoordinates.push_back({ {box_x1, box_y1, box_z1} });
-			pointCoordinates.push_back({ {box_x0, box_y1, box_z1} });
-
-
-			// Create a hexahedron from the points.
-			vtkNew<vtkHexahedron> hex;
-
-			for (auto i = 0; i < pointCoordinates.size(); ++i)
-			{
-				all_vtk_points->InsertNextPoint(pointCoordinates[i].data());
-				hex->GetPointIds()->SetId(i, all_vtk_points->GetNumberOfPoints() - 1);
-			}
-
-			// Add the hexahedron to a cell array.
-			all_cells->InsertNextCell(hex);
-			healthy_flow_cell_array->InsertNextValue(cell_healthy_flow);
-			damaged_flow_cell_array->InsertNextValue(cell_damaged_flow);
-			changed_flow_cell_array->InsertNextValue(cell_changed_flow);
-			segment_count_cell_array->InsertNextValue(segment_counter);
-			depth_cell_array->InsertNextValue(leaf.depth());
-			*/
-
+			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
+			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 		}
-
 		vtkWarningWithObjectMacro(this, << "Total intersections: " << intersection_count);
 
 		H5Fclose(file);
 
-		// Generate unstructrured grid with octree-cell-hexahedrons and cell data
-		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-			auto bbox = Cache.octree->bbox(leaf);
+		intersectionDataList.clear();
+	}
 
+	// Generate unstructrured grid with octree-cell-hexahedrons and cell data
+	vtkWarningWithObjectMacro(this, << "Generate unstructrured grid with octree-cell-hexahedrons and cell data");
+	UpdateProgress(0.0);
 
+	vtkNew<vtkCellArray> all_cells;
+	vtkNew<vtkPoints> all_vtk_points;
+	vtkNew<vtkFloatArray> healthy_flow_cell_array;
+	vtkNew<vtkFloatArray> damaged_flow_cell_array;
+	vtkNew<vtkFloatArray> changed_flow_cell_array;
+	vtkNew<vtkIntArray> segment_count_cell_array;
+	vtkNew<vtkIntArray> depth_cell_array;
 
+	healthy_flow_cell_array->SetName("Healthy Flow");
+	damaged_flow_cell_array->SetName("Damaged Flow");
+	changed_flow_cell_array->SetName("Flow Change");
+	segment_count_cell_array->SetName("Segment Count");
+	depth_cell_array->SetName("Octree depth");
 
-			float cell_volume = volume(bbox);
+	int leaf_counter = 0;
+	for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
+		leaf_counter++;
 
-			NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, leaf);
-			if (!nodeData) {
-				// TODO there should be data here
-				continue;
-			}
-
-			if (nodeData->involvedEdgesSize == 0) {
-				// Skip nodes that don't have any edges inside of them
-				continue;
-			}
-
-			float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
-
-
-			// Hexahedron
-			float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
-
-			box_x0 = bbox.xmin();
-			box_y0 = bbox.ymin();
-			box_z0 = bbox.zmin();
-			box_x1 = bbox.xmax();
-			box_y1 = bbox.ymax();
-			box_z1 = bbox.zmax();
-
-			std::vector<std::array<float, 3>> pointCoordinates;
-			pointCoordinates.push_back({ {box_x0, box_y0, box_z0} }); // Face 1
-			pointCoordinates.push_back({ {box_x1, box_y0, box_z0} });
-			pointCoordinates.push_back({ {box_x1, box_y1, box_z0} });
-			pointCoordinates.push_back({ {box_x0, box_y1, box_z0} });
-			pointCoordinates.push_back({ {box_x0, box_y0, box_z1} }); // Face 2
-			pointCoordinates.push_back({ {box_x1, box_y0, box_z1} });
-			pointCoordinates.push_back({ {box_x1, box_y1, box_z1} });
-			pointCoordinates.push_back({ {box_x0, box_y1, box_z1} });
-
-
-			// Create a hexahedron from the points.
-			vtkNew<vtkHexahedron> hex;
-
-			for (auto i = 0; i < pointCoordinates.size(); ++i)
+		if (!(leaf_counter % 100)) {
+			this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
+			if (this->GetAbortExecute())
 			{
-				all_vtk_points->InsertNextPoint(pointCoordinates[i].data());
-				hex->GetPointIds()->SetId(i, all_vtk_points->GetNumberOfPoints() - 1);
+				return 0;
 			}
-
-			// Add the hexahedron to a cell array.
-			all_cells->InsertNextCell(hex);
-			healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
-			damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
-			changed_flow_cell_array->InsertNextValue(cell_changed_flow);
-			segment_count_cell_array->InsertNextValue(nodeData->involvedEdgesSize);
-			depth_cell_array->InsertNextValue(leaf.depth());
-
-
+		}
+		NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, leaf).get();
+		if (!nodeData || nodeData->InvolvedEdgesSize() == 0) {
+			// Skip nodes that don't have any edges inside of them
+			continue;
 		}
 
+		auto bbox = Cache.octree->bbox(leaf);
+
+		float cell_volume = volume(bbox);
+
+		float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
 
 
+		// Hexahedron
+		float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
+
+		box_x0 = bbox.xmin();
+		box_y0 = bbox.ymin();
+		box_z0 = bbox.zmin();
+		box_x1 = bbox.xmax();
+		box_y1 = bbox.ymax();
+		box_z1 = bbox.zmax();
+
+		std::vector<std::array<float, 3>> pointCoordinates;
+		pointCoordinates.push_back({ {box_x0, box_y0, box_z0} }); // Face 1
+		pointCoordinates.push_back({ {box_x1, box_y0, box_z0} });
+		pointCoordinates.push_back({ {box_x1, box_y1, box_z0} });
+		pointCoordinates.push_back({ {box_x0, box_y1, box_z0} });
+		pointCoordinates.push_back({ {box_x0, box_y0, box_z1} }); // Face 2
+		pointCoordinates.push_back({ {box_x1, box_y0, box_z1} });
+		pointCoordinates.push_back({ {box_x1, box_y1, box_z1} });
+		pointCoordinates.push_back({ {box_x0, box_y1, box_z1} });
 
 
-		vtkInformation* outInfo = outputVector->GetInformationObject(0);
-		vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
-		all_uGrid->SetPoints(all_vtk_points);
-		all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
-		all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
-		all_uGrid->GetCellData()->AddArray(damaged_flow_cell_array);
-		all_uGrid->GetCellData()->AddArray(changed_flow_cell_array);
-		all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
-		all_uGrid->GetCellData()->AddArray(depth_cell_array);
+		// Create a hexahedron from the points.
+		vtkNew<vtkHexahedron> hex;
 
-		/*
-		all_uGrid->Delete();
-		all_cells->Delete();
-		all_vtk_points->Delete();
-		healthy_flow_cell_array->Delete();
-		damaged_flow_cell_array->Delete();
-		*/
+		for (auto i = 0; i < pointCoordinates.size(); ++i)
+		{
+			all_vtk_points->InsertNextPoint(pointCoordinates[i].data());
+			hex->GetPointIds()->SetId(i, all_vtk_points->GetNumberOfPoints() - 1);
+		}
+
+		// Add the hexahedron to a cell array.
+		all_cells->InsertNextCell(hex);
+		healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
+		damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
+		changed_flow_cell_array->InsertNextValue(cell_changed_flow);
+		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
+		depth_cell_array->InsertNextValue(leaf.depth());
+
+
 	}
 
 
+	vtkInformation* outInfo = outputVector->GetInformationObject(0);
+	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
+	all_uGrid->SetPoints(all_vtk_points);
+	all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
+	all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
+	all_uGrid->GetCellData()->AddArray(damaged_flow_cell_array);
+	all_uGrid->GetCellData()->AddArray(changed_flow_cell_array);
+	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
+	all_uGrid->GetCellData()->AddArray(depth_cell_array);
 
 	return 1;
 }

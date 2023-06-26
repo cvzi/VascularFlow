@@ -10,6 +10,8 @@
 #include <CGAL/Point_set_3/IO.h>
 #include <CGAL/Orthtree/Node.h>
 
+#include <boost/shared_ptr.hpp>
+
 #include <NodeData.h>
 
 // Useful typedefs
@@ -54,7 +56,7 @@ using MapVertexToPoint = std::unordered_map<Vertex, Point>;
 //using MapNodeIdToSegmentList = std::unordered_map<Global_coordinates, std::list<Segment*>>;
 using MapNodeIdToSegmentList = std::unordered_map<NodeId, std::list<Segment*>>;
 
-using MapNodeIdToNodeData = std::unordered_map<NodeId, NodeData>;
+using MapNodeIdToNodeData = std::unordered_map<NodeId, boost::shared_ptr<NodeData>>;
 
 
 #endif

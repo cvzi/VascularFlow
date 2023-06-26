@@ -2,12 +2,14 @@
 #include "myTypes.h"
 
 
-NodeData::NodeData(float healthy_flow, float damaged_flow, IntersectionData** involvedEdges, int involvedEdgesSize)
+NodeData::NodeData(float healthy_flow, float damaged_flow, std::list<IntersectionData*>* intersectionDataList)
 {
 	this->healthy_flow = healthy_flow;
 	this->damaged_flow = damaged_flow;
-	this->involvedEdges = involvedEdges;
-	this->involvedEdgesSize = involvedEdgesSize;
+
+	this->involvedEdgesSize = intersectionDataList->size();
+	this->involvedEdges = (IntersectionData**)malloc(this->involvedEdgesSize * sizeof(IntersectionData*));
+	std::copy(intersectionDataList->begin(), intersectionDataList->end(), this->involvedEdges);
 }
 
 NodeData::NodeData()
@@ -20,7 +22,20 @@ NodeData::NodeData()
 
 NodeData::~NodeData()
 {
-	delete this->involvedEdges;
+	if (this->involvedEdges && this->involvedEdgesSize > -1) {
+		
+		for (int i = 0; i < this->involvedEdgesSize; ++i) {
+			delete this->involvedEdges[i];
+		}
+		free(this->involvedEdges);
+	}
 }
 
+IntersectionData** NodeData::GetInvolvedEdges() {
+	return this->involvedEdges;
+}
+
+int NodeData::InvolvedEdgesSize() {
+	return this->involvedEdgesSize;
+}
 

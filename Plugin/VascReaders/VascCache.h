@@ -21,26 +21,16 @@ public:
 	void SetBucketSize(int newBucketSize);
 
 	// File specific data
-
 	std::vector<Segment> segments;
 	Point_set points;
 	float* radius, *flow_healthy, *flow_damaged;
 
 	// Octree specific data
-
 	Octree* octree;
 
 	// Cell specific data
+	int number_of_leaves;
 	MapNodeIdToNodeData node_data_map;
-
-	vtkNew<vtkCellArray> all_cells;
-	vtkNew<vtkPoints> all_vtk_points;
-
-	vtkNew<vtkFloatArray> healthy_flow_cell_array;
-	vtkNew<vtkFloatArray> damaged_flow_cell_array;
-	vtkNew<vtkFloatArray> changed_flow_cell_array;
-	vtkNew<vtkIntArray> segment_count_cell_array;
-	vtkNew<vtkIntArray> depth_cell_array;
 
 
 	bool ShouldReloadOctree();
@@ -55,6 +45,7 @@ private:
 
 
 	void ResetOctreeCellsOnly();
-	void ResetOctreeCompletly();
+	void ResetOctreeCompletely();
+	void ResetFileCompletely();
 };
 #endif
