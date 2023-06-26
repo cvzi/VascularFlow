@@ -4,6 +4,9 @@
 // Gives access to macros for communication with the UI
 #include "vtkFiltersCoreModule.h"
 #include "vtkUnstructuredGridAlgorithm.h"
+#include "vtkDataArraySelection.h"
+#include "vtkCallbackCommand.h"
+#include "vtkCommand.h"
 
 #include "myTypes.h"
 #include "NodeData.h"
@@ -37,6 +40,20 @@ public:
 	vtkGetMacro(MainIterations, int);
 
 
+	//@{
+	/** Array selector
+	 */
+	int GetNumberOfPointArrays();
+	const char* GetPointArrayName(int index);
+	int GetPointArrayStatus(const char* name);
+	void SetPointArrayStatus(const char* name, int status);
+
+	void DisableAllPointArrays();
+	void EnableAllPointArrays();
+	//@}
+
+
+
 
 
 	// Pipeline functions:
@@ -53,6 +70,10 @@ protected:
 	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*);
 	// The input file's name.
 	char* FileName;
+
+	vtkNew<vtkCallbackCommand> SelectionObserver;
+	vtkNew<vtkDataArraySelection> PointDataArraySelection;
+	static void SelectionModifiedCallback(vtkObject* caller, unsigned long eid, void* clientdata, void* calldata);
 
 private:
 	// Data set by the UI and used by the algorithm

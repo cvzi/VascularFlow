@@ -17,6 +17,9 @@
 #include <boost/math/constants/constants.hpp>
 
 #include "vtkInformationVector.h"
+#include "vtkCallbackCommand.h"
+#include "vtkCommand.h"
+#include "vtkDataArraySelection.h"
 #include "vtkVascReader.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkInformation.h"
@@ -213,6 +216,16 @@ int index_of(std::vector<Segment>* vct, Segment* element) {
 }
 
 
+void vtkVascReader::SelectionModifiedCallback(
+	vtkObject* obj, unsigned long i, void* clientdata, void*)
+{
+	// TODO notify array selection changed
+
+	auto self = static_cast<vtkVascReader*>(clientdata);
+
+	vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
+}
+
 
 // -----------------------------------------------------------------------------
 // Constructor
@@ -225,6 +238,13 @@ vtkVascReader::vtkVascReader() : Cache()
 	FileName = nullptr;
 	SetNumberOfInputPorts(0);
 	SetNumberOfOutputPorts(1);
+
+
+	// Setup the selection callback to modify this object when an array
+	// selection is changed.
+	this->SelectionObserver->SetCallback(&vtkVascReader::SelectionModifiedCallback);
+	this->SelectionObserver->SetClientData(this);
+	this->PointDataArraySelection->AddObserver(vtkCommand::ModifiedEvent, this->SelectionObserver);
 }
 
 // -----------------------------------------------------------------------------
@@ -232,6 +252,8 @@ vtkVascReader::vtkVascReader() : Cache()
 // Deletes the cache
 vtkVascReader::~vtkVascReader()
 {
+
+	this->PointDataArraySelection->RemoveObserver(this->SelectionObserver);
 	Cache.ResetFileCompletely();
 }
 
@@ -714,6 +736,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
 	all_uGrid->GetCellData()->AddArray(depth_cell_array);
 
+
+	this->PointDataArraySelection->AddArray(healthy_flow_cell_array->GetName());
+	this->PointDataArraySelection->AddArray(damaged_flow_cell_array->GetName());
+	this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
+	this->PointDataArraySelection->AddArray(segment_count_cell_array->GetName());
+	this->PointDataArraySelection->AddArray(depth_cell_array->GetName());
+
 	return 1;
 }
 
@@ -750,5 +779,49 @@ int vtkVascReader::RequestInformation(vtkInformation*,
 void vtkVascReader::UpdateFileName(char* currentFileName)
 {
 	Cache.SetFileName(currentFileName);
+}
+
+
+//----------------------------------------------------------------------------
+void vtkVascReader::DisableAllPointArrays()
+{
+	this->PointDataArraySelection->DisableAllArrays();
+}
+
+//----------------------------------------------------------------------------
+void vtkVascReader::EnableAllPointArrays()
+{
+	this->PointDataArraySelection->EnableAllArrays();
+}
+
+//----------------------------------------------------------------------------
+int vtkVascReader::GetNumberOfPointArrays()
+{
+	return this->PointDataArraySelection->GetNumberOfArrays();
+}
+
+//----------------------------------------------------------------------------
+const char* vtkVascReader::GetPointArrayName(int index)
+{
+	return this->PointDataArraySelection->GetArrayName(index);
+}
+
+//----------------------------------------------------------------------------
+int vtkVascReader::GetPointArrayStatus(const char* name)
+{
+	return this->PointDataArraySelection->ArrayIsEnabled(name);
+}
+
+//----------------------------------------------------------------------------
+void vtkVascReader::SetPointArrayStatus(const char* name, int status)
+{
+	if (status)
+	{
+		this->PointDataArraySelection->EnableArray(name);
+	}
+	else
+	{
+		this->PointDataArraySelection->DisableArray(name);
+	}
 }
 

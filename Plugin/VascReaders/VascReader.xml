@@ -29,6 +29,29 @@
         </Documentation>
       </IntVectorProperty>
 
+      <StringVectorProperty name="PointArrayInfo"
+                            information_only="1">
+        <ArraySelectionInformationHelper attribute_name="Point" />
+      </StringVectorProperty>
+      
+      <StringVectorProperty name="PointArrayStatus"
+                            command="SetPointArrayStatus"
+                            number_of_elements="2"
+                            repeat_command="1"
+                            number_of_elements_per_command="2"
+                            element_types="2 0"
+                            information_property="PointArrayInfo"
+                            label="Point Arrays">
+        <ArraySelectionDomain name="array_list">
+          <RequiredProperties>
+            <Property name="PointArrayInfo" function="ArrayList" />
+          </RequiredProperties>
+        </ArraySelectionDomain>
+        <Documentation>
+          This property contains a list of the point-centered arrays to read.
+        </Documentation>
+      </StringVectorProperty>
+
 
       <DoubleVectorProperty name="Length"
         command="SetLength"
@@ -61,7 +84,7 @@
       <!-- Show in the Filters menu under "HDF5"-->
       <Hints>
        <ReaderFactory extensions="hdf5 h5"
-                      file_description="Hierarchical Data Format 5" />
+                      file_description="Vascular dataset (Hierarchical Data Format 5)" />
       </Hints>
     </SourceProxy>
   </ProxyGroup>
