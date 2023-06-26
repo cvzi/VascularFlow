@@ -6,6 +6,7 @@
 #include "vtkUnstructuredGridAlgorithm.h"
 
 #include "myTypes.h"
+#include "NodeData.h"
 #include "VascCache.h"
 #include "hdf5.h"
 

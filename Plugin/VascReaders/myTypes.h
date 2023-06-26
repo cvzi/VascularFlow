@@ -10,6 +10,8 @@
 #include <CGAL/Point_set_3/IO.h>
 #include <CGAL/Orthtree/Node.h>
 
+#include <NodeData.h>
+
 // Useful typedefs
 typedef CGAL::Simple_cartesian<float> K;
 typedef K::FT FT;
@@ -40,18 +42,19 @@ struct NodeId
 	std::uint32_t x, y, z, d;
 };
 
+
 namespace std {
 	template<> struct hash<::Vertex> : boost::hash<::Vertex> {};
 	template<> struct hash<::Global_coordinates> : boost::hash<::Global_coordinates> {};
 	template<> struct hash<::NodeId> : boost::hash<::NodeId> {};
 }
 
-using vertex_map = std::unordered_map<Vertex, Point>;
+using MapVertexToPoint = std::unordered_map<Vertex, Point>;
 
-//using node_seg_map = std::unordered_map<Global_coordinates, std::list<Segment*>>;
-using node_seg_map = std::unordered_map<NodeId, std::list<Segment*>>;
+//using MapNodeIdToSegmentList = std::unordered_map<Global_coordinates, std::list<Segment*>>;
+using MapNodeIdToSegmentList = std::unordered_map<NodeId, std::list<Segment*>>;
 
-
+using MapNodeIdToNodeData = std::unordered_map<NodeId, NodeData>;
 
 
 #endif

@@ -14,10 +14,12 @@ include( ${CGAL_USE_FILE} )
 ## ParaView 6.0 or later
 set(classes
   vtkVascReader
-  VascCache)
+  VascCache
+  NodeData)
 
 set(private_headers
   VascCache.h
+  NodeData.h
   myTypes.h)
 
 vtk_module_add_module(VascReaders FORCE_STATIC

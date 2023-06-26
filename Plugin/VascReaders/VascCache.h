@@ -9,8 +9,6 @@
 #include <vtkIntArray.h>
 #include <vtkCellArray.h>
 
-typedef K::Segment_3 Segment;
-
 class VascCache
 {
 public:
@@ -33,6 +31,7 @@ public:
 	Octree* octree;
 
 	// Cell specific data
+	MapNodeIdToNodeData node_data_map;
 
 	vtkNew<vtkCellArray> all_cells;
 	vtkNew<vtkPoints> all_vtk_points;

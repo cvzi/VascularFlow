@@ -14,6 +14,7 @@ VascCache::VascCache()
 	BucketSize = 10;
 	shouldReloadOctree = true;
 	shoudReloadCells = true;
+	node_data_map = MapNodeIdToNodeData();
 }
 
 VascCache::~VascCache()
@@ -65,6 +66,7 @@ void VascCache::ResetOctreeCellsOnly() {
 	all_cells.Reset();
 	all_vtk_points.Reset();
 
+	node_data_map = MapNodeIdToNodeData();
 	healthy_flow_cell_array.Reset();
 	damaged_flow_cell_array.Reset();
 	changed_flow_cell_array.Reset();
