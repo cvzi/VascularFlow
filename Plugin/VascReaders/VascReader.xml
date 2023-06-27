@@ -1,91 +1,103 @@
 <ServerManagerConfiguration>
-  <ProxyGroup name="sources">
-    <SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HD5 reader">
-    <Documentation
-      short_help="Remeshes datasets."
-      long_help="Remeshes a dataset.">
-      This filter will remesh the given data set. It takes a PolyData
-      as input, and returns a PolyData containing the remeshed input.
-    </Documentation>
-<!-- Dialog to choose the input -->
-      <StringVectorProperty
-          name="FileName"
-          animateable="0"
-          command="SetFileName"
-          number_of_elements="1">
-          <FileListDomain name="files"/>
-          <Documentation>
-            This property specifies the file name for the Vasc reader.
-          </Documentation>
-      </StringVectorProperty>
-<!-- Elements of configuration of the filter -->
-      <IntVectorProperty name="BucketSize"
-        command="SetBucketSize"
-        label="Bucket size"
-        number_of_elements="1"
-        default_values="10">
-        <Documentation>
-          Maximum number of points per octree leaf cell.
-        </Documentation>
-      </IntVectorProperty>
-
-      <StringVectorProperty name="ScalarSelectionArrayInfo"
-                            information_only="1">
-        <ArraySelectionInformationHelper attribute_name="ScalarSelection" />
-      </StringVectorProperty>
-      
-      <StringVectorProperty name="ScalarSelectionArrayStatus"
-                            command="SetScalarSelectionArrayStatus"
-                            number_of_elements="2"
-                            repeat_command="1"
-                            number_of_elements_per_command="2"
-                            element_types="2 0"
-                            information_property="ScalarSelectionArrayInfo"
-                            label="Scalar Arrays">
-        <ArraySelectionDomain name="array_list">
-          <RequiredProperties>
-            <Property name="ScalarSelectionArrayInfo" function="ArrayList" />
-          </RequiredProperties>
-        </ArraySelectionDomain>
-        <Documentation>
-          This property contains a list of the available scalar arrays.
-        </Documentation>
-      </StringVectorProperty>
+	<ProxyGroup name="sources">
+		<SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HD5 reader">
+			<Documentation
+			  short_help="Remeshes datasets."
+			  long_help="Remeshes a dataset.">
+				This filter will remesh the given data set. It takes a PolyData
+				as input, and returns a PolyData containing the remeshed input.
+			</Documentation>
+			<!-- Dialog to choose the input -->
+			<StringVectorProperty
+				name="FileName"
+				animateable="0"
+				command="SetFileName"
+				number_of_elements="1">
+				<FileListDomain name="files"/>
+				<Documentation>
+					This property specifies the file name for the Vasc reader.
+				</Documentation>
+			</StringVectorProperty>
+			<!-- Elements of configuration of the filter -->
+			<IntVectorProperty name="BucketSize"
+			  command="SetBucketSize"
+			  label="Bucket size"
+			  number_of_elements="1"
+			  default_values="10">
+				<Documentation>
+					Maximum number of points per octree leaf cell.
+				</Documentation>
+			</IntVectorProperty>
 
 
-      <DoubleVectorProperty name="Length"
-        command="SetLength"
-        label="Example: Target Edge Length"
-        number_of_elements="1"
-        default_values="0"
-        information_property="LengthInfo"
+			<DoubleVectorProperty name="ScalarRange"
+								  command="SetScalarRange"
+								  number_of_elements="2"
+								  default_values="-1.0 1.0">
+				<DoubleRangeDomain name="range" min="-2.0" max="2.0" />
+			</DoubleVectorProperty>
+
+
+
+			<StringVectorProperty name="ScalarSelectionArrayInfo"
+								information_only="1">
+				<ArraySelectionInformationHelper attribute_name="ScalarSelection" />
+			</StringVectorProperty>
+
+			<StringVectorProperty name="ScalarSelectionArrayStatus"
+								  command="SetScalarSelectionArrayStatus"
+								  number_of_elements="2"
+								  repeat_command="1"
+								  number_of_elements_per_command="2"
+								  element_types="2 0"
+								  information_property="ScalarSelectionArrayInfo"
+								  label="Scalar Arrays">
+				<ArraySelectionDomain name="array_list">
+					<RequiredProperties>
+						<Property name="ScalarSelectionArrayInfo" function="ArrayList" />
+					</RequiredProperties>
+				</ArraySelectionDomain>
+				<Documentation>
+					This property contains a list of the available scalar arrays.
+				</Documentation>
+			</StringVectorProperty>
+
+
+			<DoubleVectorProperty name="Length"
+			  command="SetLength"
+			  label="Example: Target Edge Length"
+			  number_of_elements="1"
+			  default_values="0"
+			  information_property="LengthInfo"
         >
-         <DoubleRangeDomain name="range" min="0.0" />
-        <Documentation>
-          The target length for the new edges of the mesh (default is 1% of the bounding box).
-        </Documentation>
-      </DoubleVectorProperty>
-      <DoubleVectorProperty name="LengthInfo"
-                            command="GetLengthInfo"
-                            information_only="1">
-        <SimpleDoubleInformationHelper />
-      </DoubleVectorProperty>
-      <IntVectorProperty name="MainIterations"
-        command="SetMainIterations"
-        label="Example: #Main Iterations"
-        number_of_elements="1"
-        default_values="1">
-        <Documentation>
-          The number of iterations for the sequence of atomic operations performed (edge splits,
-          edge collapses, edge flips, tangential relaxation and projection to the initial surface
-          to generate a smooth mesh with a prescribed edge length).
-        </Documentation>
-      </IntVectorProperty>
-      <!-- Show in the Filters menu under "HDF5"-->
-      <Hints>
-       <ReaderFactory extensions="hdf5 h5"
-                      file_description="Vascular dataset (Hierarchical Data Format 5)" />
-      </Hints>
-    </SourceProxy>
-  </ProxyGroup>
+				<DoubleRangeDomain name="range" min="0.0" />
+				<Documentation>
+					The target length for the new edges of the mesh (default is 1% of the bounding box).
+				</Documentation>
+			</DoubleVectorProperty>
+			<DoubleVectorProperty name="LengthInfo"
+								  command="GetLengthInfo"
+								  information_only="1">
+				<SimpleDoubleInformationHelper />
+			</DoubleVectorProperty>
+			<IntVectorProperty name="MainIterations"
+			  command="SetMainIterations"
+			  label="Example: #Main Iterations"
+			  number_of_elements="1"
+			  default_values="1">
+				<Documentation>
+					The number of iterations for the sequence of atomic operations performed (edge splits,
+					edge collapses, edge flips, tangential relaxation and projection to the initial surface
+					to generate a smooth mesh with a prescribed edge length).
+				</Documentation>
+			</IntVectorProperty>
+			<!-- Show in the Filters menu under "HDF5"-->
+			<Hints>
+				<ReaderFactory extensions="hdf5 h5"
+							   file_description="Vascular dataset (Hierarchical Data Format 5)" />
+
+
+			</Hints>
+		</SourceProxy>
+	</ProxyGroup>
 </ServerManagerConfiguration>

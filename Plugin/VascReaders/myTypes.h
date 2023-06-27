@@ -58,5 +58,8 @@ using MapNodeIdToSegmentList = std::unordered_map<NodeId, std::list<Segment*>>;
 
 using MapNodeIdToNodeData = std::unordered_map<NodeId, boost::shared_ptr<NodeData>>;
 
+using MapNodeIdVisited = std::unordered_map<NodeId, bool>;
+
+
 
 #endif

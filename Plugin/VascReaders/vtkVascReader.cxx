@@ -53,14 +53,27 @@ auto as_tuple(Vertex const& v) -> decltype(auto) {
 auto as_tuple(Global_coordinates const& v) -> decltype(auto) {
 	return std::tie(v[0], v[1], v[2]);
 }
+
+
+
 auto as_tuple(NodeId const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z, v.d);
 }
+
 
 NodeId nodeId(Node const& n) {
 	Global_coordinates v = n.global_coordinates();
 	NodeId id = { v[0], v[1], v[2], n.depth() };
 	return id;
+}
+
+bool operator==(NodeId const& l, NodeId const& r) {
+	return l.x == r.x && l.y == r.y && l.z == r.z && l.d == r.d;
+}
+std::size_t hash_value(NodeId const& n)
+{
+	using boost::hash_value;
+	return hash_value(as_tuple(n));
 }
 
 
@@ -69,9 +82,7 @@ bool operator==(Vertex const& l, Vertex const& r)
 	return l.x == r.x && l.y == r.y && l.z == r.z;
 }
 
-bool operator==(NodeId const& l, NodeId const& r) {
-	return l.x == r.x && l.y == r.y && l.z == r.z && l.d == r.d;
-}
+
 
 
 std::size_t hash_value(Vertex const& v)
@@ -85,11 +96,7 @@ std::size_t hash_value(Global_coordinates const& v)
 	return hash_value(as_tuple(v));
 }
 
-std::size_t hash_value(NodeId const& n)
-{
-	using boost::hash_value;
-	return hash_value(as_tuple(n));
-}
+
 
 std::ostream& operator<<(std::ostream& os, NodeId ni) {
 	return os << "NodeId{(" << ni.x << " " << ni.y << " " << ni.z << ") (" << ni.d << ")}";
@@ -157,6 +164,80 @@ inline float length(const Segment segment) {
 inline float volume(CGAL::Bbox_3 bbox) {
 	return (bbox.xmax() - bbox.xmin()) * (bbox.ymax() - bbox.ymin()) * (bbox.zmax() - bbox.zmin());
 }
+
+
+
+struct Full_Level_traversal {
+
+private:
+
+	const std::size_t depth;
+	MapNodeIdVisited* visited;
+
+	bool has_visited(Node const& node) const {
+		auto iter = visited->find(nodeId(node));
+		if (iter == visited->end()) {
+			return false;
+		}
+		else {
+			return iter->second;
+		}
+	}
+
+
+	Node nextNode(Node n) const {
+		Node next = CGAL::Orthtrees::deepest_first_child(CGAL::Orthtrees::next_sibling(n));
+
+		if (next.is_null()) {
+			next = CGAL::Orthtrees::deepest_first_child(CGAL::Orthtrees::next_sibling_up(n));
+		}
+
+		if (!next.is_null()) {
+
+			while (next.depth() > depth) {
+				next = next.parent();
+			}
+		}
+		return next;
+	}
+
+public:
+	/*!
+	  constructs a `depth`-level traversal, if no node exists at the level, the next higher leaf is returned
+	*/
+	Full_Level_traversal(std::size_t depth) : depth(depth) {
+		visited = new MapNodeIdVisited();
+	}
+
+	template <typename Node>
+	Node first(Node root) const {
+
+		Node node = CGAL::Orthtrees::deepest_first_child(root);
+		if (!node.is_null()) {
+			while (node.depth() > depth) {
+				node = node.parent();
+			}
+		}
+		if (!node.is_null()) {
+			visited->emplace(nodeId(node), true);
+		}
+		return node;
+	}
+
+
+	template <typename Node>
+	Node next(Node n) const {
+		Node next = this->nextNode(n);
+		while (!next.is_null() && this->has_visited(next)) {
+			next = this->nextNode(CGAL::Orthtrees::next_sibling(n));
+		}
+		if (!next.is_null()) {
+			visited->emplace(nodeId(next), true);
+		}
+		return next;
+	}
+};
+
 
 
 float* vtkVascReader::read_healthy_flow(hid_t file) {
@@ -276,6 +357,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkInformationVector* outputVector)
 {
 	vtkWarningWithObjectMacro(this, << "vtkVascReader::RequestData()");
+
+
+
+	double* scalar_range = GetScalarRange();
+
+	vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1]);
+
+
 
 	char* filename = GetFileName();
 
@@ -537,6 +626,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		auto intersectionDataList = std::list<IntersectionData*>();
 		int leaf_counter = 0;
 		vtkWarningWithObjectMacro(this, << "octree->traverse<CGAL::Orthtrees::Leaves_traversal>()");
+
+
+
 		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 			leaf_counter++;
 
@@ -676,17 +768,24 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	int leaf_counter = 0;
 	for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
+	//for (Octree::Node leaf : Cache.octree->traverse<Full_Level_traversal>(3)) {
 		leaf_counter++;
 
 		if (!(leaf_counter % 100)) {
-			this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
+			this->UpdateProgress(static_cast<double>(if (nodeData->InvolvedEdgesSize() == ) / static_cast<double>(Cache.number_of_leaves));
 			if (this->GetAbortExecute())
 			{
 				return 0;
 			}
 		}
 		NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, leaf).get();
-		if (!nodeData || nodeData->InvolvedEdgesSize() == 0) {
+		if (!nodeData) {
+			if (!leaf.is_leaf())
+			vtkErrorWithObjectMacro(this, << "No node data: " << leaf);
+			continue;
+		}
+
+		if(nodeData->InvolvedEdgesSize() == 0) {
 			// Skip nodes that don't have any edges inside of them
 			continue;
 		}
@@ -699,16 +798,35 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 
-		vtkWarningWithObjectMacro(this, << "this->PointDataArraySelection->ArrayIsEnabled(Flow Change)): " << (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change) ? "true": "false"));
+		// Filter by scalar range
+		float min = scalar_range[0];
+		float max = scalar_range[1];
 
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-			if (cell_changed_flow > 0.0) {
-				vtkWarningWithObjectMacro(this, << "Skipping cell because > 0.0");
 
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+			if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
 				continue;
 			}
-
-
+		}
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+			if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
+				continue;
+			}
+		}
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+			if (cell_changed_flow < min || cell_changed_flow > max) {
+				continue;
+			}
+		}
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
+			if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
+				continue;
+			}
+		}
+		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+			if (leaf.depth() < min || leaf.depth() > max) {
+				continue;
+			}
 		}
 
 

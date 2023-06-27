@@ -39,6 +39,9 @@ public:
 	vtkSetMacro(MainIterations, int);
 	vtkGetMacro(MainIterations, int);
 
+	vtkSetVector2Macro(ScalarRange, double);
+	vtkGetVector2Macro(ScalarRange, double);
+
 
 	//@{
 	/** Array selector
@@ -80,6 +83,7 @@ private:
 	int BucketSize;
 	double Length;
 	double LengthInfo;
+	double ScalarRange[2] = { 0.0, 0.5 };
 	int MainIterations;
 	VascCache Cache;
 
