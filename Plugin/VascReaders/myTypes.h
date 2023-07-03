@@ -9,6 +9,7 @@
 #include <CGAL/Point_set_3.h>
 #include <CGAL/Point_set_3/IO.h>
 #include <CGAL/Orthtree/Node.h>
+#include <CGAL/Orthtree/Traversal_iterator.h>
 
 #include <boost/shared_ptr.hpp>
 
@@ -33,6 +34,9 @@ typedef Octree::Node Node;
 typedef Octree::Node::Global_coordinates Global_coordinates;
 typedef Octree::Node::Local_coordinates Local_coordinates;
 typedef Octree::Node::Adjacency Adjacency;
+typedef boost::iterator_range<CGAL::Traversal_iterator<Node> > Node_range;
+
+
 
 struct Vertex
 {

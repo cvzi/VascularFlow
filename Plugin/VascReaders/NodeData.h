@@ -20,6 +20,7 @@ public:
 	~NodeData();
 	IntersectionData** GetInvolvedEdges();
 	int InvolvedEdgesSize();
+	void SetInvolvedEdgesSize(int v);
 
 	float healthy_flow;
 	float damaged_flow;

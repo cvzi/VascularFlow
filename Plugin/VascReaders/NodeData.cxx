@@ -35,6 +35,11 @@ IntersectionData** NodeData::GetInvolvedEdges() {
 	return this->involvedEdges;
 }
 
+void NodeData::SetInvolvedEdgesSize(int v) {
+	this->involvedEdgesSize = v;
+}
+
+
 int NodeData::InvolvedEdgesSize() {
 	return this->involvedEdgesSize;
 }

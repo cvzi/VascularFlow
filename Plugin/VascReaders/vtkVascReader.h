@@ -32,6 +32,12 @@ public:
 	vtkSetMacro(BucketSize, int);
 	vtkGetMacro(BucketSize, int);
 
+	vtkSetMacro(ScalarFilterEnabled, int);
+	vtkGetMacro(ScalarFilterEnabled, int);
+
+	vtkSetMacro(MaxOctreeLevelsToDisplay, int);
+	vtkGetMacro(MaxOctreeLevelsToDisplay, int);
+
 	vtkSetMacro(Length, double);
 	vtkGetMacro(Length, double);
 	vtkSetMacro(LengthInfo, double);
@@ -81,6 +87,8 @@ protected:
 private:
 	// Data set by the UI and used by the algorithm
 	int BucketSize;
+	int MaxOctreeLevelsToDisplay;
+	int ScalarFilterEnabled;
 	double Length;
 	double LengthInfo;
 	double ScalarRange[2] = { 0.0, 0.5 };

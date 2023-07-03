@@ -7,6 +7,7 @@
 #include <tuple>
 #include <unordered_map>
 #include <string>
+#include <stack>
 #include <math.h>
 #include <iterator>
 #include <filesystem>
@@ -166,77 +167,91 @@ inline float volume(CGAL::Bbox_3 bbox) {
 }
 
 
+class My_Octree_iterator {
+public:
+	virtual Node next() = 0;
+};
 
-struct Full_Level_traversal {
+
+class Leaves_iterator : public My_Octree_iterator {
+
+private:
+	Octree* octree;
+	Node_range node_range;
+	CGAL::Traversal_iterator<Node> iter;
+public:
+	/*!
+	  constructs a leaf traversal
+	*/
+	Leaves_iterator(Octree* octree) {
+
+		this->octree = octree;
+
+		node_range = octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+
+		iter = node_range.begin();
+
+	}
+
+	Node next() {
+		Node n = *iter;
+		++iter;
+		return n;
+	}
+
+};
+
+class Full_Level_iterator : public My_Octree_iterator {
 
 private:
 
 	const std::size_t depth;
-	MapNodeIdVisited* visited;
-
-	bool has_visited(Node const& node) const {
-		auto iter = visited->find(nodeId(node));
-		if (iter == visited->end()) {
-			return false;
-		}
-		else {
-			return iter->second;
-		}
-	}
-
-
-	Node nextNode(Node n) const {
-		Node next = CGAL::Orthtrees::deepest_first_child(CGAL::Orthtrees::next_sibling(n));
-
-		if (next.is_null()) {
-			next = CGAL::Orthtrees::deepest_first_child(CGAL::Orthtrees::next_sibling_up(n));
-		}
-
-		if (!next.is_null()) {
-
-			while (next.depth() > depth) {
-				next = next.parent();
-			}
-		}
-		return next;
-	}
-
+	std::stack<Node> todo;
 public:
 	/*!
-	  constructs a `depth`-level traversal, if no node exists at the level, the next higher leaf is returned
+	  constructs a `depth`-level traversal, if no node exists at the level, the next higher node is returned
 	*/
-	Full_Level_traversal(std::size_t depth) : depth(depth) {
-		visited = new MapNodeIdVisited();
+	Full_Level_iterator(std::size_t depth, Node root) : depth(depth) {
+		for (int i = 0; i < Node::Degree::value; ++i)
+			todo.push(root[std::size_t(Node::Degree::value - 1 - i)]);
 	}
 
-	template <typename Node>
-	Node first(Node root) const {
+	Node next() {
+		while (!todo.empty())
+		{
+			Node node = todo.top();
+			todo.pop();
 
-		Node node = CGAL::Orthtrees::deepest_first_child(root);
-		if (!node.is_null()) {
-			while (node.depth() > depth) {
-				node = node.parent();
+			if (node.depth() == depth || node.is_leaf()) {
+				return node;
 			}
-		}
-		if (!node.is_null()) {
-			visited->emplace(nodeId(node), true);
-		}
-		return node;
-	}
 
-
-	template <typename Node>
-	Node next(Node n) const {
-		Node next = this->nextNode(n);
-		while (!next.is_null() && this->has_visited(next)) {
-			next = this->nextNode(CGAL::Orthtrees::next_sibling(n));
+			if (!node.is_leaf())
+				for (int i = 0; i < Node::Degree::value; ++i)
+					todo.push(node[std::size_t(Node::Degree::value - 1 - i)]);
 		}
-		if (!next.is_null()) {
-			visited->emplace(nodeId(next), true);
-		}
-		return next;
+		return Node();
 	}
 };
+
+
+
+/*
+ Traverse octree but start at from node istead of root
+
+*/
+template<typename Traversal>
+Node_range traverse_from(const Traversal& traversal, Node from) {
+
+	Node first = traversal.first(from);
+
+	std::function<Node(Node)> next
+		= [&](const Node& n) -> Node { return traversal.next(n); };
+
+	return boost::make_iterator_range(CGAL::Traversal_iterator<Node>(first, next),
+		CGAL::Traversal_iterator<Node>());
+}
+
 
 
 
@@ -328,7 +343,6 @@ vtkVascReader::vtkVascReader() : Cache()
 	SetNumberOfInputPorts(0);
 	SetNumberOfOutputPorts(1);
 
-
 	// Setup the selection callback to modify this object when an array
 	// selection is changed.
 	this->SelectionObserver->SetCallback(&vtkVascReader::SelectionModifiedCallback);
@@ -358,13 +372,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 {
 	vtkWarningWithObjectMacro(this, << "vtkVascReader::RequestData()");
 
-
-
 	double* scalar_range = GetScalarRange();
+	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
 
-	vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1]);
+	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1]);
 
 
+	int maxOctreeLevelsToDisplay = GetMaxOctreeLevelsToDisplay();
+	maxOctreeLevelsToDisplay = maxOctreeLevelsToDisplay < 0 ? 0 : maxOctreeLevelsToDisplay;
 
 	char* filename = GetFileName();
 
@@ -534,7 +549,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			seg_bbox_zmin = seg_bbox.zmin();
 			seg_bbox_zmax = seg_bbox.zmax();
 
-			Node node = Cache.octree->locate(iter->point(0)); // start with leaf
+			Node node = Cache.octree->locate(iter->point(0)); // start with node
 			node_bbox = Cache.octree->bbox(node);
 
 			// Check if the segment is inside the bbox
@@ -717,7 +732,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							vtkWarningWithObjectMacro(this, << "Intersection Point:");
 							const Point* p = boost::get<Point>(&*intersection);
 							vtkWarningWithObjectMacro(this, << *p);
-							vtkWarningWithObjectMacro(this, << leaf);
+							vtkWarningWithObjectMacro(this, << node);
 							*/
 						}
 
@@ -767,30 +782,72 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	std::vector<std::array<float, 3>> pointCoordinates;
 
 	int leaf_counter = 0;
-	for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-	//for (Octree::Node leaf : Cache.octree->traverse<Full_Level_traversal>(3)) {
+
+	My_Octree_iterator* iterator = nullptr;
+
+	if (maxOctreeLevelsToDisplay > 0) {
+		iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
+	}
+	else {
+		iterator = new Leaves_iterator(Cache.octree);
+	}
+
+	//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
+	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
+		vtkErrorWithObjectMacro(this, << "Leaf: " << node);
+
+		NodeData* nodeData;
+		bool deleteNodeData = false;
+		if (!node.is_leaf()) {
+			// Accumulate data from children leaves
+			deleteNodeData = true;
+			nodeData = new NodeData();
+
+			float damaged_flow_sum = 0.0;
+			float healthy_flow_sum = 0.0;
+			int node_counter = 0;
+			int seg_counter = 0;
+			for (Octree::Node subNode : traverse_from(CGAL::Orthtrees::Leaves_traversal(), node)) {
+				NodeData* subNodeData = get_from_octree_cell(&Cache.node_data_map, subNode).get();
+				if (!subNodeData) {
+					continue;
+				}
+				healthy_flow_sum += subNodeData->healthy_flow;
+				damaged_flow_sum += subNodeData->damaged_flow;
+				seg_counter += subNodeData->InvolvedEdgesSize();
+				node_counter++;
+			}
+			nodeData->healthy_flow = healthy_flow_sum / node_counter;
+			nodeData->damaged_flow = damaged_flow_sum / node_counter;
+			nodeData->SetInvolvedEdgesSize(seg_counter / node_counter);
+		}
+		else {
+			nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
+		}
+
+
+		if (!nodeData) {
+			if (!node.is_leaf())
+				vtkErrorWithObjectMacro(this, << "No node data: " << node);
+			continue;
+		}
+
+		if (nodeData->InvolvedEdgesSize() == 0) {
+			// Skip nodes that don't have any edges inside of them
+			vtkErrorWithObjectMacro(this, << "No edges in: " << node);
+			continue;
+		}
 
 		if (!(leaf_counter % 100)) {
-			this->UpdateProgress(static_cast<double>(if (nodeData->InvolvedEdgesSize() == ) / static_cast<double>(Cache.number_of_leaves));
+			this->UpdateProgress(static_cast<double>(nodeData->InvolvedEdgesSize()) / static_cast<double>(Cache.number_of_leaves));
 			if (this->GetAbortExecute())
 			{
 				return 0;
 			}
 		}
-		NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, leaf).get();
-		if (!nodeData) {
-			if (!leaf.is_leaf())
-			vtkErrorWithObjectMacro(this, << "No node data: " << leaf);
-			continue;
-		}
 
-		if(nodeData->InvolvedEdgesSize() == 0) {
-			// Skip nodes that don't have any edges inside of them
-			continue;
-		}
-
-		bbox = Cache.octree->bbox(leaf);
+		bbox = Cache.octree->bbox(node);
 
 		cell_volume = volume(bbox);
 
@@ -799,36 +856,36 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 		// Filter by scalar range
-		float min = scalar_range[0];
-		float max = scalar_range[1];
+		if (scalar_filter_enabled) {
+			float min = scalar_range[0];
+			float max = scalar_range[1];
 
-
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-			if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
-				continue;
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+				if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+				if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+				if (cell_changed_flow < min || cell_changed_flow > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
+				if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+				if (node.depth() < min || node.depth() > max) {
+					continue;
+				}
 			}
 		}
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-			if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
-				continue;
-			}
-		}
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-			if (cell_changed_flow < min || cell_changed_flow > max) {
-				continue;
-			}
-		}
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
-			if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
-				continue;
-			}
-		}
-		if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-			if (leaf.depth() < min || leaf.depth() > max) {
-				continue;
-			}
-		}
-
 
 
 		// Hexahedron
@@ -865,9 +922,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
 		changed_flow_cell_array->InsertNextValue(cell_changed_flow);
 		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
-		depth_cell_array->InsertNextValue(leaf.depth());
-	}
+		depth_cell_array->InsertNextValue(node.depth());
 
+		if (deleteNodeData) {
+			delete nodeData;
+		}
+	}
+	delete iterator;
 
 	vtkInformation* outInfo = outputVector->GetInformationObject(0);
 	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
@@ -879,12 +940,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
 	all_uGrid->GetCellData()->AddArray(depth_cell_array);
 
+	if (this->PointDataArraySelection->GetNumberOfArrays() == 0) {
 
-	this->PointDataArraySelection->AddArray(healthy_flow_cell_array->GetName());
-	this->PointDataArraySelection->AddArray(damaged_flow_cell_array->GetName());
-	this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
-	this->PointDataArraySelection->AddArray(segment_count_cell_array->GetName());
-	this->PointDataArraySelection->AddArray(depth_cell_array->GetName());
+		this->PointDataArraySelection->AddArray(healthy_flow_cell_array->GetName());
+		this->PointDataArraySelection->AddArray(damaged_flow_cell_array->GetName());
+		this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
+		this->PointDataArraySelection->AddArray(segment_count_cell_array->GetName());
+		this->PointDataArraySelection->AddArray(depth_cell_array->GetName());
+
+		DisableAllScalarSelectionArrays();
+	}
 
 	return 1;
 }
