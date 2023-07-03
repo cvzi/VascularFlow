@@ -18,8 +18,9 @@ public:
 	NodeData(float healthy_flow, float damaged_flow, std::list<IntersectionData*>* intersectionDataList);
 	NodeData();
 	~NodeData();
-	IntersectionData** GetInvolvedEdges();
-	int InvolvedEdgesSize();
+	IntersectionData** GetInvolvedEdges() const;
+	IntersectionData* GetInvolvedEdge(int index) const;
+	int InvolvedEdgesSize() const;
 	void SetInvolvedEdgesSize(int v);
 
 	float healthy_flow;

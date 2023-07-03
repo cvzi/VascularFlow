@@ -30,7 +30,7 @@
 #include <vtkPolyLine.h>
 #include <vtkPolyData.h>
 #include <vtkCellData.h>
-
+#include <vtkLine.h>
 #include "hdf5.h"
 
 
@@ -372,6 +372,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 {
 	vtkWarningWithObjectMacro(this, << "vtkVascReader::RequestData()");
 
+	std::unordered_map<size_t, bool> segments_displayed;
+
 	double* scalar_range = GetScalarRange();
 	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
 
@@ -399,6 +401,12 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkWarningWithObjectMacro(this, << "Cache.  Reset");
 	Cache.node_data_map.clear();
 	vtkWarningWithObjectMacro(this, << "Cache.  Reset Done");
+
+
+	int showEdgesUntilLevel = GetShowEdgesLevel();
+	bool showEdges = GetShowEdgesEnabled() > 0 && showEdgesUntilLevel > 0;
+	vtkWarningWithObjectMacro(this, << "GetShowEdgesLevel() = " << GetShowEdgesLevel());
+	vtkWarningWithObjectMacro(this, << "GetShowEdgesEnabled() = " << GetShowEdgesEnabled());
 
 
 	vtkWarningWithObjectMacro(this, << "H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);");
@@ -795,7 +803,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
-		vtkErrorWithObjectMacro(this, << "Leaf: " << node);
+		//vtkErrorWithObjectMacro(this, << "Leaf: " << node);
 
 		NodeData* nodeData;
 		bool deleteNodeData = false;
@@ -924,14 +932,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
 		depth_cell_array->InsertNextValue(node.depth());
 
+
 		if (deleteNodeData) {
 			delete nodeData;
 		}
 	}
 	delete iterator;
 
+	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
+
 	vtkInformation* outInfo = outputVector->GetInformationObject(0);
 	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
+	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
 	all_uGrid->SetPoints(all_vtk_points);
 	all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
 	all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
@@ -939,6 +951,75 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(changed_flow_cell_array);
 	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
 	all_uGrid->GetCellData()->AddArray(depth_cell_array);
+
+
+
+	// Show edges as lines
+	if (showEdges) {
+		My_Octree_iterator* iterator2 = nullptr;
+		if (maxOctreeLevelsToDisplay > 0) {
+			iterator2 = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
+		}
+		else {
+			iterator2 = new Leaves_iterator(Cache.octree);
+		}
+		//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
+		for (Node node = iterator2->next(); !node.is_null(); node = iterator2->next()) {
+			leaf_counter++;
+			bool deleteNodeData = false;
+			if (!node.is_leaf()) {
+				continue;
+			}
+			NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
+			if (!nodeData) {
+				continue;
+			}
+			if (nodeData->InvolvedEdgesSize() == 0) {
+				continue;
+			}
+
+			if (node.depth() <= showEdgesUntilLevel) {
+				if (!deleteNodeData && nodeData->InvolvedEdgesSize()) {
+					for (int segment_i = 0; segment_i < nodeData->InvolvedEdgesSize(); segment_i++) {
+						IntersectionData* intersectionData = nodeData->GetInvolvedEdge(segment_i);
+						if (segments_displayed.find(intersectionData->segmentIndex) == segments_displayed.end()) {
+							segments_displayed[intersectionData->segmentIndex] = true;
+						}
+						else {
+							// Segment already shown
+							continue;
+						}
+
+						Segment segment = Cache.segments[intersectionData->segmentIndex];
+						auto startPoint = segment.point(0);
+						auto endPoint = segment.point(1);
+
+						all_vtk_points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
+						all_vtk_points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
+
+						vtkSmartPointer<vtkLine> line = vtkSmartPointer<vtkLine>::New();
+						line->GetPointIds()->SetNumberOfIds(2);
+						line->GetPointIds()->SetId(0, all_vtk_points->GetNumberOfPoints() - 2);
+						line->GetPointIds()->SetId(1, all_vtk_points->GetNumberOfPoints() - 1);
+						all_uGrid->InsertNextCell(VTK_POLY_LINE, line->GetPointIds());
+
+						healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
+						damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
+						float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
+						changed_flow_cell_array->InsertNextValue(cell_changed_flow);
+						segment_count_cell_array->InsertNextValue(1);
+						depth_cell_array->InsertNextValue(node.depth());
+					}
+				}
+			}
+
+
+		}
+		delete iterator2;
+	}
+
+
+
 
 	if (this->PointDataArraySelection->GetNumberOfArrays() == 0) {
 

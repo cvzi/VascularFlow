@@ -31,8 +31,12 @@ NodeData::~NodeData()
 	}
 }
 
-IntersectionData** NodeData::GetInvolvedEdges() {
+IntersectionData** NodeData::GetInvolvedEdges() const {
 	return this->involvedEdges;
+}
+
+IntersectionData* NodeData::GetInvolvedEdge(int index) const {
+	return this->involvedEdges[index];
 }
 
 void NodeData::SetInvolvedEdgesSize(int v) {
@@ -40,7 +44,7 @@ void NodeData::SetInvolvedEdgesSize(int v) {
 }
 
 
-int NodeData::InvolvedEdgesSize() {
+int NodeData::InvolvedEdgesSize() const {
 	return this->involvedEdgesSize;
 }
 

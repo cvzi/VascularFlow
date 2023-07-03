@@ -38,6 +38,12 @@ public:
 	vtkSetMacro(MaxOctreeLevelsToDisplay, int);
 	vtkGetMacro(MaxOctreeLevelsToDisplay, int);
 
+	vtkSetMacro(ShowEdgesLevel, int);
+	vtkGetMacro(ShowEdgesLevel, int);
+
+	vtkSetMacro(ShowEdgesEnabled, int);
+	vtkGetMacro(ShowEdgesEnabled, int);
+
 	vtkSetMacro(Length, double);
 	vtkGetMacro(Length, double);
 	vtkSetMacro(LengthInfo, double);
@@ -89,6 +95,9 @@ private:
 	int BucketSize;
 	int MaxOctreeLevelsToDisplay;
 	int ScalarFilterEnabled;
+
+	int ShowEdgesLevel;
+	int ShowEdgesEnabled;
 	double Length;
 	double LengthInfo;
 	double ScalarRange[2] = { 0.0, 0.5 };

@@ -54,6 +54,19 @@
         </Documentation>
       </IntVectorProperty>
 
+      <IntVectorProperty command="SetShowEdgesEnabled" label="Show edges" default_values="0" name="ShowEdgesEnabled" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          TODO
+        </Documentation>
+      </IntVectorProperty>
+      <IntVectorProperty name="ShowEdgesLevel" command="SetShowEdgesLevel" default_values="3" label="Edges from octree level until" number_of_elements="1" panel_visibility="default">
+        <IntRangeDomain max="10" min="0" name="range" />
+        <Documentation>
+          Show edges for the specified range of octree levels.
+        </Documentation>
+      </IntVectorProperty>
+
       <!--
       <DoubleVectorProperty name="Length" command="SetLength" label="Example: Target Edge Length" number_of_elements="1" default_values="0" information_property="LengthInfo">
           <DoubleRangeDomain name="range" min="0.0" />
