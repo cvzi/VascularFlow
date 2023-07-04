@@ -45,7 +45,13 @@ static const char array_name_flow_change[] = "Flow Change";
 static const char array_name_segment_count[] = "Segment Count";
 static const char array_name_octree_level[] = "Octree depth/Level";
 
+static const char array_name_heathly_flow_area[] = "Healthy area";
+static const char array_name_damaged_flow_area[] = "Damaged area";
+static const char array_name_flow_area_diff[] = "Area Change";
 
+static const char array_name_radius_change[] = "Radius Change";
+
+static const char array_name_average_low_change[] = "Avg. Flow Change";
 
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
@@ -311,6 +317,34 @@ float* vtkVascReader::read_damaged_flow(hid_t file) {
 	return arr;
 }
 
+float* vtkVascReader::read_damaged_radii(hid_t file) {
+	hid_t dset = H5Dopen2(file, "/DAMAGE_GROUP/DAMAGED_RADII_ARRAY", H5P_DEFAULT);
+
+	if (dset < 0) {
+		return nullptr;
+	}
+
+	hsize_t dims[10];
+	hid_t space = H5Dget_space(dset);
+	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+
+	vtkWarningWithObjectMacro(this, << "hdf5 matrix dims DAMAGED_RADII_ARRAY: " << ndims);
+
+	hsize_t rows = dims[0];
+
+	float* arr;
+	arr = (float*)malloc(sizeof(float) * rows);
+
+	vtkWarningWithObjectMacro(this, << "Read /DAMAGE_GROUP/DAMAGED_RADII_ARRAY....");
+	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, arr);
+
+	H5Sclose(space);
+	H5Dclose(dset);
+	return arr;
+}
+
+
+
 
 int index_of(std::vector<Segment>* vct, Segment* element) {
 	auto itr = std::find(vct->begin(), vct->end(), *element);
@@ -427,6 +461,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		hsize_t rows = dims[0];
 		hsize_t cols = dims[1];
+		Cache.rows = rows;
 
 
 		vtkWarningWithObjectMacro(this, << "Read /GEOM_GROUP/GEOM_ARRAY....");
@@ -615,6 +650,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			Cache.flow_damaged = read_healthy_flow(file);
 		}
 
+		if (!Cache.radii_damaged) {
+			Cache.radii_damaged = read_damaged_radii(file);
+		}
+
+		if (Cache.radii_damaged == nullptr) {
+			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged radii, using healthy radii");
+			Cache.radii_damaged = (float*)malloc(sizeof(float) * Cache.rows);
+			memcpy(Cache.radius, Cache.radii_damaged, sizeof(float)* Cache.rows);
+		}
+
+
+
 		SetProgressText("Create hash map for flow values");
 		vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
 		std::unordered_map<Segment*, size_t> segment_index_map;
@@ -670,20 +717,37 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			int segment_counter = 0;
 			float total_healthy_flow = 0.0;
 			float total_damaged_flow = 0.0;
+			float total_healthy_flow_area = 0.0;
+			float total_damaged_flow_area = 0.0;
+			float radius_healthy_total = 0.0;
+			float radius_damaged_total = 0.0;
+
+			float sum_raw_healthy_flow = 0.0;
+			float sum_raw_damaged_flow = 0.0;
+
 			intersectionDataList.clear();
 
-			float r, len, segment_volume;
+			float r, r_damaged, len, segment_area_healthy, segment_area_damaged;
+			float contained_length;
+			size_t segment_index;
 
 			// Segments that are fully contained in the cell
 			auto contained_segments = get_from_octree_cell(&octree_segments, leaf);
 			if (contained_segments) {
 				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
-					auto segment_index = segment_index_map[*segment];
+					segment_index = segment_index_map[*segment];
 					r = Cache.radius[segment_index];
+					radius_healthy_total += r;
+					r_damaged = Cache.radii_damaged[segment_index];
+					radius_damaged_total += r_damaged;
 					len = length(*segment);
-					segment_volume = boost::math::constants::pi<float>() * r * r * len;
-					total_healthy_flow += segment_volume * Cache.flow_healthy[segment_index];
-					total_damaged_flow += segment_volume * Cache.flow_damaged[segment_index];
+					segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+					segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
+					total_healthy_flow += len * segment_area_healthy * Cache.flow_healthy[segment_index];
+					total_damaged_flow += len * segment_area_damaged  * Cache.flow_damaged[segment_index];
+
+					sum_raw_healthy_flow += Cache.flow_healthy[segment_index];
+					sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
 
 					intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
 
@@ -714,16 +778,21 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
 							segment_counter++;
 
-							float contained_length = length(partial_segment);
+							contained_length = length(partial_segment);
 
-							auto segment_index = segment_index_map[*segment];
+							segment_index = segment_index_map[*segment];
 
 							// TODO Sum_segments[segment_volume  * segment_flow] / (cell_volume) = volume/time
 							// TODO Sum_segments[PI*radius^2*partial_length  * flow] / (cell_volume)
 
 							r = Cache.radius[segment_index];
-							float contained_segment_volume = boost::math::constants::pi<float>() * r * r * contained_length;
+							r_damaged = Cache.radii_damaged[segment_index];
 
+							radius_healthy_total += r;
+							radius_damaged_total += r_damaged;
+
+							segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+							segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
 
 							sum = partial_segment->squared_length();
 
@@ -731,8 +800,27 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							intersection_count++;
 
-							total_healthy_flow += Cache.flow_healthy[segment_index] * contained_segment_volume;
-							total_damaged_flow += Cache.flow_damaged[segment_index] * contained_segment_volume;
+							total_healthy_flow += Cache.flow_healthy[segment_index] * segment_area_healthy * contained_length;
+							total_damaged_flow += Cache.flow_damaged[segment_index] * segment_area_damaged * contained_length;
+
+							sum_raw_healthy_flow += Cache.flow_healthy[segment_index];
+							sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
+							/*
+							auto segment_point_0 = (*segment)->point(0);
+							auto contained_segment_point_0 = partial_segment->point(0);
+
+							if (contained_segment_point_0 != segment_point_0) {
+								// Segment starts outside of cell and flows into cell
+								auto p = (*segment)->point(0);
+								p.bbox();
+
+								total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area;
+								total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area;
+							}
+							*/
+							total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
+							total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
+
 
 						}
 						else {
@@ -756,6 +844,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
 			float cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
 			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
+			nodeData->healthy_flow_area = total_healthy_flow_area;
+			nodeData->damaged_flow_area = total_damaged_flow_area;
+
+			nodeData->radius_change = 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total);
+
+			nodeData->average_healthy_flow = sum_raw_healthy_flow / segment_counter;
+			nodeData->average_damaged_flow = sum_raw_damaged_flow / segment_counter;
+
 			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 		}
 		vtkWarningWithObjectMacro(this, << "Total intersections: " << intersection_count);
@@ -778,11 +874,28 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkNew<vtkIntArray> segment_count_cell_array;
 	vtkNew<vtkIntArray> depth_cell_array;
 
+	vtkNew<vtkFloatArray> healthy_flow_area_array;
+	vtkNew<vtkFloatArray> damaged_flow_area_array;
+	vtkNew<vtkFloatArray> flow_area_diff_array;
+
+	vtkNew<vtkFloatArray> radius_change_array;
+	
+	vtkNew<vtkFloatArray> average_flow_change_array;
+
 	healthy_flow_cell_array->SetName(array_name_healthy_flow);
 	damaged_flow_cell_array->SetName(array_name_damaged_flow);
 	changed_flow_cell_array->SetName(array_name_flow_change);
 	segment_count_cell_array->SetName(array_name_segment_count);
 	depth_cell_array->SetName(array_name_octree_level);
+
+	healthy_flow_area_array->SetName(array_name_heathly_flow_area);
+	damaged_flow_area_array->SetName(array_name_damaged_flow_area);
+	flow_area_diff_array->SetName(array_name_flow_area_diff);
+
+	radius_change_array->SetName(array_name_radius_change);
+
+	average_flow_change_array->SetName(array_name_average_low_change);
+
 
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 	float cell_volume, cell_changed_flow;
@@ -931,7 +1044,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		changed_flow_cell_array->InsertNextValue(cell_changed_flow);
 		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
 		depth_cell_array->InsertNextValue(node.depth());
+		healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
+		damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
 
+		float area_diff = 2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area);
+		flow_area_diff_array->InsertNextValue(area_diff);
+		//flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
+
+
+		radius_change_array->InsertNextValue(nodeData->radius_change);
+
+		float avg_flow_change = 2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow);
+		average_flow_change_array->InsertNextValue(avg_flow_change);
 
 		if (deleteNodeData) {
 			delete nodeData;
@@ -952,6 +1076,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
 	all_uGrid->GetCellData()->AddArray(depth_cell_array);
 
+	all_uGrid->GetCellData()->AddArray(healthy_flow_area_array);
+	all_uGrid->GetCellData()->AddArray(damaged_flow_area_array);
+	all_uGrid->GetCellData()->AddArray(flow_area_diff_array);
+
+	all_uGrid->GetCellData()->AddArray(radius_change_array);
+
+	all_uGrid->GetCellData()->AddArray(average_flow_change_array);
 
 
 	// Show edges as lines
@@ -1009,6 +1140,15 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						changed_flow_cell_array->InsertNextValue(cell_changed_flow);
 						segment_count_cell_array->InsertNextValue(1);
 						depth_cell_array->InsertNextValue(node.depth());
+
+						healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
+						damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
+						flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
+
+						radius_change_array->InsertNextValue(nodeData->radius_change);
+
+						float avg_flow_change = 2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow);
+						average_flow_change_array->InsertNextValue(avg_flow_change);
 					}
 				}
 			}

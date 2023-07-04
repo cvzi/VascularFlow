@@ -25,6 +25,16 @@ public:
 
 	float healthy_flow;
 	float damaged_flow;
+	float healthy_flow_area;
+	float damaged_flow_area;
+
+	float average_healthy_flow;
+	float average_damaged_flow;
+
+	float max_healthy_flow;
+	float max_damaged_flow;
+
+	float radius_change;
 
 private:
 	IntersectionData** involvedEdges;

@@ -9,6 +9,8 @@
 #include <vtkIntArray.h>
 #include <vtkCellArray.h>
 
+#include "hdf5.h"
+
 class VascCache
 {
 public:
@@ -23,7 +25,9 @@ public:
 	// File specific data
 	std::vector<Segment> segments;
 	Point_set points;
-	float* radius, *flow_healthy, *flow_damaged;
+	float* radius, *flow_healthy, *flow_damaged, *radii_damaged;
+	hsize_t rows;
+
 
 	// Octree specific data
 	Octree* octree;

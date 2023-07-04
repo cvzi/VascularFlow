@@ -10,6 +10,8 @@
 #include <CGAL/Point_set_3/IO.h>
 #include <CGAL/Orthtree/Node.h>
 #include <CGAL/Orthtree/Traversal_iterator.h>
+#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#include <CGAL/Boolean_set_operations_2.h>
 
 #include <boost/shared_ptr.hpp>
 

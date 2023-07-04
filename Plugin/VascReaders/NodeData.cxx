@@ -10,6 +10,14 @@ NodeData::NodeData(float healthy_flow, float damaged_flow, std::list<Intersectio
 	this->involvedEdgesSize = intersectionDataList->size();
 	this->involvedEdges = (IntersectionData**)malloc(this->involvedEdgesSize * sizeof(IntersectionData*));
 	std::copy(intersectionDataList->begin(), intersectionDataList->end(), this->involvedEdges);
+
+	this->healthy_flow_area = 0;
+	this->damaged_flow_area = 0;
+	this->radius_change = 0;
+	this->average_healthy_flow = 0;
+	this->average_damaged_flow = 0;
+	this->max_healthy_flow = 0;
+	this->max_damaged_flow = 0;
 }
 
 NodeData::NodeData()
@@ -18,6 +26,13 @@ NodeData::NodeData()
 	this->damaged_flow = 0;
 	this->involvedEdges = nullptr;
 	this->involvedEdgesSize = -1;
+	this->healthy_flow_area = 0;
+	this->damaged_flow_area = 0;
+	this->radius_change = 0;
+	this->average_healthy_flow = 0;
+	this->average_damaged_flow = 0;
+	this->max_healthy_flow = 0;
+	this->max_damaged_flow = 0;
 }
 
 NodeData::~NodeData()

@@ -7,9 +7,11 @@ VascCache::VascCache() : node_data_map()
 {
 	FileName = nullptr;
 
+	rows = 0;
 	radius = nullptr;
 	flow_healthy = nullptr;
 	flow_damaged  = nullptr;
+	radii_damaged = nullptr;
 
 	octree = nullptr;
 	BucketSize = 10;
@@ -101,5 +103,10 @@ void VascCache::ResetFileCompletely() {
 	if (flow_damaged) {
 		free(flow_damaged);
 		flow_damaged = nullptr;
+	}
+
+	if (radii_damaged) {
+		free(radii_damaged);
+		radii_damaged = nullptr;
 	}
 }
