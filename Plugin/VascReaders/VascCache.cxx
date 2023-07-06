@@ -34,7 +34,7 @@ char* VascCache::GetFileName()
 
 void VascCache::SetFileName(char* newFileName)
 {
-	if (newFileName && FileName && strcmp(newFileName, FileName)) {
+	if (newFileName && FileName && strcmp(newFileName, FileName) == 0) {
 		return;
 	}
 	this->FileName = newFileName;
