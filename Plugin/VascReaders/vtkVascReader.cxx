@@ -367,7 +367,7 @@ void vtkVascReader::SelectionModifiedCallback(
 
 	auto self = static_cast<vtkVascReader*>(clientdata);
 
-	vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
+	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
 }
 
 
@@ -377,8 +377,6 @@ void vtkVascReader::SelectionModifiedCallback(
 // Initializes the members that need it.
 vtkVascReader::vtkVascReader() : Cache()
 {
-	vtkWarningWithObjectMacro(this, << "vtkVascReader::vtkVascReader(): Cache:" << &Cache);
-
 	FileName = nullptr;
 	SetNumberOfInputPorts(0);
 	SetNumberOfOutputPorts(1);
@@ -428,33 +426,20 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	int bucketSize = GetBucketSize();
 	bucketSize = bucketSize > 0 ? bucketSize : 1;
 
-	vtkWarningWithObjectMacro(this, << "filename: " << filename << " bucket size: " << bucketSize);
-
-	vtkWarningWithObjectMacro(this, << "Cache.SetFileName");
+	vtkWarningWithObjectMacro(this, << "Cache.SetFileName( " << filename << " )");
 	Cache.SetFileName(filename);
-	vtkWarningWithObjectMacro(this, << "Cache.SetFileName Done");
 
-	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize");
+	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize( " << bucketSize << " )");
 	Cache.SetBucketSize(bucketSize);
-	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize Done");
-
-	vtkWarningWithObjectMacro(this, << "Cache.  Reset");
-	Cache.node_data_map.clear();
-	vtkWarningWithObjectMacro(this, << "Cache.  Reset Done");
-
 
 	int showEdgesUntilLevel = GetShowEdgesLevel();
 	bool showEdges = GetShowEdgesEnabled() > 0 && showEdgesUntilLevel > 0;
-	vtkWarningWithObjectMacro(this, << "GetShowEdgesLevel() = " << GetShowEdgesLevel());
-	vtkWarningWithObjectMacro(this, << "GetShowEdgesEnabled() = " << GetShowEdgesEnabled());
+	vtkWarningWithObjectMacro(this, << "Show edges: " << (showEdges ? "yes " : "no ") << (showEdges ? GetShowEdgesLevel() : 0));
 
-
-	vtkWarningWithObjectMacro(this, << "H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);");
 	hid_t file = H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);
 
-	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree()) ? "true" : "false");
+	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree() ? "true" : "false"));
 	if (Cache.ShouldReloadOctree()) {
-		vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree() == true");
 
 		hid_t dset = H5Dopen2(file, "/GEOM_GROUP/GEOM_ARRAY", H5P_DEFAULT);
 
@@ -463,7 +448,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		hid_t space = H5Dget_space(dset);
 		int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 
-		vtkWarningWithObjectMacro(this, << "hdf5 matrix dims: " << ndims);
+		vtkWarningWithObjectMacro(this, << "/GEOM_GROUP/GEOM_ARRAY matrix dims: " << ndims);
 
 		hsize_t rows = dims[0];
 		hsize_t cols = dims[1];
@@ -552,7 +537,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		vtkWarningWithObjectMacro(this, << "Found " << Cache.points.number_of_points() << " points");
 
-		vtkWarningWithObjectMacro(this, << "Found " << Cache.segments.size() << " segments");
+		vtkWarningWithObjectMacro(this, << "Found " << Cache.segments.size() << " edges");
 
 		m.clear();
 
@@ -569,20 +554,20 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		vtkWarningWithObjectMacro(this, << "Octree created!");
 	}
 
+	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadCells(): " << (Cache.ShouldReloadCells() ? "true" : "false"));
 	if (Cache.ShouldReloadCells()) {
-		vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadCells() == true");
 
 
 		vtkWarningWithObjectMacro(this, << "Octree depth:" << Cache.octree->depth());
 		SetProgressText(("Refine octree to bucket size " + std::to_string(bucketSize)).c_str());
+		UpdateProgress(0.0);
 		// Build the octree with a small bucket size, using a more verbose method
 		Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(bucketSize));
 		vtkWarningWithObjectMacro(this, << "Octree refined!");
-		vtkWarningWithObjectMacro(this, << "Octree depth:" << Cache.octree->depth());
 
 		// Add edges into octree
 		SetProgressText("Sort edges into octree");
-		UpdateProgress(0.0);
+		UpdateProgress(0.1);
 		vtkWarningWithObjectMacro(this, << "Sort edges into octree");
 		auto octree_segments = MapNodeIdToSegmentList();
 
@@ -624,7 +609,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 
 		}
-		vtkWarningWithObjectMacro(this, );
 
 		int max = 0;
 
@@ -656,7 +640,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		if (Cache.flow_damaged == nullptr) {
 			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged flow, using healthy flow.");
-			Cache.flow_damaged = read_healthy_flow(file);
+			Cache.flow_damaged = (float*)malloc(sizeof(float) * Cache.rows);
+			memcpy(Cache.flow_healthy, Cache.flow_damaged, sizeof(float)* Cache.rows);
 		}
 
 		if (!Cache.radii_damaged) {
@@ -678,9 +663,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		for (auto iter = Cache.segments.begin(); iter != Cache.segments.end(); ++iter) {
 			segment_index_map[&(*iter)] = index++;
 		}
-
-
-
 
 		// Traverse octree using Leaves_traversal
 		std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
@@ -970,7 +952,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	Cache.SetCacheFilled();
 
 	// Generate unstructrured grid with octree-cell-hexahedrons and cell data
-	vtkWarningWithObjectMacro(this, << "Generate unstructrured grid with octree-cell-hexahedrons and cell data");
+	vtkWarningWithObjectMacro(this, << "Generate cell data");
 	UpdateProgress(0.0);
 
 	vtkNew<vtkCellArray> all_cells;
@@ -1193,7 +1175,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	vtkInformation* outInfo = outputVector->GetInformationObject(0);
 	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
-	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
+
 	all_uGrid->SetPoints(all_vtk_points);
 	all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
 	all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
