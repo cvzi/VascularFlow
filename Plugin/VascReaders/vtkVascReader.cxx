@@ -39,25 +39,26 @@ vtkStandardNewMacro(vtkVascReader);
 
 
 
-static const char array_name_healthy_flow[] = "sum(healthy_flow * volume) / cell_volume";
-static const char array_name_damaged_flow[] = "sum(damaged_flow * volume) / cell_volume";
-static const char array_name_flow_change[] = "Flow Change per cell volume";
+static const char array_name_healthy_flow[] = "sum(healthy_flow * vessel_volume) / cell_volume";
+static const char array_name_damaged_flow[] = "sum(damaged_flow * vessel_volume) / cell_volume";
+static const char array_name_flow_change[] = "Change: sum(flow * vessel_volume) / cell_volume";
 static const char array_name_segment_count[] = "Number of intersected edges";
 static const char array_name_octree_level[] = "Octree level";
 
-static const char array_name_heathly_flow_area[] = "Healthy flow * cross-sectional area";
-static const char array_name_damaged_flow_area[] = "Damaged flow * cross-sectional area";
-static const char array_name_flow_area_diff[] = "Flow change cross-sectional area";
+static const char array_name_heathly_flow_area[] = "Healthy flow * cross_section_area";
+static const char array_name_damaged_flow_area[] = "Damaged flow * cross_section_area";
+static const char array_name_flow_area_diff[] = "Change: flow * cross_section_area";
 
 static const char array_name_radius_change[] = "Radius Change";
 
-static const char array_name_average_flow_change[] = "Avgerage Flow per cell Change";
+static const char array_name_average_flow_change[] = "Change: Avgerage Flow per cell";
 
-static const char array_name_max_flow_change[] = "Maximum Flow per cell Change";
+static const char array_name_max_flow_change[] = "Change: Maximum Flow per cell";
 
 static const char array_name_average_damaged_flow[] = "Average Damaged Flow";
 
 static const char array_name_flowin_edges[] = "Number of intersected edges without child edges";
+
 
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
@@ -745,16 +746,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 					len = length(*segment);
-					segment_area_healthy = boost::math::constants::pi<float>() * r * r;
-					segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
-					total_healthy_flow += len * segment_area_healthy * flow_healthy;
-					total_damaged_flow += len * segment_area_damaged  * flow_damaged;
+					//segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+					//segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
+					//total_healthy_flow += len * segment_area_healthy * flow_healthy;
+					//total_damaged_flow += len * segment_area_damaged  * flow_damaged;
 
 					sum_raw_healthy_flow += flow_healthy;
 					sum_raw_damaged_flow += flow_damaged;
 
-					max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-					max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+					//max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+					//max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
 
 					intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
 
@@ -799,12 +800,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							intersection_count++;
 
-
-
-							max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-							max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-
-
 							/*
 							auto segment_point_0 = (*segment)->point(0);
 							auto contained_segment_point_0 = partial_segment->point(0);
@@ -837,6 +832,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 								total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
 								total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
+
+								max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+								max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+
+
 							}
 
 						}
@@ -864,6 +864,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 								total_healthy_flow_area += flow_healthy * segment_area_healthy;
 								total_damaged_flow_area += flow_damaged * segment_area_damaged;
+
+								max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+								max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
 
 							}
 
@@ -921,6 +924,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
 				total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
 
+				max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+				max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+
 			}
 
 
@@ -976,6 +982,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkNew<vtkFloatArray> average_damaged_flow_array;
 
 	vtkNew<vtkIntArray> flowin_edges_count_array;
+
+
 
 	healthy_flow_cell_array->SetName(array_name_healthy_flow);
 	damaged_flow_cell_array->SetName(array_name_damaged_flow);
