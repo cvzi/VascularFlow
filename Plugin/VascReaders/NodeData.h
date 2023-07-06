@@ -36,6 +36,9 @@ public:
 
 	float radius_change;
 
+	int inflow_edges_count;
+
+
 private:
 	IntersectionData** involvedEdges;
 	int involvedEdgesSize;

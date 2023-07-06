@@ -55,6 +55,8 @@ static const char array_name_average_flow_change[] = "Avg. Flow Change";
 
 static const char array_name_max_flow_change[] = "Max. Flow Change";
 
+static const char array_name_average_damaged_flow[] = "Avg. Damaged Flow";
+
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
 }
@@ -528,6 +530,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 
 
+			// insert a fake point to move the octree into one direction
+			//Cache.points.insert(Point(1.0, 0.6, 0.6));
 
 			// update progress bar
 			this->UpdateProgress(static_cast<double>(offset[0]) / static_cast<double>(rows));
@@ -538,7 +542,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 		}
-		vtkWarningWithObjectMacro(this, );
+		
+
 
 
 		vtkWarningWithObjectMacro(this, << "Reading geometry finished!");
@@ -713,7 +718,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 			auto bbox = Cache.octree->bbox(leaf);
 
-			// Calculate intersection of the segment with the cell
+			// Calculate intersection of the edges (Segments) with the cell
 
 			float sum = 0.0;
 			int segment_counter = 0;
@@ -736,7 +741,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float contained_length;
 			size_t segment_index;
 
-			// Segments that are fully contained in the cell
+			int flowin_segment_counter = 0;
+
+			// Edges that are fully contained in the cell
 			auto contained_segments = get_from_octree_cell(&octree_segments, leaf);
 			if (contained_segments) {
 				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
@@ -763,7 +770,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				}
 			}
 
-			// Get all the segments potentially intersecting or inside the cell
+			// Get all the edges potentially intersecting the cell from higher levels of the octree
 			interesting_segments.clear();
 			Node parent = leaf.parent();
 			while (!parent.is_null()) {
@@ -774,7 +781,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				parent = parent.parent();
 			}
 
-			// Check if segments from higher levels intersect with this cell
+			// Check which edges from higher levels actually intersect with this cell
 			for (auto interesting_segments_iter = interesting_segments.begin(); interesting_segments_iter != interesting_segments.end(); ++interesting_segments_iter) {
 				for (auto segment = (*interesting_segments_iter)->begin(); segment != (*interesting_segments_iter)->end(); ++segment) {
 					// Calculate intersection of the segment with the cell
@@ -816,41 +823,87 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							max_healthy_flow = std::max(max_healthy_flow, Cache.flow_healthy[segment_index]);
 							max_damaged_flow = std::max(max_damaged_flow, Cache.flow_damaged[segment_index]);
+
+
+							total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
+							total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
+
 							/*
 							auto segment_point_0 = (*segment)->point(0);
 							auto contained_segment_point_0 = partial_segment->point(0);
 
 							if (contained_segment_point_0 != segment_point_0) {
-								// Segment starts outside of cell and flows into cell
-								auto p = (*segment)->point(0);
-								p.bbox();
-
-								total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area;
+								total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
 								total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area;
 							}
 							*/
-							total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
-							total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
+
+
+							CGAL::Point_3 segment_point_0 = (*segment)->point(0);
+							CGAL::Point_3 contained_segment_point_0 = partial_segment->point(0);
+
+							if (contained_segment_point_0 != segment_point_0) {
+								// Edge starts outside of cell and flows into cell
+								//total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
+								//total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
+								flowin_segment_counter++; // TODO
+							}
+
 
 
 						}
 						else {
+
+							const Point* p = boost::get<Point>(&*intersection);
 							/*
 							vtkWarningWithObjectMacro(this, << "Intersection Point:");
-							const Point* p = boost::get<Point>(&*intersection);
 							vtkWarningWithObjectMacro(this, << *p);
-							vtkWarningWithObjectMacro(this, << node);
+							vtkWarningWithObjectMacro(this, << leaf);
 							*/
+
+							CGAL::Point_3 segment_point_1 = (*segment)->point(1);
+
+							if (*p == segment_point_1) {
+								// Edges ends at the edge of the cell boundary and flows in
+
+								flowin_segment_counter++;// TODO
+							}
+
 						}
 
 					}
 				}
 			}
 
+
+
+
 			if (segment_counter == 0) {
 				// skip empty cells
 				continue;
 			}
+
+			if (contained_segments && flowin_segment_counter == 0) {
+				// All edges are in the cell and none intersect the cell boundary. This happens because of floating point errors.
+				// (It's also the case for the very first edge)
+				float max_length = -1;
+				Segment* max_segment = nullptr;
+				// assume that the longest edge is the one that flows into the cell
+				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
+					len = length(*segment);
+					if (len > max_length) {
+						max_length = len;
+						max_segment = *segment;
+					}
+
+				}
+
+				flowin_segment_counter++;// TODO
+
+
+			}
+
+
 			float cell_volume = volume(bbox);
 			float cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
 			float cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
@@ -865,6 +918,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			nodeData->max_healthy_flow = max_healthy_flow;
 			nodeData->max_damaged_flow = max_damaged_flow;
+
+			nodeData->inflow_edges_count = flowin_segment_counter;
 
 			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 		}
@@ -898,6 +953,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	vtkNew<vtkFloatArray> max_flow_change_array;
 
+	vtkNew<vtkFloatArray> average_damaged_flow_array;
+
+	vtkNew<vtkIntArray> flowin_edges_count_array;
+
 	healthy_flow_cell_array->SetName(array_name_healthy_flow);
 	damaged_flow_cell_array->SetName(array_name_damaged_flow);
 	changed_flow_cell_array->SetName(array_name_flow_change);
@@ -913,6 +972,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	average_flow_change_array->SetName(array_name_average_flow_change);
 
 	max_flow_change_array->SetName(array_name_max_flow_change);
+
+	average_damaged_flow_array->SetName(array_name_average_damaged_flow);
+
+	flowin_edges_count_array->SetName("Flow-in edges count");
 
 
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
@@ -1078,6 +1141,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		float max_flow_change = 2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow);
 		max_flow_change_array->InsertNextValue(max_flow_change);
 
+		average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
+
+		flowin_edges_count_array->InsertNextValue(nodeData->inflow_edges_count);
+
 		if (deleteNodeData) {
 			delete nodeData;
 		}
@@ -1106,6 +1173,12 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(average_flow_change_array);
 
 	all_uGrid->GetCellData()->AddArray(max_flow_change_array);
+
+	all_uGrid->GetCellData()->AddArray(average_damaged_flow_array);
+
+	all_uGrid->GetCellData()->AddArray(flowin_edges_count_array);
+
+
 	// Show edges as lines
 	if (showEdges) {
 		My_Octree_iterator* iterator2 = nullptr;
@@ -1130,6 +1203,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				continue;
 			}
 
+
+			// TODO this is very slow, which part is slow?
+			// allocations?
 			if (node.depth() <= showEdgesUntilLevel) {
 				if (!deleteNodeData && nodeData->InvolvedEdgesSize()) {
 					for (int segment_i = 0; segment_i < nodeData->InvolvedEdgesSize(); segment_i++) {
@@ -1173,6 +1249,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 						float max_flow_change = 2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow);
 						max_flow_change_array->InsertNextValue(max_flow_change);
+
+						average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
 					}
 				}
 			}

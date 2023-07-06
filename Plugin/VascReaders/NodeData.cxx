@@ -18,6 +18,7 @@ NodeData::NodeData(float healthy_flow, float damaged_flow, std::list<Intersectio
 	this->average_damaged_flow = 0;
 	this->max_healthy_flow = 0;
 	this->max_damaged_flow = 0;
+	this->inflow_edges_count = 0;
 }
 
 NodeData::NodeData()
@@ -33,6 +34,7 @@ NodeData::NodeData()
 	this->average_damaged_flow = 0;
 	this->max_healthy_flow = 0;
 	this->max_damaged_flow = 0;
+	this->inflow_edges_count = 0;
 }
 
 NodeData::~NodeData()
