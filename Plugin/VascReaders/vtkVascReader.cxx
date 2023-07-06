@@ -11,6 +11,7 @@
 #include <math.h>
 #include <iterator>
 #include <filesystem>
+#include <limits>
 
 #include <boost/functional/hash.hpp>
 #include <boost/iterator/function_output_iterator.hpp>
@@ -781,6 +782,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 					// TODO parallelize the loop over the leaves?
 
+					// TODO first check if either point is inside this cell, this should be much faster
+					// TODO check how man are if (!intersection) {
+
 					auto intersection = CGAL::intersection(**segment, bbox);
 					if (intersection) {
 						segment_index = segment_index_map[*segment];
@@ -1259,6 +1263,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						line->GetPointIds()->SetId(1, all_vtk_points->GetNumberOfPoints() - 1);
 						all_uGrid->InsertNextCell(VTK_POLY_LINE, line->GetPointIds());
 
+						/*
 						healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
 						damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
 						float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
@@ -1279,6 +1284,25 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						max_flow_change_array->InsertNextValue(max_flow_change);
 
 						average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
+						*/
+
+						// NAN values
+						const float nan = std::numeric_limits<float>::quiet_NaN();
+						healthy_flow_cell_array->InsertNextValue(nan);
+						damaged_flow_cell_array->InsertNextValue(nan);
+						changed_flow_cell_array->InsertNextValue(nan);
+						segment_count_cell_array->InsertNextValue(1);
+						depth_cell_array->InsertNextValue(node.depth());
+						healthy_flow_area_array->InsertNextValue(nan);
+						damaged_flow_area_array->InsertNextValue(nan);
+						flow_area_diff_array->InsertNextValue(nan);
+						radius_change_array->InsertNextValue(nan);
+						average_flow_change_array->InsertNextValue(nan);
+						max_flow_change_array->InsertNextValue(nan);
+						average_damaged_flow_array->InsertNextValue(nan);
+						flowin_edges_count_array->InsertNextValue(nan);
+
+
 					}
 				}
 			}
