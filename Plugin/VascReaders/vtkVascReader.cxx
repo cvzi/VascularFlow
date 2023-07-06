@@ -39,23 +39,25 @@ vtkStandardNewMacro(vtkVascReader);
 
 
 
-static const char array_name_healthy_flow[] = "Healthy Flow";
-static const char array_name_damaged_flow[] = "Damaged Flow";
-static const char array_name_flow_change[] = "Flow Change";
-static const char array_name_segment_count[] = "Segment Count";
-static const char array_name_octree_level[] = "Octree depth/Level";
+static const char array_name_healthy_flow[] = "sum(healthy_flow * volume) / cell_volume";
+static const char array_name_damaged_flow[] = "sum(damaged_flow * volume) / cell_volume";
+static const char array_name_flow_change[] = "Flow Change per cell volume";
+static const char array_name_segment_count[] = "Number of intersected edges";
+static const char array_name_octree_level[] = "Octree level";
 
-static const char array_name_heathly_flow_area[] = "Healthy area";
-static const char array_name_damaged_flow_area[] = "Damaged area";
-static const char array_name_flow_area_diff[] = "Area Change";
+static const char array_name_heathly_flow_area[] = "Healthy flow * cross-sectional area";
+static const char array_name_damaged_flow_area[] = "Damaged flow * cross-sectional area";
+static const char array_name_flow_area_diff[] = "Flow change cross-sectional area";
 
 static const char array_name_radius_change[] = "Radius Change";
 
-static const char array_name_average_flow_change[] = "Avg. Flow Change";
+static const char array_name_average_flow_change[] = "Avgerage Flow per cell Change";
 
-static const char array_name_max_flow_change[] = "Max. Flow Change";
+static const char array_name_max_flow_change[] = "Maximum Flow per cell Change";
 
-static const char array_name_average_damaged_flow[] = "Avg. Damaged Flow";
+static const char array_name_average_damaged_flow[] = "Average Damaged Flow";
+
+static const char array_name_flowin_edges[] = "Number of intersected edges without child edges";
 
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
@@ -735,6 +737,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float max_healthy_flow = 0.0;
 			float max_damaged_flow = 0.0;
 
+			float flow_healthy = 0.0;
+			float flow_damaged = 0.0;
+
 			intersectionDataList.clear();
 
 			float r, r_damaged, len, segment_area_healthy, segment_area_damaged;
@@ -749,20 +754,25 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
 					segment_index = segment_index_map[*segment];
 					r = Cache.radius[segment_index];
-					radius_healthy_total += r;
 					r_damaged = Cache.radii_damaged[segment_index];
+					radius_healthy_total += r;
 					radius_damaged_total += r_damaged;
+
+					flow_healthy = Cache.flow_healthy[segment_index];
+					flow_damaged = Cache.flow_damaged[segment_index];
+
+
 					len = length(*segment);
 					segment_area_healthy = boost::math::constants::pi<float>() * r * r;
 					segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
-					total_healthy_flow += len * segment_area_healthy * Cache.flow_healthy[segment_index];
-					total_damaged_flow += len * segment_area_damaged  * Cache.flow_damaged[segment_index];
+					total_healthy_flow += len * segment_area_healthy * flow_healthy;
+					total_damaged_flow += len * segment_area_damaged  * flow_damaged;
 
-					sum_raw_healthy_flow += Cache.flow_healthy[segment_index];
-					sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
+					sum_raw_healthy_flow += flow_healthy;
+					sum_raw_damaged_flow += flow_damaged;
 
-					max_healthy_flow = std::max(max_healthy_flow, Cache.flow_healthy[segment_index]);
-					max_damaged_flow = std::max(max_damaged_flow, Cache.flow_damaged[segment_index]);
+					max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+					max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
 
 					intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
 
@@ -790,43 +800,28 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 					auto intersection = CGAL::intersection(**segment, bbox);
 					if (intersection) {
+						segment_index = segment_index_map[*segment];
+						r = Cache.radius[segment_index];
+						r_damaged = Cache.radii_damaged[segment_index];
+						flow_healthy = Cache.flow_healthy[segment_index];
+						flow_damaged = Cache.flow_damaged[segment_index];
+
 						if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
 							segment_counter++;
-
 							contained_length = length(partial_segment);
-
-							segment_index = segment_index_map[*segment];
 
 							// TODO Sum_segments[segment_volume  * segment_flow] / (cell_volume) = volume/time
 							// TODO Sum_segments[PI*radius^2*partial_length  * flow] / (cell_volume)
-
-							r = Cache.radius[segment_index];
-							r_damaged = Cache.radii_damaged[segment_index];
-
-							radius_healthy_total += r;
-							radius_damaged_total += r_damaged;
-
-							segment_area_healthy = boost::math::constants::pi<float>() * r * r;
-							segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
-
-							sum = partial_segment->squared_length();
 
 							intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
 
 							intersection_count++;
 
-							total_healthy_flow += Cache.flow_healthy[segment_index] * segment_area_healthy * contained_length;
-							total_damaged_flow += Cache.flow_damaged[segment_index] * segment_area_damaged * contained_length;
-
-							sum_raw_healthy_flow += Cache.flow_healthy[segment_index];
-							sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
-
-							max_healthy_flow = std::max(max_healthy_flow, Cache.flow_healthy[segment_index]);
-							max_damaged_flow = std::max(max_damaged_flow, Cache.flow_damaged[segment_index]);
 
 
-							total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
-							total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
+							max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+							max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+
 
 							/*
 							auto segment_point_0 = (*segment)->point(0);
@@ -844,12 +839,23 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							if (contained_segment_point_0 != segment_point_0) {
 								// Edge starts outside of cell and flows into cell
-								//total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
-								//total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area_damaged;
-								flowin_segment_counter++; // TODO
+								flowin_segment_counter++;
+
+								sum_raw_healthy_flow += flow_healthy;
+								sum_raw_damaged_flow += flow_damaged;
+
+								radius_healthy_total += r;
+								radius_damaged_total += r_damaged;
+
+								segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+								segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
+
+								total_healthy_flow_area += flow_healthy * segment_area_healthy;
+								total_damaged_flow_area += flow_damaged * segment_area_damaged;
+
+								total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
+								total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
 							}
-
-
 
 						}
 						else {
@@ -866,7 +872,17 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							if (*p == segment_point_1) {
 								// Edges ends at the edge of the cell boundary and flows in
 
-								flowin_segment_counter++;// TODO
+								flowin_segment_counter++;
+
+								sum_raw_healthy_flow += flow_healthy;
+								sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
+
+								segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+								segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
+
+								total_healthy_flow_area += flow_healthy * segment_area_healthy;
+								total_damaged_flow_area += flow_damaged * segment_area_damaged;
+
 							}
 
 						}
@@ -898,8 +914,30 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 				}
 
-				flowin_segment_counter++;// TODO
+				flowin_segment_counter++;
 
+				contained_length = length(max_segment);
+
+				segment_index = segment_index_map[max_segment];
+
+				r = Cache.radius[segment_index];
+				r_damaged = Cache.radii_damaged[segment_index];
+
+
+				flow_healthy = Cache.flow_healthy[segment_index];
+				flow_damaged = Cache.flow_damaged[segment_index];
+
+				sum_raw_healthy_flow += flow_healthy;
+				sum_raw_damaged_flow += flow_damaged;
+
+				segment_area_healthy = boost::math::constants::pi<float>() * r * r;
+				segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
+
+				total_healthy_flow_area += flow_healthy * segment_area_healthy;
+				total_damaged_flow_area += flow_damaged * segment_area_damaged;
+
+				total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
+				total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
 
 			}
 
@@ -911,10 +949,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			nodeData->healthy_flow_area = total_healthy_flow_area;
 			nodeData->damaged_flow_area = total_damaged_flow_area;
 
-			nodeData->radius_change = 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total);
+			nodeData->radius_change = (radius_damaged_total + radius_healthy_total) > 0 ? 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total) : 0;
 
-			nodeData->average_healthy_flow = sum_raw_healthy_flow / segment_counter;
-			nodeData->average_damaged_flow = sum_raw_damaged_flow / segment_counter;
+			nodeData->average_healthy_flow = segment_counter > 0 ? sum_raw_healthy_flow / segment_counter : 0;
+			nodeData->average_damaged_flow = segment_counter > 0 ? sum_raw_damaged_flow / segment_counter : 0;
 
 			nodeData->max_healthy_flow = max_healthy_flow;
 			nodeData->max_damaged_flow = max_damaged_flow;
@@ -975,7 +1013,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	average_damaged_flow_array->SetName(array_name_average_damaged_flow);
 
-	flowin_edges_count_array->SetName("Flow-in edges count");
+	flowin_edges_count_array->SetName(array_name_flowin_edges);
 
 
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
@@ -1020,9 +1058,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				seg_counter += subNodeData->InvolvedEdgesSize();
 				node_counter++;
 			}
-			nodeData->healthy_flow = healthy_flow_sum / node_counter;
-			nodeData->damaged_flow = damaged_flow_sum / node_counter;
-			nodeData->SetInvolvedEdgesSize(seg_counter / node_counter);
+			nodeData->healthy_flow = node_counter > 0 ? healthy_flow_sum / node_counter : 0;
+			nodeData->damaged_flow = node_counter > 0 ? damaged_flow_sum / node_counter : 0;
+			nodeData->SetInvolvedEdgesSize(node_counter > 0 ? seg_counter / node_counter : 0);
 		}
 		else {
 			nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
@@ -1053,7 +1091,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		cell_volume = volume(bbox);
 
-		cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
+		cell_changed_flow = (nodeData->damaged_flow + nodeData->healthy_flow) > 0 ? (2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow)) : 0;
 
 
 
@@ -1128,17 +1166,17 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
 		damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
 
-		float area_diff = 2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area);
+		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? ( 2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
 		flow_area_diff_array->InsertNextValue(area_diff);
 		//flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
 
 
 		radius_change_array->InsertNextValue(nodeData->radius_change);
 
-		float avg_flow_change = 2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow);
+		float avg_flow_change = (nodeData->average_damaged_flow + nodeData->average_healthy_flow) > 0 ? (2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow)) : 0;
 		average_flow_change_array->InsertNextValue(avg_flow_change);
 
-		float max_flow_change = 2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow);
+		float max_flow_change = (nodeData->max_damaged_flow + nodeData->max_healthy_flow) > 0 ? (2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow)) : 0;
 		max_flow_change_array->InsertNextValue(max_flow_change);
 
 		average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
