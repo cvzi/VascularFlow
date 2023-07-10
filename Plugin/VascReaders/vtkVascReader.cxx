@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <limits>
 
+
 #include <boost/functional/hash.hpp>
 #include <boost/iterator/function_output_iterator.hpp>
 #include <boost/optional/optional_io.hpp>
@@ -37,6 +38,29 @@
 
 // Declare the plugin
 vtkStandardNewMacro(vtkVascReader);
+
+
+/*
+
+TODO
+
+Default bucket size is too small. If it is not set, it needs to be reasonable value calculated from the dataset size
+
+Radius change logarithmic
+
+Move reading part and octree part to functions
+
+how to improve big cells? Add some fake points?
+
+Add some fake points to the output to move the octree away from the origin
+
+Extra unstructured grid as output
+
+When rendering all edges, just iterate over the segments, don't use the octree
+
+
+*/
+
 
 
 
@@ -627,7 +651,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		UpdateProgress(0.0);
 
-		uint64_t intersection_count = 0;
 		SetProgressText("Read flow values");
 		vtkWarningWithObjectMacro(this, << "Read flow values from hdf5:");
 		if (!Cache.flow_healthy) {
@@ -657,6 +680,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 
 
+		H5Fclose(file);
 
 		SetProgressText("Create hash map for flow values");
 		vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
@@ -673,6 +697,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		vtkWarningWithObjectMacro(this, << "Count octree leaves...");
 		SetProgressText("Traverse octree leaves and calculate intersections...");
 
+		
 		if (Cache.number_of_leaves < 0) {
 			int leaf_counter = 0;
 			for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
@@ -680,6 +705,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 			Cache.number_of_leaves = leaf_counter;
 		}
+
 
 		vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
 
@@ -690,12 +716,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		int leaf_counter = 0;
 		vtkWarningWithObjectMacro(this, << "octree->traverse<CGAL::Orthtrees::Leaves_traversal>()");
 
-
+		uint64_t intersection_count = 0;
 
 		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 			leaf_counter++;
 
 			if (!(leaf_counter % 100)) {
+				vtkWarningWithObjectMacro(this, << "Calculate intersections " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
 				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
 				if (this->GetAbortExecute())
 				{
@@ -775,15 +802,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				parent = parent.parent();
 			}
 
+
 			// Check which edges from higher levels actually intersect with this cell
 			for (auto interesting_segments_iter = interesting_segments.begin(); interesting_segments_iter != interesting_segments.end(); ++interesting_segments_iter) {
 				for (auto segment = (*interesting_segments_iter)->begin(); segment != (*interesting_segments_iter)->end(); ++segment) {
 					// Calculate intersection of the segment with the cell
 
 					// TODO parallelize the loop over the leaves?
-
-					// TODO first check if either point is inside this cell, this should be much faster
-					// TODO check how man are if (!intersection) {
 
 					auto intersection = CGAL::intersection(**segment, bbox);
 					if (intersection) {
@@ -839,8 +864,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 								max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
 								max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-
-
 							}
 
 						}
@@ -878,10 +901,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 					}
 				}
+
 			}
-
-
-
 
 			if (segment_counter == 0) {
 				// skip empty cells
@@ -953,9 +974,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 		}
-		vtkWarningWithObjectMacro(this, << "Total intersections: " << intersection_count);
 
-		H5Fclose(file);
+
+		vtkWarningWithObjectMacro(this, << "Intersections calculated! ");
+		//vtkWarningWithObjectMacro(this, << "Total intersections: " << intersection_count);
+
 
 		intersectionDataList.clear();
 	}
