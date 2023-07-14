@@ -44,16 +44,9 @@ public:
 	vtkSetMacro(ShowEdgesEnabled, int);
 	vtkGetMacro(ShowEdgesEnabled, int);
 
-	vtkSetMacro(Length, double);
-	vtkGetMacro(Length, double);
-	vtkSetMacro(LengthInfo, double);
-	vtkGetMacro(LengthInfo, double);
-	vtkSetMacro(MainIterations, int);
-	vtkGetMacro(MainIterations, int);
 
 	vtkSetVector2Macro(ScalarRange, double);
 	vtkGetVector2Macro(ScalarRange, double);
-
 
 	//@{
 	/** Array selector
@@ -68,11 +61,9 @@ public:
 	//@}
 
 
-
-
-
 	// Pipeline functions:
-	// Performs the isotropic remeshing algorithm and fills the output object here.
+	int CanReadFile(const char* name);
+	// Read and compute everything
 	int RequestData(vtkInformation*, vtkInformationVector**, vtkInformationVector*)override;
 	// Specifies the type of the output object.
 	int FillOutputPortInformation(int, vtkInformation* info)override;
@@ -81,7 +72,6 @@ protected:
 	vtkVascReader();
 	~vtkVascReader();
 
-	// Computes the bbox's diagonal length to set the default target edge length.
 	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*);
 	// The input file's name.
 	char* FileName;
@@ -98,15 +88,11 @@ private:
 
 	int ShowEdgesLevel;
 	int ShowEdgesEnabled;
-	double Length;
-	double LengthInfo;
 	double ScalarRange[2] = { 0.0, 0.5 };
-	int MainIterations;
 	VascCache Cache;
 	static std::mutex node_data_map_mutex;
 
 	void UpdateFileName(char*);
-	void UpdateBucketSize(int);
 
 
 	float* read_healthy_flow(hid_t file);

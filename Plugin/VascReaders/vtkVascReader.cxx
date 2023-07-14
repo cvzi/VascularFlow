@@ -65,6 +65,8 @@ min max for all variables, also other way around
 */
 
 
+static const char GEOM_GROUP_GEOM_ARRAY_PATH[] = "/GEOM_GROUP/GEOM_ARRAY";
+
 
 
 static const char array_name_healthy_flow[] = "sum(healthy_flow * vessel_volume) / cell_volume";
@@ -470,21 +472,21 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree() ? "true" : "false"));
 	if (Cache.ShouldReloadOctree()) {
 
-		hid_t dset = H5Dopen2(file, "/GEOM_GROUP/GEOM_ARRAY", H5P_DEFAULT);
+		hid_t dset = H5Dopen2(file, GEOM_GROUP_GEOM_ARRAY_PATH, H5P_DEFAULT);
 
 
 		hsize_t dims[10];
 		hid_t space = H5Dget_space(dset);
 		int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 
-		vtkWarningWithObjectMacro(this, << "/GEOM_GROUP/GEOM_ARRAY matrix dims: " << ndims);
+		vtkWarningWithObjectMacro(this, << GEOM_GROUP_GEOM_ARRAY_PATH << " matrix dims: " << ndims);
 
 		hsize_t rows = dims[0];
 		hsize_t cols = dims[1];
 		Cache.rows = rows;
 
 
-		vtkWarningWithObjectMacro(this, << "Read /GEOM_GROUP/GEOM_ARRAY....");
+		vtkWarningWithObjectMacro(this, << "Read " << GEOM_GROUP_GEOM_ARRAY_PATH << "....");
 		//H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, matrix);
 
 		// Point set will be used to hold our points
@@ -590,7 +592,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		vtkWarningWithObjectMacro(this, << "Octree depth:" << Cache.octree->depth());
 		SetProgressText(("Refine octree to bucket size " + std::to_string(bucketSize)).c_str());
 		UpdateProgress(0.0);
-		// Build the octree with a small bucket size, using a more verbose method
+		// Build the octree with a specific bucket size
 		Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(bucketSize));
 		vtkWarningWithObjectMacro(this, << "Octree refined!");
 
@@ -1354,6 +1356,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		DisableAllScalarSelectionArrays();
 	}
 
+
+
 	return 1;
 }
 
@@ -1363,9 +1367,6 @@ void vtkVascReader::PrintSelf(std::ostream& os,
 {
 	this->Superclass::PrintSelf(os, indent);
 	os << "Filename:        " << FileName << std::endl;
-	os << "Length:          " << Length << std::endl;
-	os << "LengthInfo:      " << LengthInfo << std::endl;
-	os << "MainIterations:  " << MainIterations << std::endl;
 }
 
 // ------------------------------------------------------------------------------
@@ -1382,8 +1383,7 @@ int vtkVascReader::RequestInformation(vtkInformation*,
 	vtkInformationVector** inputVector,
 	vtkInformationVector* outputVector)
 {
-	SetLengthInfo(0.01);
-
+	// TODO implement this method?
 	return 1;
 }
 
@@ -1391,6 +1391,40 @@ void vtkVascReader::UpdateFileName(char* currentFileName)
 {
 	Cache.SetFileName(currentFileName);
 }
+
+
+//----------------------------------------------------------------------------
+int vtkVascReader::CanReadFile(const char* name)
+{
+	// Does the file exist?
+	vtksys::SystemTools::Stat_t fs;
+	if (vtksys::SystemTools::Stat(name, &fs) != 0)
+	{
+		vtkErrorWithObjectMacro(this, << "File does not exist!");
+		return 0;
+	}
+
+	hid_t file = H5Fopen(name, H5F_ACC_RDONLY, H5P_DEFAULT);
+	if (file < 0) {
+		vtkErrorWithObjectMacro(this, << "File is not in hdf5 format!");
+		H5Fclose(file);
+		return 0;
+	}
+
+	hid_t dset = H5Dopen2(file, GEOM_GROUP_GEOM_ARRAY_PATH, H5P_DEFAULT);
+	if (dset < 0) {
+		vtkErrorWithObjectMacro(this, << "File is hdf5 format but does not contain '" << GEOM_GROUP_GEOM_ARRAY_PATH << "'!");
+		H5Dclose(dset);
+		H5Fclose(file);
+		return 0;
+	}
+
+	H5Dclose(dset);
+	H5Fclose(file);
+
+	return 1;
+}
+
 
 
 //----------------------------------------------------------------------------
