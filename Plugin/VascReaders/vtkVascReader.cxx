@@ -12,7 +12,8 @@
 #include <iterator>
 #include <filesystem>
 #include <limits>
-
+#include <algorithm>
+#include <execution>
 
 #include <boost/functional/hash.hpp>
 #include <boost/iterator/function_output_iterator.hpp>
@@ -58,6 +59,8 @@ Extra unstructured grid as output
 
 When rendering all edges, just iterate over the segments, don't use the octree
 
+min max for all variables, also other way around 
+
 
 */
 
@@ -76,7 +79,7 @@ static const char array_name_flow_area_diff[] = "Change: flow * cross_section_ar
 
 static const char array_name_radius_change[] = "Radius Change";
 
-static const char array_name_average_flow_change[] = "Change: Avgerage Flow per cell";
+static const char array_name_average_flow_change[] = "Change: Average Flow per cell";
 
 static const char array_name_max_flow_change[] = "Change: Maximum Flow per cell";
 
@@ -247,7 +250,8 @@ private:
 	std::stack<Node> todo;
 public:
 	/*!
-	  constructs a `depth`-level traversal, if no node exists at the level, the next higher node is returned
+	  constructs a same-depth/same-level traversal, 
+	  return all nodes at the specified levels, if no node exists at the level, the next higher node is returned
 	*/
 	Full_Level_iterator(std::size_t depth, Node root) : depth(depth) {
 		for (int i = 0; i < Node::Degree::value; ++i)
@@ -275,8 +279,7 @@ public:
 
 
 /*
- Traverse octree but start at from node istead of root
-
+ Traverse octree similar to Octree::traverse() but start from the specified node instead of from the root
 */
 template<typename Traversal>
 Node_range traverse_from(const Traversal& traversal, Node from) {
@@ -289,8 +292,6 @@ Node_range traverse_from(const Traversal& traversal, Node from) {
 	return boost::make_iterator_range(CGAL::Traversal_iterator<Node>(first, next),
 		CGAL::Traversal_iterator<Node>());
 }
-
-
 
 
 float* vtkVascReader::read_healthy_flow(hid_t file) {
@@ -396,6 +397,8 @@ void vtkVascReader::SelectionModifiedCallback(
 	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
 }
 
+
+std::mutex vtkVascReader::node_data_map_mutex;
 
 // -----------------------------------------------------------------------------
 // Constructor
@@ -691,9 +694,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 
 		// Traverse octree using Leaves_traversal
-		std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
 
-		std::list<std::list<Segment*>*> contained_segments = std::list<std::list<Segment*>*>();
+
 		vtkWarningWithObjectMacro(this, << "Count octree leaves...");
 		SetProgressText("Traverse octree leaves and calculate intersections...");
 
@@ -712,27 +714,29 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		SetProgressText(("Traverse octree leaves and calculate intersections... " + std::to_string(Cache.number_of_leaves)).c_str());
 		UpdateProgress(0.0);
 
-		auto intersectionDataList = std::list<IntersectionData*>();
+		//auto intersectionDataList = std::list<IntersectionData*>();
 		int leaf_counter = 0;
 		vtkWarningWithObjectMacro(this, << "octree->traverse<CGAL::Orthtrees::Leaves_traversal>()");
 
-		uint64_t intersection_count = 0;
-
-		for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-			leaf_counter++;
-
+		/*
+		This loop traverses all the leaves of the octree and calculates the intersections for each leaf.
+		It is parallelized using std::execution::par_unseq. Most of the loop only reads from std-containers
+		which can be done without locking the threads. The last line of the loop is locked with a mutex to
+		store the results in a std-container (it map an octree cell to a NodeData object).
+		For an sequential execution, std::execution::par_unse can be replaced with std::execution::seq.
+		*/
+		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> int {
 			if (!(leaf_counter % 100)) {
 				vtkWarningWithObjectMacro(this, << "Calculate intersections " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
 				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
 				if (this->GetAbortExecute())
 				{
-					return 0;
+					return 0;// TODO this only returns the lambda of the for_each, it doesn't stop the loop. Throw exception instead?
 				}
 			}
-			auto bbox = Cache.octree->bbox(leaf);
 
 			// Calculate intersection of the edges (Segments) with the cell
-
 			float sum = 0.0;
 			int segment_counter = 0;
 			float total_healthy_flow = 0.0;
@@ -751,7 +755,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float flow_healthy = 0.0;
 			float flow_damaged = 0.0;
 
-			intersectionDataList.clear();
+			std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
+			std::list<IntersectionData*> intersectionDataList = std::list<IntersectionData*>();
 
 			float r, r_damaged, len, segment_area_healthy, segment_area_damaged;
 			float contained_length;
@@ -759,8 +764,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			int flowin_segment_counter = 0;
 
+			CGAL::Bbox_3 bbox = Cache.octree->bbox(leaf);
+
 			// Edges that are fully contained in the cell
-			auto contained_segments = get_from_octree_cell(&octree_segments, leaf);
+			std::list<Segment*>* contained_segments = get_from_octree_cell(&octree_segments, leaf);
 			if (contained_segments) {
 				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
 					segment_index = segment_index_map[*segment];
@@ -808,8 +815,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				for (auto segment = (*interesting_segments_iter)->begin(); segment != (*interesting_segments_iter)->end(); ++segment) {
 					// Calculate intersection of the segment with the cell
 
-					// TODO parallelize the loop over the leaves?
-
 					auto intersection = CGAL::intersection(**segment, bbox);
 					if (intersection) {
 						segment_index = segment_index_map[*segment];
@@ -826,8 +831,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							// TODO Sum_segments[PI*radius^2*partial_length  * flow] / (cell_volume)
 
 							intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
-
-							intersection_count++;
 
 							/*
 							auto segment_point_0 = (*segment)->point(0);
@@ -906,7 +909,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			if (segment_counter == 0) {
 				// skip empty cells
-				continue;
+				//continue;
+				return 0;
 			}
 
 			if (contained_segments && flowin_segment_counter == 0) {
@@ -972,15 +976,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			nodeData->inflow_edges_count = flowin_segment_counter;
 
+			std::lock_guard<std::mutex> guard(node_data_map_mutex);
 			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
-		}
+			leaf_counter++;
+		});
 
 
 		vtkWarningWithObjectMacro(this, << "Intersections calculated! ");
-		//vtkWarningWithObjectMacro(this, << "Total intersections: " << intersection_count);
 
 
-		intersectionDataList.clear();
+		//intersectionDataList.clear();
 	}
 	Cache.SetCacheFilled();
 

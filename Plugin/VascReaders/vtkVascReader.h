@@ -103,6 +103,7 @@ private:
 	double ScalarRange[2] = { 0.0, 0.5 };
 	int MainIterations;
 	VascCache Cache;
+	static std::mutex node_data_map_mutex;
 
 	void UpdateFileName(char*);
 	void UpdateBucketSize(int);
