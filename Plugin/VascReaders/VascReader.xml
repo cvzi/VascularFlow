@@ -66,10 +66,13 @@
         </Documentation>
       </IntVectorProperty>
 
-
+      <OutputPort index="0" name="Octree" />
+      <OutputPort index="1" name="Edges" />
       <!-- Show in the Filters menu under "HDF5"-->
       <Hints>
         <ReaderFactory extensions="hdf5 h5" file_description="Vascular dataset (Hierarchical Data Format 5)" />
+        <View type="RenderView" port="0" />
+        <View type="RenderView" port="1" />
       </Hints>
     </SourceProxy>
   </ProxyGroup>

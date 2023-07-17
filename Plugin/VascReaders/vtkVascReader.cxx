@@ -92,6 +92,11 @@ static const char array_name_average_damaged_flow[] = "Average Damaged Flow";
 static const char array_name_flowin_edges[] = "Number of intersected edges without child edges";
 
 
+static const char array_name_edges_healthy_radius[] = "Healthy radius";
+static const char array_name_edges_damaged_radius[] = "Damaged radius";
+static const char array_name_edges_radius_change[] = "Change: radius";
+
+
 auto as_tuple(Vertex const& v) -> decltype(auto) {
 	return std::tie(v.x, v.y, v.z);
 }
@@ -490,7 +495,7 @@ vtkVascReader::vtkVascReader() : Cache()
 {
 	FileName = nullptr;
 	SetNumberOfInputPorts(0);
-	SetNumberOfOutputPorts(1);
+	SetNumberOfOutputPorts(2);
 
 	// Setup the selection callback to modify this object when an array
 	// selection is changed.
@@ -519,8 +524,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkInformationVector* outputVector)
 {
 	vtkWarningWithObjectMacro(this, << "vtkVascReader::RequestData()");
-
-	std::unordered_map<size_t, bool> segments_displayed;
 
 	double* scalar_range = GetScalarRange();
 	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
@@ -1155,6 +1158,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkInformation* outInfo = outputVector->GetInformationObject(0);
 	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
 
+
 	all_uGrid->SetPoints(all_vtk_points);
 	all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
 	all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
@@ -1172,8 +1176,27 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(flowin_edges_count_array);
 
 
+
+
+
 	// Show edges as lines
 	if (showEdges) {
+		vtkWarningWithObjectMacro(this, << "Showing edges");
+		vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
+		vtkUnstructuredGrid* edges_uGrid = vtkUnstructuredGrid::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
+		vtkNew<vtkPoints> edges_vtk_points;
+		vtkNew<vtkCellArray> edges_vtk_cells;
+
+		vtkNew<vtkFloatArray> radius_change_array;
+		vtkNew<vtkFloatArray> healthy_radius_array;
+		vtkNew<vtkFloatArray> damaged_radius_array;
+
+		healthy_radius_array->SetName(array_name_edges_healthy_radius);
+		damaged_radius_array->SetName(array_name_edges_damaged_radius);
+		radius_change_array->SetName(array_name_edges_radius_change);
+
+		std::unordered_map<size_t, bool> segments_displayed;
+
 		My_Octree_iterator* iterator2 = nullptr;
 		if (maxOctreeLevelsToDisplay > 0) {
 			iterator2 = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
@@ -1181,8 +1204,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		else {
 			iterator2 = new Leaves_iterator(Cache.octree);
 		}
+		vtkWarningWithObjectMacro(this, << "Chose iterator: "<< iterator);
 		//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 		for (Node node = iterator2->next(); !node.is_null(); node = iterator2->next()) {
+			vtkWarningWithObjectMacro(this, << "Node: " << node);
 			leaf_counter++;
 			bool deleteNodeData = false;
 			if (!node.is_leaf()) {
@@ -1212,64 +1237,37 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						}
 
 						Segment segment = Cache.segments[intersectionData->segmentIndex];
+
 						auto startPoint = segment.point(0);
 						auto endPoint = segment.point(1);
 
-						all_vtk_points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
-						all_vtk_points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
+						edges_vtk_points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
+						edges_vtk_points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
 
-						vtkSmartPointer<vtkLine> line = vtkSmartPointer<vtkLine>::New();
-						line->GetPointIds()->SetNumberOfIds(2);
-						line->GetPointIds()->SetId(0, all_vtk_points->GetNumberOfPoints() - 2);
-						line->GetPointIds()->SetId(1, all_vtk_points->GetNumberOfPoints() - 1);
-						all_uGrid->InsertNextCell(VTK_POLY_LINE, line->GetPointIds());
+						vtkNew<vtkPolyLine> polyLine;
+						polyLine->GetPointIds()->SetNumberOfIds(2);
+						polyLine->GetPointIds()->SetId(0, edges_vtk_points->GetNumberOfPoints() - 2);
+						polyLine->GetPointIds()->SetId(1, edges_vtk_points->GetNumberOfPoints() - 1);
+						edges_vtk_cells->InsertNextCell(polyLine);
 
-						/*
-						healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
-						damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
-						float cell_changed_flow = 2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow);
-						changed_flow_cell_array->InsertNextValue(cell_changed_flow);
-						segment_count_cell_array->InsertNextValue(1);
-						depth_cell_array->InsertNextValue(node.depth());
+						float r = Cache.radius[intersectionData->segmentIndex];
+						float r_damaged = Cache.radii_damaged[intersectionData->segmentIndex];
 
-						healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
-						damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
-						flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
-
-						radius_change_array->InsertNextValue(nodeData->radius_change);
-
-						float avg_flow_change = 2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow);
-						average_flow_change_array->InsertNextValue(avg_flow_change);
-
-						float max_flow_change = 2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow);
-						max_flow_change_array->InsertNextValue(max_flow_change);
-
-						average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
-						*/
-
-						// NAN values
-						constexpr float nan = std::numeric_limits<float>::quiet_NaN();
-						healthy_flow_cell_array->InsertNextValue(nan);
-						damaged_flow_cell_array->InsertNextValue(nan);
-						changed_flow_cell_array->InsertNextValue(nan);
-						segment_count_cell_array->InsertNextValue(1);
-						depth_cell_array->InsertNextValue(node.depth());
-						healthy_flow_area_array->InsertNextValue(nan);
-						damaged_flow_area_array->InsertNextValue(nan);
-						flow_area_diff_array->InsertNextValue(nan);
-						radius_change_array->InsertNextValue(nan);
-						average_flow_change_array->InsertNextValue(nan);
-						max_flow_change_array->InsertNextValue(nan);
-						average_damaged_flow_array->InsertNextValue(nan);
-						flowin_edges_count_array->InsertNextValue(nan);
-
-
+						healthy_radius_array->InsertNextValue(r);
+						damaged_radius_array->InsertNextValue(r_damaged);
+						radius_change_array->InsertNextValue((r_damaged + r) > 0 ? 2 * (r_damaged - r) / (r_damaged + r) : 0);
 					}
 				}
 			}
 
 
 		}
+		edges_uGrid->SetPoints(edges_vtk_points);
+		edges_uGrid->SetCells(VTK_POLY_LINE, edges_vtk_cells);
+		edges_uGrid->GetCellData()->AddArray(healthy_radius_array);
+		edges_uGrid->GetCellData()->AddArray(damaged_radius_array);
+		edges_uGrid->GetCellData()->AddArray(radius_change_array);
+
 		delete iterator2;
 	}
 
@@ -1297,11 +1295,17 @@ void vtkVascReader::PrintSelf(std::ostream& os,
 	vtkIndent indent)
 {
 	this->Superclass::PrintSelf(os, indent);
-	os << "Filename:        " << FileName << std::endl;
+	os << "Filename:             " << FileName << std::endl;
+	os << "Number of edges:      " << Cache.rows << std::endl;
+	os << "Bucket size:          " << BucketSize << std::endl;
+	os << "Octree:               " << Cache.octree << std::endl;
+	os << "Number of leaves:     " << Cache.number_of_leaves << std::endl;
+	os << "ShouldReloadOctree:   " << (Cache.ShouldReloadOctree() ? "true" : "false") << std::endl;
+	os << "ShouldReloadCells:    " << (Cache.ShouldReloadCells() ? "true" : "false") << std::endl;
 }
 
 // ------------------------------------------------------------------------------
-int vtkVascReader::FillOutputPortInformation(int,
+int vtkVascReader::FillOutputPortInformation(int vtkNotUsed(port),
 	vtkInformation* info)
 {
 	// Always returns a vtkUnstructuredGrid
