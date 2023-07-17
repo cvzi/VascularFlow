@@ -470,7 +470,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 	H5Sclose(filespace);
 }
 
-void vtkVascReader::make_edge(const int segment_index,
+void vtkVascReader::make_edge(const size_t segment_index,
 	vtkNew<vtkPoints>& points,
 	vtkNew<vtkCellArray>& cells,
 	vtkNew<vtkFloatArray>& healthy_radius_array,

@@ -19,9 +19,9 @@ public:
 	NodeData();
 	~NodeData();
 	IntersectionData** GetInvolvedEdges() const;
-	IntersectionData* GetInvolvedEdge(int index) const;
-	int InvolvedEdgesSize() const;
-	void SetInvolvedEdgesSize(int v);
+	IntersectionData* GetInvolvedEdge(size_t index) const;
+	size_t InvolvedEdgesSize() const;
+	void SetInvolvedEdgesSize(size_t v);
 
 	float healthy_flow;
 	float damaged_flow;
@@ -41,7 +41,7 @@ public:
 
 private:
 	IntersectionData** involvedEdges;
-	int involvedEdgesSize;
+	size_t involvedEdgesSize;
 
 };
 

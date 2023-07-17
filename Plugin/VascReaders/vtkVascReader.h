@@ -102,7 +102,7 @@ private:
 	void read_damaged_radii(hid_t file);
 
 
-	void make_edge(const int segment_index,
+	void make_edge(const size_t segment_index,
 		vtkNew<vtkPoints>& points,
 		vtkNew<vtkCellArray>& cells,
 		vtkNew<vtkFloatArray>& healthy_radius_array,
