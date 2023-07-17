@@ -37,8 +37,6 @@
 #include "hdf5.h"
 
 
-// Declare the plugin
-vtkStandardNewMacro(vtkVascReader);
 
 
 /*
@@ -47,20 +45,19 @@ TODO
 
 Radius change logarithmic
 
-Move octree part to function
-
 how to improve big cells? Add some fake points? as an option
-
 Add some fake points to the output to move the octree away from the origin
 
-Extra unstructured grid as output
 
-When rendering all edges, just iterate over the segments, don't use the octree
 
 min max for all variables, also other way around
 
 
 */
+
+
+// Declare the plugin
+vtkStandardNewMacro(vtkVascReader);
 
 
 static const char GEOM_GROUP_GEOM_ARRAY_PATH[] = "/GEOM_GROUP/GEOM_ARRAY";
