@@ -83,7 +83,7 @@ static const char array_name_radius_change[] = "Radius Change";
 static const char array_name_average_flow_change[] = "Change: Average Flow per cell";
 
 static const char array_name_max_flow_change[] = "Change: Maximum Flow per cell";
-
+static const char array_name_average_healthy_flow[] = "Average Healthy Flow";
 static const char array_name_average_damaged_flow[] = "Average Damaged Flow";
 
 static const char array_name_flowin_edges[] = "Number of intersected edges without child edges";
@@ -1012,6 +1012,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkNew<vtkFloatArray> radius_change_array;
 	vtkNew<vtkFloatArray> average_flow_change_array;
 	vtkNew<vtkFloatArray> max_flow_change_array;
+	vtkNew<vtkFloatArray> average_healthy_flow_array;
 	vtkNew<vtkFloatArray> average_damaged_flow_array;
 	vtkNew<vtkIntArray> flowin_edges_count_array;
 
@@ -1026,6 +1027,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	radius_change_array->SetName(array_name_radius_change);
 	average_flow_change_array->SetName(array_name_average_flow_change);
 	max_flow_change_array->SetName(array_name_max_flow_change);
+	average_healthy_flow_array->SetName(array_name_average_healthy_flow);
 	average_damaged_flow_array->SetName(array_name_average_damaged_flow);
 	flowin_edges_count_array->SetName(array_name_flowin_edges);
 
@@ -1099,6 +1101,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		cell_changed_flow = (nodeData->damaged_flow + nodeData->healthy_flow) > 0 ? (2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow)) : 0;
 
+		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? (2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
+
+		float max_flow_change = (nodeData->max_damaged_flow + nodeData->max_healthy_flow) > 0 ? (2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow)) : 0;
+
+		float avg_flow_change = (nodeData->average_damaged_flow + nodeData->average_healthy_flow) > 0 ? (2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow)) : 0;
+
+
 
 		// Filter by scalar range
 		if (scalar_filter_enabled) {
@@ -1127,6 +1136,59 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
 				if (node.depth() < min || node.depth() > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+				if (nodeData->healthy_flow_area < min || nodeData->healthy_flow_area > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+				if (nodeData->damaged_flow_area < min || nodeData->damaged_flow_area > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+				if (nodeData->radius_change < min || nodeData->radius_change > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+				if (nodeData->average_healthy_flow < min || nodeData->average_healthy_flow > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+				if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
+					continue;
+				}
+			}
+
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+				if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
+					continue;
+				}
+			}
+
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+				if (area_diff < min || area_diff > max) {
+					continue;
+				}
+			}
+
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+				if (avg_flow_change < min || avg_flow_change > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+				if (max_flow_change < min || max_flow_change > max) {
+					continue;
+				}
+			}
+			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+				if (max_flow_change < min || max_flow_change > max) {
 					continue;
 				}
 			}
@@ -1171,19 +1233,15 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
 		damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
 
-		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? (2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
 		flow_area_diff_array->InsertNextValue(area_diff);
 		//flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
 
-
 		radius_change_array->InsertNextValue(nodeData->radius_change);
-
-		float avg_flow_change = (nodeData->average_damaged_flow + nodeData->average_healthy_flow) > 0 ? (2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow)) : 0;
 		average_flow_change_array->InsertNextValue(avg_flow_change);
 
-		float max_flow_change = (nodeData->max_damaged_flow + nodeData->max_healthy_flow) > 0 ? (2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow)) : 0;
 		max_flow_change_array->InsertNextValue(max_flow_change);
 
+		average_healthy_flow_array->InsertNextValue(nodeData->average_healthy_flow);
 		average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
 
 		flowin_edges_count_array->InsertNextValue(nodeData->inflow_edges_count);
@@ -1213,6 +1271,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(radius_change_array);
 	all_uGrid->GetCellData()->AddArray(average_flow_change_array);
 	all_uGrid->GetCellData()->AddArray(max_flow_change_array);
+	all_uGrid->GetCellData()->AddArray(average_healthy_flow_array);
 	all_uGrid->GetCellData()->AddArray(average_damaged_flow_array);
 	all_uGrid->GetCellData()->AddArray(flowin_edges_count_array);
 
@@ -1325,7 +1384,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
 		this->PointDataArraySelection->AddArray(segment_count_cell_array->GetName());
 		this->PointDataArraySelection->AddArray(depth_cell_array->GetName());
-
+		this->PointDataArraySelection->AddArray(healthy_flow_area_array->GetName());
+		this->PointDataArraySelection->AddArray(damaged_flow_area_array->GetName());
+		this->PointDataArraySelection->AddArray(flow_area_diff_array->GetName());
+		this->PointDataArraySelection->AddArray(radius_change_array->GetName());
+		this->PointDataArraySelection->AddArray(average_flow_change_array->GetName());
+		this->PointDataArraySelection->AddArray(max_flow_change_array->GetName());
+		this->PointDataArraySelection->AddArray(average_healthy_flow_array->GetName());
+		this->PointDataArraySelection->AddArray(average_damaged_flow_array->GetName());
 		DisableAllScalarSelectionArrays();
 	}
 
