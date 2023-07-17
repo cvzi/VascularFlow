@@ -45,13 +45,11 @@ vtkStandardNewMacro(vtkVascReader);
 
 TODO
 
-Default bucket size is too small. If it is not set, it needs to be reasonable value calculated from the dataset size
-
 Radius change logarithmic
 
-Move reading part and octree part to functions
+Move octree part to function
 
-how to improve big cells? Add some fake points?
+how to improve big cells? Add some fake points? as an option
 
 Add some fake points to the output to move the octree away from the origin
 
@@ -59,14 +57,18 @@ Extra unstructured grid as output
 
 When rendering all edges, just iterate over the segments, don't use the octree
 
-min max for all variables, also other way around 
+min max for all variables, also other way around
 
 
 */
 
 
 static const char GEOM_GROUP_GEOM_ARRAY_PATH[] = "/GEOM_GROUP/GEOM_ARRAY";
-
+static const char DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH[] = "/DAMAGE_GROUP/DAMAGED_RADII_ARRAY";
+static const char FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH[] = "/FLOW_GROUP/HEALTHY_FLOW_ARRAY";
+static const char FLOW_GROUP_HEALTHY_CONDUCTANCE_ARRAY_PATH[] = "/FLOW_GROUP/HEALTHY_CONDUCTANCE_ARRAY";
+static const char FLOW_GROUP_DAMAGED_FLOW_ARRAY_PATH[] = "/FLOW_GROUP/DAMAGED_FLOW_ARRAY";
+static const char FLOW_GROUP_DAMAGED_CONDUCTANCE_ARRAY_PATH[] = "/FLOW_GROUP/DAMAGED_CONDUCTANCE_ARRAY";
 
 
 static const char array_name_healthy_flow[] = "sum(healthy_flow * vessel_volume) / cell_volume";
@@ -252,7 +254,7 @@ private:
 	std::stack<Node> todo;
 public:
 	/*!
-	  constructs a same-depth/same-level traversal, 
+	  constructs a same-depth/same-level traversal,
 	  return all nodes at the specified levels, if no node exists at the level, the next higher node is returned
 	*/
 	Full_Level_iterator(std::size_t depth, Node root) : depth(depth) {
@@ -296,96 +298,174 @@ Node_range traverse_from(const Traversal& traversal, Node from) {
 }
 
 
-float* vtkVascReader::read_healthy_flow(hid_t file) {
-	hid_t dset = H5Dopen2(file, "/FLOW_GROUP/HEALTHY_FLOW_ARRAY", H5P_DEFAULT);
+void vtkVascReader::read_healthy_flow(hid_t file) {
+	const char* path = FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH;
+	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
 
 	if (dset < 0) {
-		dset = H5Dopen2(file, "/FLOW_GROUP/HEALTHY_CONDUCTANCE_ARRAY", H5P_DEFAULT);
+		path = FLOW_GROUP_HEALTHY_CONDUCTANCE_ARRAY_PATH;
+		dset = H5Dopen2(file, path, H5P_DEFAULT);
 	}
 
 	hsize_t dims[10];
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
-
-	vtkWarningWithObjectMacro(this, << "hdf5 matrix dims HEALTHY_FLOW_ARRAY: " << ndims);
-
 	hsize_t rows = dims[0];
 
+	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
-	float* arr;
-	arr = (float*)malloc(sizeof(float) * rows);
-
-	vtkWarningWithObjectMacro(this, << "Read /FLOW_GROUP/HEALTHY_FLOW_ARRAY....");
-	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, arr);
-
+	Cache.flow_healthy = (float*)malloc(sizeof(float) * rows);
+	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.flow_healthy);
 	H5Sclose(space);
 	H5Dclose(dset);
-	return arr;
 }
-float* vtkVascReader::read_damaged_flow(hid_t file) {
-	hid_t dset = H5Dopen2(file, "/FLOW_GROUP/DAMAGED_FLOW_ARRAY", H5P_DEFAULT);
+
+void vtkVascReader::read_damaged_flow(hid_t file) {
+	const char* path = FLOW_GROUP_DAMAGED_FLOW_ARRAY_PATH;
+	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
 
 	if (dset < 0) {
-		dset = H5Dopen2(file, "/FLOW_GROUP/DAMAGED_CONDUCTANCE_ARRAY", H5P_DEFAULT);
+		path = FLOW_GROUP_DAMAGED_CONDUCTANCE_ARRAY_PATH;
+		dset = H5Dopen2(file, path, H5P_DEFAULT);
 	}
 
 	if (dset < 0) {
-		return nullptr;
+		Cache.flow_damaged = nullptr;
+		return;
 	}
 
 	hsize_t dims[10];
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
-
-	vtkWarningWithObjectMacro(this, << "hdf5 matrix dims DAMAGED_FLOW_ARRAY: " << ndims);
-
 	hsize_t rows = dims[0];
 
-	float* arr;
-	arr = (float*)malloc(sizeof(float) * rows);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
-	vtkWarningWithObjectMacro(this, << "Read /FLOW_GROUP/DAMAGED_FLOW_ARRAY....");
-	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, arr);
-
+	Cache.flow_damaged = (float*)malloc(sizeof(float) * rows);
+	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.flow_damaged);
 	H5Sclose(space);
 	H5Dclose(dset);
-	return arr;
 }
 
-float* vtkVascReader::read_damaged_radii(hid_t file) {
-	hid_t dset = H5Dopen2(file, "/DAMAGE_GROUP/DAMAGED_RADII_ARRAY", H5P_DEFAULT);
+void vtkVascReader::read_damaged_radii(hid_t file) {
+	hid_t dset = H5Dopen2(file, DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH, H5P_DEFAULT);
 
 	if (dset < 0) {
-		return nullptr;
+		Cache.radii_damaged = nullptr;
+		return;
 	}
 
 	hsize_t dims[10];
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
-
-	vtkWarningWithObjectMacro(this, << "hdf5 matrix dims DAMAGED_RADII_ARRAY: " << ndims);
-
 	hsize_t rows = dims[0];
 
-	float* arr;
-	arr = (float*)malloc(sizeof(float) * rows);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
-	vtkWarningWithObjectMacro(this, << "Read /DAMAGE_GROUP/DAMAGED_RADII_ARRAY....");
-	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, arr);
-
+	Cache.radii_damaged = (float*)malloc(sizeof(float) * rows);
+	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.radii_damaged);
 	H5Sclose(space);
 	H5Dclose(dset);
-	return arr;
 }
 
 
+void vtkVascReader::read_geometry(hid_t file) {
+	hsize_t dims[10];
 
 
-int index_of(std::vector<Segment>* vct, Segment* element) {
-	auto itr = std::find(vct->begin(), vct->end(), *element);
-	if (itr == vct->end())
-		return -1;
-	return std::distance(vct->begin(), itr);
+	hid_t dset = H5Dopen2(file, GEOM_GROUP_GEOM_ARRAY_PATH, H5P_DEFAULT);
+	hid_t space = H5Dget_space(dset);
+	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+
+	vtkDebugWithObjectMacro(this, << "HDF5 " << GEOM_GROUP_GEOM_ARRAY_PATH << " dimensions:" << ndims);
+
+	hsize_t rows = dims[0];
+	hsize_t cols = dims[1];
+	Cache.rows = rows;
+
+	//H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, matrix); // Read all values at once
+
+	Cache.points.reserve(rows / 2 > 5000000 ? 5000000 : rows / 2);
+
+	auto vertex_point_map = MapVertexToPoint();
+	vertex_point_map.reserve(rows / 2 > 5000000 ? 5000000 : rows / 2);
+
+	float x0, y0, z0, x1, y1, z1;
+	Point p0, p1;
+	Vertex v;
+
+	hsize_t row_chunk_size = 7000000;
+	hsize_t row_chunk_count = ceil((float)rows / row_chunk_size);
+	hsize_t offset[2] = { 0 ,0 };
+	hsize_t count[2] = { rows, cols };
+	hsize_t filespace = H5Dget_space(dset);
+	hsize_t bufferspace = H5Screate_simple(2, count, NULL);
+	hsize_t buffer_start[2] = { 0,0 };
+	float* buffer = (float*)malloc(sizeof(float) * row_chunk_size * cols);
+
+	if (!Cache.radius) {
+		Cache.radius = (float*)malloc(sizeof(float) * rows);
+	}
+
+	vtkWarningWithObjectMacro(this, << "Create Segments from points.... ");
+
+	SetProgressText("Create Segments from points");
+	UpdateProgress(0.0);
+
+	hsize_t j = 0;
+	for (hsize_t row_chunk_index = 0; row_chunk_index < row_chunk_count; ++row_chunk_index) {
+		count[0] = row_chunk_index == row_chunk_count - 1 ? rows - (row_chunk_index * row_chunk_size) : row_chunk_size;
+		offset[0] = row_chunk_index * row_chunk_size;
+		vtkWarningWithObjectMacro(this, << "Reading rows " << offset[0] << " - " << (offset[0] + count[0]) << " " << ((((float)offset[0] / rows) * 100.0)) << "% ..");
+		H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
+		H5Sselect_hyperslab(bufferspace, H5S_SELECT_SET, buffer_start, NULL, count, NULL);
+		H5Dread(dset, H5T_NATIVE_FLOAT, bufferspace, filespace, H5P_DEFAULT, buffer);
+		for (hsize_t i = 0; i < count[0]; i++) {
+			x0 = buffer[cols * i];
+			y0 = buffer[cols * i + 1];
+			z0 = buffer[cols * i + 2];
+			x1 = buffer[cols * i + 3];
+			y1 = buffer[cols * i + 4];
+			z1 = buffer[cols * i + 5];
+			Cache.radius[j++] = buffer[cols * i + 6];
+
+			v = { x0, y0, z0 };
+			p0 = create_point(&vertex_point_map, &Cache.points, v);
+			v = { x1, y1, z1 };
+			p1 = create_point(&vertex_point_map, &Cache.points, v);
+			Cache.segments.push_back(Segment(p0, p1));
+		}
+
+		if (vertex_point_map.size() > 500000) {
+			vtkWarningWithObjectMacro(this, << "Clearing points map");
+			vertex_point_map.clear();
+			vertex_point_map.reserve(500000);
+		}
+
+
+		// insert a fake point to move the octree into one direction
+		//Cache.points.insert(Point(1.0, 0.6, 0.6));
+
+		// update progress bar
+		this->UpdateProgress(static_cast<double>(offset[0]) / static_cast<double>(rows));
+		if (this->GetAbortExecute())
+		{
+			return;
+		}
+	}
+
+
+	vtkWarningWithObjectMacro(this, << "Reading geometry finished!");
+	vtkWarningWithObjectMacro(this, << "Found " << Cache.points.number_of_points() << " points");
+	vtkWarningWithObjectMacro(this, << "Found " << Cache.segments.size() << " edges");
+
+	vertex_point_map.clear();
+
+	free(buffer);
+	H5Dclose(dset);
+	H5Sclose(space);
+	H5Sclose(bufferspace);
+	H5Sclose(filespace);
 }
 
 
@@ -431,10 +511,9 @@ vtkVascReader::~vtkVascReader()
 
 
 // ----------------------------------------------------------------------------
-// Gets the input
-// Creates CGAL::Surface_mesh from vtkPolydata
-// Calls the CGAL::isotropic_remeshing algorithm
-// Fills the output vtkPolyData from the result.
+// Read the complete dataset into memory
+// Calculates an octree
+// Generates a vtkUnstructuredGrid containing the octree
 int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkInformationVector** vtkNotUsed(inputVector),
 	vtkInformationVector* outputVector)
@@ -454,11 +533,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	char* filename = GetFileName();
 
-	int bucketSize = GetBucketSize();
-	bucketSize = bucketSize > 0 ? bucketSize : 1;
-
 	vtkWarningWithObjectMacro(this, << "Cache.SetFileName( " << filename << " )");
 	Cache.SetFileName(filename);
+
+	int bucketSize = GetBucketSize();
+	bucketSize = bucketSize > 0 ? bucketSize : 1;
 
 	vtkWarningWithObjectMacro(this, << "Cache.SetBucketSize( " << bucketSize << " )");
 	Cache.SetBucketSize(bucketSize);
@@ -472,114 +551,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree() ? "true" : "false"));
 	if (Cache.ShouldReloadOctree()) {
 
-		hid_t dset = H5Dopen2(file, GEOM_GROUP_GEOM_ARRAY_PATH, H5P_DEFAULT);
+		read_geometry(file);
 
-
-		hsize_t dims[10];
-		hid_t space = H5Dget_space(dset);
-		int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
-
-		vtkWarningWithObjectMacro(this, << GEOM_GROUP_GEOM_ARRAY_PATH << " matrix dims: " << ndims);
-
-		hsize_t rows = dims[0];
-		hsize_t cols = dims[1];
-		Cache.rows = rows;
-
-
-		vtkWarningWithObjectMacro(this, << "Read " << GEOM_GROUP_GEOM_ARRAY_PATH << "....");
-		//H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, matrix);
-
-		// Point set will be used to hold our points
-		Cache.points.reserve(rows / 2 > 5000000 ? 5000000 : rows / 2);
-
-		auto m = MapVertexToPoint();
-		m.reserve(rows / 2 > 5000000 ? 5000000 : rows / 2);
-
-		float x0, y0, z0, x1, y1, z1;
-		Point p0, p1;
-		Vertex v;
-
-		hsize_t row_chunk_size = 7000000;
-		hsize_t row_chunk_count = ceil((float)rows / row_chunk_size);
-		hsize_t offset[2] = { 0 ,0 };
-		hsize_t count[2] = { rows, cols };
-		hsize_t filespace = H5Dget_space(dset);
-		hsize_t bufferspace = H5Screate_simple(2, count, NULL);
-		hsize_t buffer_start[2] = { 0,0 };
-		float* buffer = (float*)malloc(sizeof(float) * row_chunk_size * cols);
-
-		if (!Cache.radius) {
-			Cache.radius = (float*)malloc(sizeof(float) * rows);
+		// If bucket size is 0 (the default value), then set it to a reasonable value
+		if (GetBucketSize() == 0) {
+			bucketSize = Cache.rows / 1000;
+			SetBucketSize(bucketSize);
+			Cache.SetBucketSize(bucketSize);
+			vtkWarningWithObjectMacro(this, << "Bucket size set to " << bucketSize);
 		}
-
-		vtkWarningWithObjectMacro(this, << "Create Segments from points.... ");
-
-		SetProgressText("Create Segments from points");
-		UpdateProgress(0.0);
-
-		hsize_t j = 0;
-		for (hsize_t row_chunk_index = 0; row_chunk_index < row_chunk_count; ++row_chunk_index) {
-			count[0] = row_chunk_index == row_chunk_count - 1 ? rows - (row_chunk_index * row_chunk_size) : row_chunk_size;
-			offset[0] = row_chunk_index * row_chunk_size;
-			vtkWarningWithObjectMacro(this, << "Reading rows " << offset[0] << " - " << (offset[0] + count[0]) << " " << ((((float)offset[0] / rows) * 100.0)) << "% ..");
-			H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
-			H5Sselect_hyperslab(bufferspace, H5S_SELECT_SET, buffer_start, NULL, count, NULL);
-			H5Dread(dset, H5T_NATIVE_FLOAT, bufferspace, filespace, H5P_DEFAULT, buffer);
-			for (hsize_t i = 0; i < count[0]; i++) {
-				x0 = buffer[cols * i];
-				y0 = buffer[cols * i + 1];
-				z0 = buffer[cols * i + 2];
-				x1 = buffer[cols * i + 3];
-				y1 = buffer[cols * i + 4];
-				z1 = buffer[cols * i + 5];
-				Cache.radius[j++] = buffer[cols * i + 6];
-
-				v = { x0, y0, z0 };
-				p0 = create_point(&m, &Cache.points, v);
-				v = { x1, y1, z1 };
-				p1 = create_point(&m, &Cache.points, v);
-				Cache.segments.push_back(Segment(p0, p1));
-			}
-
-			if (m.size() > 500000) {
-				vtkWarningWithObjectMacro(this, << "Clearing points map");
-				m.clear();
-				m.reserve(500000);
-			}
-
-
-			// insert a fake point to move the octree into one direction
-			//Cache.points.insert(Point(1.0, 0.6, 0.6));
-
-			// update progress bar
-			this->UpdateProgress(static_cast<double>(offset[0]) / static_cast<double>(rows));
-			if (this->GetAbortExecute())
-			{
-				return 0;
-			}
-
-
-		}
-		
-
-
-
-		vtkWarningWithObjectMacro(this, << "Reading geometry finished!");
-
-		vtkWarningWithObjectMacro(this, << "Found " << Cache.points.number_of_points() << " points");
-
-		vtkWarningWithObjectMacro(this, << "Found " << Cache.segments.size() << " edges");
-
-		m.clear();
-
-		free(buffer);
-		H5Dclose(dset);
-		H5Sclose(space);
-		H5Sclose(bufferspace);
-		H5Sclose(filespace);
 
 		// Create an octree from the points
-		UpdateProgress(0.0);
+		UpdateProgress(0.5);
 		SetProgressText("Create octree");
 		Cache.octree = new Octree(Cache.points, Cache.points.point_map());
 		vtkWarningWithObjectMacro(this, << "Octree created!");
@@ -598,13 +581,12 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		// Add edges into octree
 		SetProgressText("Sort edges into octree");
-		UpdateProgress(0.1);
+		UpdateProgress(0.01);
 		vtkWarningWithObjectMacro(this, << "Sort edges into octree");
 		auto octree_segments = MapNodeIdToSegmentList();
 
 		float seg_bbox_xmin, seg_bbox_xmax, seg_bbox_ymin, seg_bbox_ymax, seg_bbox_zmin, seg_bbox_zmax;
 		Bbox seg_bbox, node_bbox;
-
 
 
 		int i = 0;
@@ -641,49 +623,36 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		}
 
-		int max = 0;
-
-		/*
-		for (auto iter = octree_segments.begin(); iter != octree_segments.end(); ++iter) {
-			max = max > iter->second.size() ? max : iter->second.size();
-			//if (iter->second.size() > 1000) {
-			//	vtkWarningWithObjectMacro(this, << "Node: " << (iter->first)[0] << "," << (iter->first)[1] << "," << (iter->first)[2]);
-			//}
-		}
-		vtkWarningWithObjectMacro(this, << "Max number of segments per cell: " << max);
-		vtkWarningWithObjectMacro(this, << "Number of segments in root:      " << octree_segments[nodeId(octree.root())].size());
-		*/
-
 		UpdateProgress(0.0);
 
 		SetProgressText("Read flow values");
-		vtkWarningWithObjectMacro(this, << "Read flow values from hdf5:");
 		if (!Cache.flow_healthy) {
-			Cache.flow_healthy = read_healthy_flow(file);
+			vtkWarningWithObjectMacro(this, << "Read flow values from HDF5");
+			read_healthy_flow(file);
 		}
 
-		vtkWarningWithObjectMacro(this, << "Read damaged flow values from hdf5:");
 		SetProgressText("Read damaged flow values");
 		if (!Cache.flow_damaged) {
-			Cache.flow_damaged = read_damaged_flow(file);
+			vtkWarningWithObjectMacro(this, << "Read damaged flow values from HDF5");
+			read_damaged_flow(file);
 		}
 
 		if (Cache.flow_damaged == nullptr) {
 			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged flow, using healthy flow.");
 			Cache.flow_damaged = (float*)malloc(sizeof(float) * Cache.rows);
-			memcpy(Cache.flow_healthy, Cache.flow_damaged, sizeof(float)* Cache.rows);
+			memcpy(Cache.flow_healthy, Cache.flow_damaged, sizeof(float) * Cache.rows);
 		}
 
 		if (!Cache.radii_damaged) {
-			Cache.radii_damaged = read_damaged_radii(file);
+			vtkWarningWithObjectMacro(this, << "Read damaged radii values from HDF5");
+			read_damaged_radii(file);
 		}
 
 		if (Cache.radii_damaged == nullptr) {
-			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged radii, using healthy radii");
+			vtkWarningWithObjectMacro(this, << "!!! This file has no damaged radii, using healthy radii.");
 			Cache.radii_damaged = (float*)malloc(sizeof(float) * Cache.rows);
-			memcpy(Cache.radius, Cache.radii_damaged, sizeof(float)* Cache.rows);
+			memcpy(Cache.radius, Cache.radii_damaged, sizeof(float) * Cache.rows);
 		}
-
 
 		H5Fclose(file);
 
@@ -696,13 +665,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 
 		// Traverse octree using Leaves_traversal
-
-
-		vtkWarningWithObjectMacro(this, << "Count octree leaves...");
 		SetProgressText("Traverse octree leaves and calculate intersections...");
-
-		
 		if (Cache.number_of_leaves < 0) {
+			vtkWarningWithObjectMacro(this, << "Count octree leaves...");
 			int leaf_counter = 0;
 			for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 				++leaf_counter;
@@ -710,15 +675,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			Cache.number_of_leaves = leaf_counter;
 		}
 
+		if (Cache.number_of_leaves < 65) {
+			vtkErrorWithObjectMacro(this, << "Bucket size '" << bucketSize << "' is too small resulting in only " << Cache.number_of_leaves << " octree leaves");
+		} else {
+			vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
+		}
 
-		vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
-
-		SetProgressText(("Traverse octree leaves and calculate intersections... " + std::to_string(Cache.number_of_leaves)).c_str());
+		SetProgressText(("Traverse octree leaves and calculate intersections... #" + std::to_string(Cache.number_of_leaves)).c_str());
 		UpdateProgress(0.0);
 
-		//auto intersectionDataList = std::list<IntersectionData*>();
 		int leaf_counter = 0;
-		vtkWarningWithObjectMacro(this, << "octree->traverse<CGAL::Orthtrees::Leaves_traversal>()");
 
 		/*
 		This loop traverses all the leaves of the octree and calculates the intersections for each leaf.
@@ -728,14 +694,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		For an sequential execution, std::execution::par_unse can be replaced with std::execution::seq.
 		*/
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> int {
-			if (!(leaf_counter % 100)) {
-				vtkWarningWithObjectMacro(this, << "Calculate intersections " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
-				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
-				if (this->GetAbortExecute())
-				{
-					return 0;// TODO this only returns the lambda of the for_each, it doesn't stop the loop. Throw exception instead?
-				}
+		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+			if (this->GetAbortExecute()) {
+				return;
 			}
 
 			// Calculate intersection of the edges (Segments) with the cell
@@ -912,7 +873,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			if (segment_counter == 0) {
 				// skip empty cells
 				//continue;
-				return 0;
+				return;
 			}
 
 			if (contained_segments && flowin_segment_counter == 0) {
@@ -960,28 +921,27 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			}
 
-
 			float cell_volume = volume(bbox);
 			float cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
 			float cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
 			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
 			nodeData->healthy_flow_area = total_healthy_flow_area;
 			nodeData->damaged_flow_area = total_damaged_flow_area;
-
 			nodeData->radius_change = (radius_damaged_total + radius_healthy_total) > 0 ? 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total) : 0;
-
 			nodeData->average_healthy_flow = segment_counter > 0 ? sum_raw_healthy_flow / segment_counter : 0;
 			nodeData->average_damaged_flow = segment_counter > 0 ? sum_raw_damaged_flow / segment_counter : 0;
-
 			nodeData->max_healthy_flow = max_healthy_flow;
 			nodeData->max_damaged_flow = max_damaged_flow;
-
 			nodeData->inflow_edges_count = flowin_segment_counter;
 
 			std::lock_guard<std::mutex> guard(node_data_map_mutex);
 			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 			leaf_counter++;
-		});
+			if (!(leaf_counter % 100)) {
+				vtkWarningWithObjectMacro(this, << "Calculate intersections " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
+				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
+			}
+			});
 
 
 		vtkWarningWithObjectMacro(this, << "Intersections calculated! ");
@@ -1002,53 +962,36 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkNew<vtkFloatArray> changed_flow_cell_array;
 	vtkNew<vtkIntArray> segment_count_cell_array;
 	vtkNew<vtkIntArray> depth_cell_array;
-
 	vtkNew<vtkFloatArray> healthy_flow_area_array;
 	vtkNew<vtkFloatArray> damaged_flow_area_array;
 	vtkNew<vtkFloatArray> flow_area_diff_array;
-
 	vtkNew<vtkFloatArray> radius_change_array;
-	
 	vtkNew<vtkFloatArray> average_flow_change_array;
-
 	vtkNew<vtkFloatArray> max_flow_change_array;
-
 	vtkNew<vtkFloatArray> average_damaged_flow_array;
-
 	vtkNew<vtkIntArray> flowin_edges_count_array;
-
-
 
 	healthy_flow_cell_array->SetName(array_name_healthy_flow);
 	damaged_flow_cell_array->SetName(array_name_damaged_flow);
 	changed_flow_cell_array->SetName(array_name_flow_change);
 	segment_count_cell_array->SetName(array_name_segment_count);
 	depth_cell_array->SetName(array_name_octree_level);
-
 	healthy_flow_area_array->SetName(array_name_heathly_flow_area);
 	damaged_flow_area_array->SetName(array_name_damaged_flow_area);
 	flow_area_diff_array->SetName(array_name_flow_area_diff);
-
 	radius_change_array->SetName(array_name_radius_change);
-
 	average_flow_change_array->SetName(array_name_average_flow_change);
-
 	max_flow_change_array->SetName(array_name_max_flow_change);
-
 	average_damaged_flow_array->SetName(array_name_average_damaged_flow);
-
 	flowin_edges_count_array->SetName(array_name_flowin_edges);
-
 
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 	float cell_volume, cell_changed_flow;
 	CGAL::Bbox_3 bbox;
 	std::vector<std::array<float, 3>> pointCoordinates;
-
 	int leaf_counter = 0;
 
 	My_Octree_iterator* iterator = nullptr;
-
 	if (maxOctreeLevelsToDisplay > 0) {
 		iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
 	}
@@ -1056,10 +999,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		iterator = new Leaves_iterator(Cache.octree);
 	}
 
-	//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
-		//vtkErrorWithObjectMacro(this, << "Leaf: " << node);
 
 		NodeData* nodeData;
 		bool deleteNodeData = false;
@@ -1099,7 +1040,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		if (nodeData->InvolvedEdgesSize() == 0) {
 			// Skip nodes that don't have any edges inside of them
-			vtkErrorWithObjectMacro(this, << "No edges in: " << node);
 			continue;
 		}
 
@@ -1116,7 +1056,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		cell_volume = volume(bbox);
 
 		cell_changed_flow = (nodeData->damaged_flow + nodeData->healthy_flow) > 0 ? (2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow)) : 0;
-
 
 
 		// Filter by scalar range
@@ -1190,7 +1129,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
 		damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
 
-		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? ( 2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
+		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? (2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
 		flow_area_diff_array->InsertNextValue(area_diff);
 		//flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
 
@@ -1225,19 +1164,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	all_uGrid->GetCellData()->AddArray(changed_flow_cell_array);
 	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
 	all_uGrid->GetCellData()->AddArray(depth_cell_array);
-
 	all_uGrid->GetCellData()->AddArray(healthy_flow_area_array);
 	all_uGrid->GetCellData()->AddArray(damaged_flow_area_array);
 	all_uGrid->GetCellData()->AddArray(flow_area_diff_array);
-
 	all_uGrid->GetCellData()->AddArray(radius_change_array);
-
 	all_uGrid->GetCellData()->AddArray(average_flow_change_array);
-
 	all_uGrid->GetCellData()->AddArray(max_flow_change_array);
-
 	all_uGrid->GetCellData()->AddArray(average_damaged_flow_array);
-
 	all_uGrid->GetCellData()->AddArray(flowin_edges_count_array);
 
 

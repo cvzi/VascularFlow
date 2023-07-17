@@ -95,9 +95,10 @@ private:
 	void UpdateFileName(char*);
 
 
-	float* read_healthy_flow(hid_t file);
-	float* read_damaged_flow(hid_t file);
-	float* read_damaged_radii(hid_t file);
+	void read_geometry(hid_t file);
+	void read_healthy_flow(hid_t file);
+	void read_damaged_flow(hid_t file);
+	void read_damaged_radii(hid_t file);
 
 
 // Not implemented

@@ -13,8 +13,8 @@
         </Documentation>
       </StringVectorProperty>
       <!-- Elements of configuration of the filter -->
-      <IntVectorProperty name="BucketSize" command="SetBucketSize" label="Bucket size" number_of_elements="1" panel_visibility="default" default_values="10000">
-        <IntRangeDomain max="100000" min="1" name="range" />
+      <IntVectorProperty name="BucketSize" command="SetBucketSize" label="Bucket size" number_of_elements="1" panel_visibility="default" default_values="0">
+        <IntRangeDomain max="100000" min="0" name="range" />
         <Documentation>
           Maximum number of points per octree leaf cell.
         </Documentation>
