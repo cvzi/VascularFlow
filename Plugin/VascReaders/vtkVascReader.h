@@ -7,6 +7,7 @@
 #include "vtkDataArraySelection.h"
 #include "vtkCallbackCommand.h"
 #include "vtkCommand.h"
+#include "vtkNew.h"
 
 #include "myTypes.h"
 #include "NodeData.h"
@@ -101,7 +102,15 @@ private:
 	void read_damaged_radii(hid_t file);
 
 
-// Not implemented
+	void make_edge(const int segment_index,
+		vtkNew<vtkPoints>& points,
+		vtkNew<vtkCellArray>& cells,
+		vtkNew<vtkFloatArray>& healthy_radius_array,
+		vtkNew<vtkFloatArray>& damaged_radius_array,
+		vtkNew<vtkFloatArray>& radius_change_array);
+
+
+	// Not implemented
 	vtkVascReader(const vtkVascReader&);
 	void operator=(const vtkVascReader&);
 };

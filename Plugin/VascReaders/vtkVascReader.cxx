@@ -32,8 +32,8 @@
 #include <vtkHexahedron.h>
 #include <vtkPolyLine.h>
 #include <vtkPolyData.h>
+#include <vtkPointData.h>
 #include <vtkCellData.h>
-#include <vtkLine.h>
 #include "hdf5.h"
 
 
@@ -473,6 +473,39 @@ void vtkVascReader::read_geometry(hid_t file) {
 	H5Sclose(filespace);
 }
 
+void vtkVascReader::make_edge(const int segment_index,
+	vtkNew<vtkPoints>& points,
+	vtkNew<vtkCellArray>& cells,
+	vtkNew<vtkFloatArray>& healthy_radius_array,
+	vtkNew<vtkFloatArray>& damaged_radius_array,
+	vtkNew<vtkFloatArray>& radius_change_array) {
+
+	Segment segment = Cache.segments[segment_index];
+	float r = Cache.radius[segment_index];
+	float r_damaged = Cache.radii_damaged[segment_index];
+
+	auto startPoint = segment.point(0);
+	auto endPoint = segment.point(1);
+
+	points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
+	points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
+
+	vtkNew<vtkPolyLine> polyLine;
+	polyLine->GetPointIds()->SetNumberOfIds(2);
+	polyLine->GetPointIds()->SetId(0, points->GetNumberOfPoints() - 2);
+	polyLine->GetPointIds()->SetId(1, points->GetNumberOfPoints() - 1);
+	cells->InsertNextCell(polyLine);
+
+	healthy_radius_array->InsertNextValue(r);
+	healthy_radius_array->InsertNextValue(r);
+	damaged_radius_array->InsertNextValue(r_damaged);
+	damaged_radius_array->InsertNextValue(r_damaged);
+
+	radius_change_array->InsertNextValue((r_damaged + r) > 0 ? 2 * (r_damaged - r) / (r_damaged + r) : 0);
+}
+
+
+
 
 void vtkVascReader::SelectionModifiedCallback(
 	vtkObject* obj, unsigned long i, void* clientdata, void*)
@@ -580,7 +613,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		UpdateProgress(0.0);
 		// Build the octree with a specific bucket size
 		Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(bucketSize));
-		vtkWarningWithObjectMacro(this, << "Octree refined!");
+		vtkWarningWithObjectMacro(this, << "Octree refined, new depth: " << Cache.octree->depth());
 
 		// Add edges into octree
 		SetProgressText("Sort edges into octree");
@@ -680,7 +713,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		if (Cache.number_of_leaves < 65) {
 			vtkErrorWithObjectMacro(this, << "Bucket size '" << bucketSize << "' is too small resulting in only " << Cache.number_of_leaves << " octree leaves");
-		} else {
+		}
+		else {
 			vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
 		}
 
@@ -1177,13 +1211,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 
-
-
 	// Show edges as lines
 	if (showEdges) {
-		vtkWarningWithObjectMacro(this, << "Showing edges");
+		vtkWarningWithObjectMacro(this, << "Showing edges from " << showEdgesUntilLevel << " of "<< Cache.octree->depth() << " levels");
 		vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
-		vtkUnstructuredGrid* edges_uGrid = vtkUnstructuredGrid::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
+		vtkPolyData* polyData = vtkPolyData::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
 		vtkNew<vtkPoints> edges_vtk_points;
 		vtkNew<vtkCellArray> edges_vtk_cells;
 
@@ -1195,83 +1227,63 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		damaged_radius_array->SetName(array_name_edges_damaged_radius);
 		radius_change_array->SetName(array_name_edges_radius_change);
 
-		std::unordered_map<size_t, bool> segments_displayed;
+		if (showEdgesUntilLevel < Cache.octree->depth()) {
+			// Only only edges from the specified level or smaller level
+			edges_vtk_cells->AllocateEstimate(100, 2);
+			edges_vtk_points->Allocate(200);
 
-		My_Octree_iterator* iterator2 = nullptr;
-		if (maxOctreeLevelsToDisplay > 0) {
-			iterator2 = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
-		}
-		else {
-			iterator2 = new Leaves_iterator(Cache.octree);
-		}
-		vtkWarningWithObjectMacro(this, << "Chose iterator: "<< iterator);
-		//for (Octree::Node node : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-		for (Node node = iterator2->next(); !node.is_null(); node = iterator2->next()) {
-			vtkWarningWithObjectMacro(this, << "Node: " << node);
-			leaf_counter++;
-			bool deleteNodeData = false;
-			if (!node.is_leaf()) {
-				continue;
+			std::unordered_map<size_t, bool> segments_displayed;
+			My_Octree_iterator* octree_iterator = nullptr;
+			if (maxOctreeLevelsToDisplay > 0) {
+				octree_iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
 			}
-			NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
-			if (!nodeData) {
-				continue;
+			else {
+				octree_iterator = new Leaves_iterator(Cache.octree);
 			}
-			if (nodeData->InvolvedEdgesSize() == 0) {
-				continue;
-			}
+			for (Node node = octree_iterator->next(); !node.is_null(); node = octree_iterator->next()) {
+				leaf_counter++;
+				if (!node.is_leaf()) {
+					continue;
+				}
+				NodeData* nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
+				if (!nodeData) {
+					continue;
+				}
+				if (nodeData->InvolvedEdgesSize() == 0) {
+					continue;
+				}
 
-
-			// TODO this is very slow, which part is slow?
-			// allocations?
-			if (node.depth() <= showEdgesUntilLevel) {
-				if (!deleteNodeData && nodeData->InvolvedEdgesSize()) {
+				if (node.depth() <= showEdgesUntilLevel && nodeData->InvolvedEdgesSize()) {
 					for (int segment_i = 0; segment_i < nodeData->InvolvedEdgesSize(); segment_i++) {
 						IntersectionData* intersectionData = nodeData->GetInvolvedEdge(segment_i);
 						if (segments_displayed.find(intersectionData->segmentIndex) == segments_displayed.end()) {
 							segments_displayed[intersectionData->segmentIndex] = true;
+							make_edge(intersectionData->segmentIndex, edges_vtk_points, edges_vtk_cells, healthy_radius_array, damaged_radius_array, radius_change_array);
 						}
-						else {
-							// Segment already shown
-							continue;
-						}
-
-						Segment segment = Cache.segments[intersectionData->segmentIndex];
-
-						auto startPoint = segment.point(0);
-						auto endPoint = segment.point(1);
-
-						edges_vtk_points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
-						edges_vtk_points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
-
-						vtkNew<vtkPolyLine> polyLine;
-						polyLine->GetPointIds()->SetNumberOfIds(2);
-						polyLine->GetPointIds()->SetId(0, edges_vtk_points->GetNumberOfPoints() - 2);
-						polyLine->GetPointIds()->SetId(1, edges_vtk_points->GetNumberOfPoints() - 1);
-						edges_vtk_cells->InsertNextCell(polyLine);
-
-						float r = Cache.radius[intersectionData->segmentIndex];
-						float r_damaged = Cache.radii_damaged[intersectionData->segmentIndex];
-
-						healthy_radius_array->InsertNextValue(r);
-						damaged_radius_array->InsertNextValue(r_damaged);
-						radius_change_array->InsertNextValue((r_damaged + r) > 0 ? 2 * (r_damaged - r) / (r_damaged + r) : 0);
 					}
 				}
 			}
-
-
+			delete octree_iterator;
 		}
-		edges_uGrid->SetPoints(edges_vtk_points);
-		edges_uGrid->SetCells(VTK_POLY_LINE, edges_vtk_cells);
-		edges_uGrid->GetCellData()->AddArray(healthy_radius_array);
-		edges_uGrid->GetCellData()->AddArray(damaged_radius_array);
-		edges_uGrid->GetCellData()->AddArray(radius_change_array);
+		else {
+			// Show all edges
+			edges_vtk_cells->AllocateEstimate(Cache.segments.size(), 2);
+			edges_vtk_points->Allocate(2 * Cache.segments.size());
+			for (size_t i = 0, len = Cache.segments.size(); i < len; ++i) {
+				make_edge(i, edges_vtk_points, edges_vtk_cells, healthy_radius_array, damaged_radius_array, radius_change_array);
+			}
+		}
 
-		delete iterator2;
+		polyData->SetPoints(edges_vtk_points);
+		polyData->GetPointData()->AddArray(healthy_radius_array);
+		polyData->GetPointData()->AddArray(damaged_radius_array);
+		polyData->SetLines(edges_vtk_cells);
+		polyData->GetCellData()->AddArray(radius_change_array);
 	}
 
-
+	else {
+		// TOOD show a warning that edges are disabled
+	}
 
 
 	if (this->PointDataArraySelection->GetNumberOfArrays() == 0) {
@@ -1305,11 +1317,15 @@ void vtkVascReader::PrintSelf(std::ostream& os,
 }
 
 // ------------------------------------------------------------------------------
-int vtkVascReader::FillOutputPortInformation(int vtkNotUsed(port),
+int vtkVascReader::FillOutputPortInformation(int port,
 	vtkInformation* info)
 {
-	// Always returns a vtkUnstructuredGrid
-	info->Set(vtkDataObject::DATA_TYPE_NAME(), "vtkUnstructuredGrid");
+	if (port == 1) {
+		info->Set(vtkDataObject::DATA_TYPE_NAME(), "vtkPolyData");
+	}
+	else {
+		info->Set(vtkDataObject::DATA_TYPE_NAME(), "vtkUnstructuredGrid");
+	}
 	return 1;
 }
 

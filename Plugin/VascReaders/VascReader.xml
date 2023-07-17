@@ -28,6 +28,11 @@
       </IntVectorProperty>
       <DoubleVectorProperty name="ScalarRange" label="Value (min/max):" command="SetScalarRange" number_of_elements="2" default_values="-20.0 20.0">
         <DoubleRangeDomain name="range"/>
+        <Hints>
+          <MinimumLabel text="Min. Limit"/>
+          <MaximumLabel text="Max. Limit" />
+        </Hints>
+
       </DoubleVectorProperty>
 
       <StringVectorProperty name="ScalarSelectionArrayInfo" information_only="1">
@@ -72,7 +77,7 @@
       <Hints>
         <ReaderFactory extensions="hdf5 h5" file_description="Vascular dataset (Hierarchical Data Format 5)" />
         <View type="RenderView" port="0" />
-        <View type="RenderView" port="1" />
+        <View type="None" port="1" />
       </Hints>
     </SourceProxy>
   </ProxyGroup>
