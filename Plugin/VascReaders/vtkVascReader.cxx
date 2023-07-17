@@ -19,6 +19,7 @@
 #include <boost/iterator/function_output_iterator.hpp>
 #include <boost/optional/optional_io.hpp>
 #include <boost/math/constants/constants.hpp>
+#include <boost/algorithm/string.hpp>
 
 #include "vtkInformationVector.h"
 #include "vtkCallbackCommand.h"
@@ -304,6 +305,44 @@ Node_range traverse_from(const Traversal& traversal, Node from) {
 		CGAL::Traversal_iterator<Node>());
 }
 
+void vtkVascReader::fakePoint() {
+	vtkWarningWithObjectMacro(this, << "fakePoint() ");
+	char* cs = GetFakePoint();
+	if (!cs) {
+		vtkWarningWithObjectMacro(this, << "fakePoint() unset ");
+		return;
+	}
+	vtkWarningWithObjectMacro(this, << "fakePoint() '"<<cs << "'");
+	std::string str(cs);
+	std::vector<std::string> results;
+
+	boost::algorithm::split(results, str, boost::is_any_of(","));
+
+	if (results.size() != 3) {
+		vtkWarningWithObjectMacro(this, << "fakePoint() !=3 ");
+
+		for (auto s : results) {
+			vtkWarningWithObjectMacro(this, << "fakePoint() * '" << s << "'");
+		}
+
+		return;
+	}
+	try {
+		boost::algorithm::trim(results[0]);
+		boost::algorithm::trim(results[1]);
+		boost::algorithm::trim(results[2]);
+
+		float x = std::stof(results[0]);
+		float y = std::stof(results[1]);
+		float z = std::stof(results[2]);
+		Cache.points.insert(Point(x, y, z));
+	}
+	catch (const std::invalid_argument& e) {
+		vtkWarningWithObjectMacro(this, << "fakePoint() " << e.what());
+		return;
+	}
+}
+
 
 void vtkVascReader::read_healthy_flow(hid_t file) {
 	const char* path = FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH;
@@ -319,7 +358,7 @@ void vtkVascReader::read_healthy_flow(hid_t file) {
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
+	vtkWarningWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
 	Cache.flow_healthy = (float*)malloc(sizeof(float) * rows);
 	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.flow_healthy);
@@ -346,7 +385,7 @@ void vtkVascReader::read_damaged_flow(hid_t file) {
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
+	vtkWarningWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
 	Cache.flow_damaged = (float*)malloc(sizeof(float) * rows);
 	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.flow_damaged);
@@ -367,7 +406,7 @@ void vtkVascReader::read_damaged_radii(hid_t file) {
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
+	vtkWarningWithObjectMacro(this, << "HDF5 " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH << " dimensions:" << ndims);
 
 	Cache.radii_damaged = (float*)malloc(sizeof(float) * rows);
 	H5Dread(dset, H5T_NATIVE_FLOAT, H5S_ALL, space, H5P_DEFAULT, Cache.radii_damaged);
@@ -384,7 +423,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 
-	vtkDebugWithObjectMacro(this, << "HDF5 " << GEOM_GROUP_GEOM_ARRAY_PATH << " dimensions:" << ndims);
+	vtkWarningWithObjectMacro(this, << "HDF5 " << GEOM_GROUP_GEOM_ARRAY_PATH << " dimensions:" << ndims);
 
 	hsize_t rows = dims[0];
 	hsize_t cols = dims[1];
@@ -449,9 +488,8 @@ void vtkVascReader::read_geometry(hid_t file) {
 			vertex_point_map.reserve(500000);
 		}
 
-
 		// insert a fake point to move the octree into one direction
-		//Cache.points.insert(Point(1.0, 0.6, 0.6));
+		fakePoint();
 
 		// update progress bar
 		this->UpdateProgress(static_cast<double>(offset[0]) / static_cast<double>(rows));
@@ -538,6 +576,7 @@ std::mutex vtkVascReader::node_data_map_mutex;
 vtkVascReader::vtkVascReader() : Cache()
 {
 	FileName = nullptr;
+	FakePoint = nullptr;
 	SetNumberOfInputPorts(0);
 	SetNumberOfOutputPorts(2);
 
@@ -571,9 +610,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	double* scalar_range = GetScalarRange();
 	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
-
-	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1]);
-
+	bool scalar_filter_inverted = GetScalarFilterInverted() > 0;
+	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (scalar_filter_inverted ? " inverted" : ""));
 
 	int maxOctreeLevelsToDisplay = GetMaxOctreeLevelsToDisplay();
 	maxOctreeLevelsToDisplay = maxOctreeLevelsToDisplay < 0 ? 0 : maxOctreeLevelsToDisplay;
@@ -1114,82 +1152,164 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float min = scalar_range[0];
 			float max = scalar_range[1];
 
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-				if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
-					continue;
+			if (!scalar_filter_inverted) {
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-				if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-				if (cell_changed_flow < min || cell_changed_flow > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					if (cell_changed_flow < min || cell_changed_flow > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
-				if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
+					if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-				if (node.depth() < min || node.depth() > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					if (node.depth() < min || node.depth() > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-				if (nodeData->healthy_flow_area < min || nodeData->healthy_flow_area > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					if (nodeData->healthy_flow_area < min || nodeData->healthy_flow_area > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-				if (nodeData->damaged_flow_area < min || nodeData->damaged_flow_area > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					if (nodeData->damaged_flow_area < min || nodeData->damaged_flow_area > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-				if (nodeData->radius_change < min || nodeData->radius_change > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					if (nodeData->radius_change < min || nodeData->radius_change > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-				if (nodeData->average_healthy_flow < min || nodeData->average_healthy_flow > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					if (nodeData->average_healthy_flow < min || nodeData->average_healthy_flow > max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-				if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
+						continue;
+					}
 				}
-			}
 
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-				if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
+						continue;
+					}
 				}
-			}
 
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-				if (area_diff < min || area_diff > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					if (area_diff < min || area_diff > max) {
+						continue;
+					}
 				}
-			}
 
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-				if (avg_flow_change < min || avg_flow_change > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					if (avg_flow_change < min || avg_flow_change > max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					if (max_flow_change < min || max_flow_change > max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					if (max_flow_change < min || max_flow_change > max) {
+						continue;
+					}
 				}
 			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-				if (max_flow_change < min || max_flow_change > max) {
-					continue;
+			else {
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					if (nodeData->healthy_flow > min && nodeData->healthy_flow < max) {
+						continue;
+					}
 				}
-			}
-			if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-				if (max_flow_change < min || max_flow_change > max) {
-					continue;
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					if (nodeData->damaged_flow > min && nodeData->damaged_flow < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					if (cell_changed_flow > min && cell_changed_flow < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
+					if (nodeData->InvolvedEdgesSize() > min && nodeData->InvolvedEdgesSize() < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					if (node.depth() > min && node.depth() < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					if (nodeData->healthy_flow_area > min && nodeData->healthy_flow_area < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					if (nodeData->damaged_flow_area > min && nodeData->damaged_flow_area < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					if (nodeData->radius_change > min && nodeData->radius_change < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					if (nodeData->average_healthy_flow > min && nodeData->average_healthy_flow < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					if (nodeData->average_damaged_flow > min && nodeData->average_damaged_flow < max) {
+						continue;
+					}
+				}
+
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					if (nodeData->average_damaged_flow > min && nodeData->average_damaged_flow < max) {
+						continue;
+					}
+				}
+
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					if (area_diff > min && area_diff < max) {
+						continue;
+					}
+				}
+
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					if (avg_flow_change > min && avg_flow_change < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					if (max_flow_change > min && max_flow_change < max) {
+						continue;
+					}
+				}
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					if (max_flow_change > min && max_flow_change < max) {
+						continue;
+					}
 				}
 			}
 		}

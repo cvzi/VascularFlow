@@ -26,6 +26,12 @@
           TODO
         </Documentation>
       </IntVectorProperty>
+      <IntVectorProperty command="SetScalarFilterInverted" label="Invert" default_values="0" name="ScalarFilterInverted" number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>
+          TODO
+        </Documentation>
+      </IntVectorProperty>
       <DoubleVectorProperty name="ScalarRange" label="Value (min/max):" command="SetScalarRange" number_of_elements="2" default_values="-20.0 20.0">
         <DoubleRangeDomain name="range"/>
         <Hints>
@@ -61,15 +67,21 @@
       <IntVectorProperty command="SetShowEdgesEnabled" label="Show edges" default_values="0" name="ShowEdgesEnabled" number_of_elements="1">
         <BooleanDomain name="bool" />
         <Documentation>
-          TODO
+          Show the edges from the vascular network.
         </Documentation>
       </IntVectorProperty>
-      <IntVectorProperty name="ShowEdgesLevel" command="SetShowEdgesLevel" default_values="3" label="Edges from octree level until" number_of_elements="1" panel_visibility="default">
-        <IntRangeDomain max="10" min="0" name="range" />
+      <IntVectorProperty name="ShowEdgesLevel" command="SetShowEdgesLevel" default_values="3" label="Show edges until octree level" number_of_elements="1" panel_visibility="default">
+        <IntRangeDomain max="30" min="0" name="range" />
         <Documentation>
           Show edges for the specified range of octree levels.
         </Documentation>
       </IntVectorProperty>
+
+      <StringVectorProperty name="FakePoint" command="SetFakePoint" number_of_elements="1" label="Move octree" default_values="1.0,0.6,0.6" panel_visibility="advanced">
+        <Documentation>
+          Add a fake point to the octree to move the octree away from the coordinate axes.
+        </Documentation>
+      </StringVectorProperty>
 
       <OutputPort index="0" name="Octree" />
       <OutputPort index="1" name="Edges" />

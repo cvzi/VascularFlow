@@ -36,6 +36,9 @@ public:
 	vtkSetMacro(ScalarFilterEnabled, int);
 	vtkGetMacro(ScalarFilterEnabled, int);
 
+	vtkSetMacro(ScalarFilterInverted, int);
+	vtkGetMacro(ScalarFilterInverted, int);
+
 	vtkSetMacro(MaxOctreeLevelsToDisplay, int);
 	vtkGetMacro(MaxOctreeLevelsToDisplay, int);
 
@@ -45,9 +48,11 @@ public:
 	vtkSetMacro(ShowEdgesEnabled, int);
 	vtkGetMacro(ShowEdgesEnabled, int);
 
-
 	vtkSetVector2Macro(ScalarRange, double);
 	vtkGetVector2Macro(ScalarRange, double);
+
+	vtkSetStringMacro(FakePoint);
+	vtkGetStringMacro(FakePoint);
 
 	//@{
 	/** Array selector
@@ -77,6 +82,7 @@ protected:
 	// The input file's name.
 	char* FileName;
 
+
 	vtkNew<vtkCallbackCommand> SelectionObserver;
 	vtkNew<vtkDataArraySelection> PointDataArraySelection;
 	static void SelectionModifiedCallback(vtkObject* caller, unsigned long eid, void* clientdata, void* calldata);
@@ -86,16 +92,18 @@ private:
 	int BucketSize;
 	int MaxOctreeLevelsToDisplay;
 	int ScalarFilterEnabled;
-
+	int ScalarFilterInverted;
 	int ShowEdgesLevel;
 	int ShowEdgesEnabled;
+	char* FakePoint;
+
 	double ScalarRange[2] = { 0.0, 0.5 };
 	VascCache Cache;
 	static std::mutex node_data_map_mutex;
 
 	void UpdateFileName(char*);
 
-
+	void fakePoint();
 	void read_geometry(hid_t file);
 	void read_healthy_flow(hid_t file);
 	void read_damaged_flow(hid_t file);
