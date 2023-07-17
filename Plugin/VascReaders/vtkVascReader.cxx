@@ -990,6 +990,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	CGAL::Bbox_3 bbox;
 	std::vector<std::array<float, 3>> pointCoordinates;
 	int leaf_counter = 0;
+	NodeData* nodeData = nullptr;
+	bool deleteNodeData = false;
 
 	My_Octree_iterator* iterator = nullptr;
 	if (maxOctreeLevelsToDisplay > 0) {
@@ -1001,9 +1003,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
-
-		NodeData* nodeData;
-		bool deleteNodeData = false;
 		if (!node.is_leaf()) {
 			// Accumulate data from children leaves
 			deleteNodeData = true;
@@ -1030,7 +1029,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		else {
 			nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
 		}
-
 
 		if (!nodeData) {
 			if (!node.is_leaf())
@@ -1250,7 +1248,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						*/
 
 						// NAN values
-						const float nan = std::numeric_limits<float>::quiet_NaN();
+						constexpr float nan = std::numeric_limits<float>::quiet_NaN();
 						healthy_flow_cell_array->InsertNextValue(nan);
 						damaged_flow_cell_array->InsertNextValue(nan);
 						changed_flow_cell_array->InsertNextValue(nan);
