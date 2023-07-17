@@ -92,6 +92,10 @@ static const char array_name_flowin_edges[] = "Number of intersected edges witho
 static const char array_name_edges_healthy_radius[] = "Healthy radius";
 static const char array_name_edges_damaged_radius[] = "Damaged radius";
 static const char array_name_edges_radius_change[] = "Change: radius";
+static const char array_name_edges_healthy_flow[] = "Healthy flow";
+static const char array_name_edges_damaged_flow[] = "Damaged flow";
+static const char array_name_edges_flow_change[] = "Change: flow";
+
 
 
 auto as_tuple(Vertex const& v) -> decltype(auto) {
@@ -217,6 +221,7 @@ inline float volume(CGAL::Bbox_3 bbox) {
 class My_Octree_iterator {
 public:
 	virtual Node next() = 0;
+	virtual ~My_Octree_iterator() {};
 };
 
 
@@ -475,14 +480,21 @@ void vtkVascReader::make_edge(const size_t segment_index,
 	vtkNew<vtkCellArray>& cells,
 	vtkNew<vtkFloatArray>& healthy_radius_array,
 	vtkNew<vtkFloatArray>& damaged_radius_array,
-	vtkNew<vtkFloatArray>& radius_change_array) {
+	vtkNew<vtkFloatArray>& radius_change_array,
+	vtkNew<vtkFloatArray>& healthy_flow_array,
+	vtkNew<vtkFloatArray>& damaged_flow_array,
+	vtkNew<vtkFloatArray>& flow_change_array) {
 
-	Segment segment = Cache.segments[segment_index];
 	float r = Cache.radius[segment_index];
 	float r_damaged = Cache.radii_damaged[segment_index];
+	float r_change = (r_damaged + r) > 0 ? 2 * (r_damaged - r) / (r_damaged + r) : 0;
+	float flow = Cache.flow_healthy[segment_index];
+	float flow_damaged = Cache.flow_damaged[segment_index];
+	float flow_change = (flow_damaged + flow) > 0 ? (2 * (flow_damaged - flow) / (flow_damaged + flow)) : 0;
 
-	auto startPoint = segment.point(0);
-	auto endPoint = segment.point(1);
+	Segment segment = Cache.segments[segment_index];
+	auto& startPoint = segment.point(0);
+	auto& endPoint = segment.point(1);
 
 	points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
 	points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
@@ -498,7 +510,10 @@ void vtkVascReader::make_edge(const size_t segment_index,
 	damaged_radius_array->InsertNextValue(r_damaged);
 	damaged_radius_array->InsertNextValue(r_damaged);
 
-	radius_change_array->InsertNextValue((r_damaged + r) > 0 ? 2 * (r_damaged - r) / (r_damaged + r) : 0);
+	radius_change_array->InsertNextValue(r_change);
+	healthy_flow_array->InsertNextValue(flow);
+	damaged_flow_array->InsertNextValue(flow_damaged);
+	flow_change_array->InsertNextValue(flow_change);
 }
 
 
@@ -509,8 +524,7 @@ void vtkVascReader::SelectionModifiedCallback(
 {
 	// TODO notify array selection changed
 
-	auto self = static_cast<vtkVascReader*>(clientdata);
-
+	//auto self = static_cast<vtkVascReader*>(clientdata);
 	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
 }
 
@@ -698,14 +712,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 
 		// Traverse octree using Leaves_traversal
-		SetProgressText("Traverse octree leaves and calculate intersections...");
+		SetProgressText("Traverse octree and calculate intersections...");
+
 		if (Cache.number_of_leaves < 0) {
-			vtkWarningWithObjectMacro(this, << "Count octree leaves...");
-			int leaf_counter = 0;
-			for (Octree::Node leaf : Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>()) {
-				++leaf_counter;
-			}
-			Cache.number_of_leaves = leaf_counter;
+			auto iter = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+			Cache.number_of_leaves = std::distance(iter.begin(), iter.end());
 		}
 
 		if (Cache.number_of_leaves < 65) {
@@ -715,7 +726,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			vtkWarningWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
 		}
 
-		SetProgressText(("Traverse octree leaves and calculate intersections... #" + std::to_string(Cache.number_of_leaves)).c_str());
+		SetProgressText(("Traverse octree and calculate intersections... #" + std::to_string(Cache.number_of_leaves)).c_str());
 		UpdateProgress(0.0);
 
 		int leaf_counter = 0;
@@ -734,7 +745,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 
 			// Calculate intersection of the edges (Segments) with the cell
-			float sum = 0.0;
 			int segment_counter = 0;
 			float total_healthy_flow = 0.0;
 			float total_damaged_flow = 0.0;
@@ -1045,7 +1055,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			float damaged_flow_sum = 0.0;
 			float healthy_flow_sum = 0.0;
 			int node_counter = 0;
-			int seg_counter = 0;
+			size_t seg_counter = 0;
 			for (Octree::Node subNode : traverse_from(CGAL::Orthtrees::Leaves_traversal(), node)) {
 				NodeData* subNodeData = get_from_octree_cell(&Cache.node_data_map, subNode).get();
 				if (!subNodeData) {
@@ -1156,7 +1166,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
 		damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
 		changed_flow_cell_array->InsertNextValue(cell_changed_flow);
-		segment_count_cell_array->InsertNextValue(nodeData->InvolvedEdgesSize());
+		segment_count_cell_array->InsertNextValue(static_cast<int>(nodeData->InvolvedEdgesSize()));
 		depth_cell_array->InsertNextValue(node.depth());
 		healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
 		damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
@@ -1216,13 +1226,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		vtkNew<vtkPoints> edges_vtk_points;
 		vtkNew<vtkCellArray> edges_vtk_cells;
 
-		vtkNew<vtkFloatArray> radius_change_array;
 		vtkNew<vtkFloatArray> healthy_radius_array;
 		vtkNew<vtkFloatArray> damaged_radius_array;
-
+		vtkNew<vtkFloatArray> radius_change_array;
+		vtkNew<vtkFloatArray> flow_change_array;
+		vtkNew<vtkFloatArray> healthy_flow_array;
+		vtkNew<vtkFloatArray> damaged_flow_array;
 		healthy_radius_array->SetName(array_name_edges_healthy_radius);
 		damaged_radius_array->SetName(array_name_edges_damaged_radius);
 		radius_change_array->SetName(array_name_edges_radius_change);
+		healthy_flow_array->SetName(array_name_edges_healthy_flow);
+		damaged_flow_array->SetName(array_name_edges_damaged_flow);
+		flow_change_array->SetName(array_name_edges_flow_change);
 
 		if (showEdgesUntilLevel < Cache.octree->depth()) {
 			// Only only edges from the specified level or smaller level
@@ -1255,7 +1270,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 						IntersectionData* intersectionData = nodeData->GetInvolvedEdge(segment_i);
 						if (segments_displayed.find(intersectionData->segmentIndex) == segments_displayed.end()) {
 							segments_displayed[intersectionData->segmentIndex] = true;
-							make_edge(intersectionData->segmentIndex, edges_vtk_points, edges_vtk_cells, healthy_radius_array, damaged_radius_array, radius_change_array);
+							make_edge(intersectionData->segmentIndex,
+								edges_vtk_points,
+								edges_vtk_cells,
+								healthy_radius_array,
+								damaged_radius_array,
+								radius_change_array,
+								healthy_flow_array,
+								damaged_flow_array,
+								flow_change_array
+								);
 						}
 					}
 				}
@@ -1267,7 +1291,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			edges_vtk_cells->AllocateEstimate(Cache.segments.size(), 2);
 			edges_vtk_points->Allocate(2 * Cache.segments.size());
 			for (size_t i = 0, len = Cache.segments.size(); i < len; ++i) {
-				make_edge(i, edges_vtk_points, edges_vtk_cells, healthy_radius_array, damaged_radius_array, radius_change_array);
+				make_edge(i, edges_vtk_points,
+					edges_vtk_cells,
+					healthy_radius_array,
+					damaged_radius_array,
+					radius_change_array,
+					healthy_flow_array,
+					damaged_flow_array,
+					flow_change_array);
 			}
 		}
 
@@ -1276,6 +1307,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		polyData->GetPointData()->AddArray(damaged_radius_array);
 		polyData->SetLines(edges_vtk_cells);
 		polyData->GetCellData()->AddArray(radius_change_array);
+		polyData->GetCellData()->AddArray(healthy_flow_array);
+		polyData->GetCellData()->AddArray(damaged_flow_array);
+		polyData->GetCellData()->AddArray(flow_change_array);
+
 	}
 
 	else {

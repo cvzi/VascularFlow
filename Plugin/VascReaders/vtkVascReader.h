@@ -73,7 +73,7 @@ protected:
 	vtkVascReader();
 	~vtkVascReader();
 
-	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*);
+	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*) override;
 	// The input file's name.
 	char* FileName;
 
@@ -107,8 +107,10 @@ private:
 		vtkNew<vtkCellArray>& cells,
 		vtkNew<vtkFloatArray>& healthy_radius_array,
 		vtkNew<vtkFloatArray>& damaged_radius_array,
-		vtkNew<vtkFloatArray>& radius_change_array);
-
+		vtkNew<vtkFloatArray>& radius_change_array,
+		vtkNew<vtkFloatArray>& healthy_flow_array,
+		vtkNew<vtkFloatArray>& damaged_flow_array,
+		vtkNew<vtkFloatArray>& flow_change_array);
 
 	// Not implemented
 	vtkVascReader(const vtkVascReader&);
