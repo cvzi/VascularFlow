@@ -36,6 +36,9 @@ public:
 	vtkSetMacro(ScalarFilterEnabled, int);
 	vtkGetMacro(ScalarFilterEnabled, int);
 
+	vtkSetMacro(PercentageFilterEnabled, int);
+	vtkGetMacro(PercentageFilterEnabled, int);
+
 	vtkSetMacro(ScalarFilterInverted, int);
 	vtkGetMacro(ScalarFilterInverted, int);
 
@@ -92,6 +95,7 @@ private:
 	int BucketSize;
 	int MaxOctreeLevelsToDisplay;
 	int ScalarFilterEnabled;
+	int PercentageFilterEnabled;
 	int ScalarFilterInverted;
 	int ShowEdgesLevel;
 	int ShowEdgesEnabled;

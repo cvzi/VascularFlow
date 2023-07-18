@@ -76,6 +76,11 @@ struct NodeId
 	std::uint32_t x, y, z, d;
 };
 
+typedef struct NodeAndNodeMinMax {
+	Node node;
+	boost::shared_ptr<NodeMinMax> nodeMinMax;
+} NodeAndNodeMinMax;
+
 namespace std {
 	template<> struct hash<::Vertex> : boost::hash<::Vertex> {};
 	template<> struct hash<::Global_coordinates> : boost::hash<::Global_coordinates> {};
@@ -87,6 +92,8 @@ using MapNodeIdToSegmentList = std::unordered_map<NodeId, std::list<Segment*>>;
 using MapNodeIdToNodeData = std::unordered_map<NodeId, boost::shared_ptr<NodeData>>;
 using MapNodeIdToNodeMinMax = std::unordered_map<NodeId, boost::shared_ptr<NodeMinMax>>;
 using MapNodeIdVisited = std::unordered_map<NodeId, bool>;
+using MapNodeIdToNodeNodeMinMax = std::unordered_map<NodeId, NodeAndNodeMinMax>;
+
 
 
 // Function prototypes:
@@ -109,8 +116,6 @@ void add_to_octree_cell(MapNodeIdToSegmentList* m, Node const& node, Segment* se
 std::list<Segment*>* get_from_octree_cell(MapNodeIdToSegmentList* m, Node const& node);
 
 
-#define volume_bbox(bbox)     (bbox.xmax() - bbox.xmin()) * (bbox.ymax() - bbox.ymin()) * (bbox.zmax() - bbox.zmin())
-
-#define segment_length_p(s)     sqrt((s)->squared_length())
+NodeAndNodeMinMax* get_cell_min_max_node(MapNodeIdToNodeNodeMinMax* m, Node const& node);
 
 #endif

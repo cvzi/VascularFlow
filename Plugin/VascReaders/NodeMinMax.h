@@ -9,6 +9,8 @@ public:
 	NodeMinMax();
 	NodeMinMax(NodeData* nodeData);
 
+	void add(NodeData* nodeData);
+
 
 	float healthy_flow_min;
 	float damaged_flow_min;

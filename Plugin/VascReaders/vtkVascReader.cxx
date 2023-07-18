@@ -120,7 +120,7 @@ void vtkVascReader::fakePoint() {
 		vtkWarningWithObjectMacro(this, << "fakePoint() unset ");
 		return;
 	}
-	vtkWarningWithObjectMacro(this, << "fakePoint() '"<<cs << "'");
+	vtkWarningWithObjectMacro(this, << "fakePoint() '" << cs << "'");
 	std::string str(cs);
 	std::vector<std::string> results;
 
@@ -419,7 +419,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	double* scalar_range = GetScalarRange();
 	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
 	bool scalar_filter_inverted = GetScalarFilterInverted() > 0;
-	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (scalar_filter_inverted ? " inverted" : ""));
+	bool percentage_filter_enabled = GetPercentageFilterEnabled() > 0;
+
+	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (percentage_filter_enabled ? " %" : "") << (scalar_filter_inverted ? " inverted" : ""));
+
 
 	int maxOctreeLevelsToDisplay = GetMaxOctreeLevelsToDisplay();
 	maxOctreeLevelsToDisplay = maxOctreeLevelsToDisplay < 0 ? 0 : maxOctreeLevelsToDisplay;
@@ -835,97 +838,44 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 		vtkWarningWithObjectMacro(this, << "Intersections calculated! ");
+	}
+
+	Cache.SetCacheFilled();
 
 
-		/* 
-		Calculate min/max values for higher nodes
-		*/
-		leaf_counter = 0;
-		tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+	/*
+	Calculate min/max values for higher nodes (only if percentage mode is selected)
+	*/
+	if (percentage_filter_enabled && Cache.node_min_max_map.size() == 0) {
+		vtkWarningWithObjectMacro(this, << "Calculate min/max...");
+		this->UpdateProgress(0.0);
+		int leaf_counter = 0;
+		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
 		std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 			if (this->GetAbortExecute()) {
 				return;
 			}
 
+			Octree::Node node = leaf;
 
-			Octree::Node& node = leaf;
-
-			while (!(node = node.parent()).is_null()) {
-
-
-				NodeData* nodeData = Cache.get_from_octree_cell(node).get();
-
-				if (nodeData) {
-
-				}
-
-
-			}
-			/*
-
-			leaf_counter++;
-			if (!leaf.is_leaf()) {
-				// Accumulate data from children leaves
-				deleteNodeData = true;
-				nodeData = new NodeData();
-
-				float damaged_flow_sum = 0.0;
-				float healthy_flow_sum = 0.0;
-				int node_counter = 0;
-				size_t seg_counter = 0;
-				for (Octree::Node subNode : traverse_from(CGAL::Orthtrees::Leaves_traversal(), node)) {
-					NodeData* subNodeData = get_from_octree_cell(&Cache.node_data_map, subNode).get();
-					if (!subNodeData) {
-						continue;
-					}
-					healthy_flow_sum += subNodeData->healthy_flow;
-					damaged_flow_sum += subNodeData->damaged_flow;
-					seg_counter += subNodeData->InvolvedEdgesSize();
-					node_counter++;
-				}
-				nodeData->healthy_flow = node_counter > 0 ? healthy_flow_sum / node_counter : 0;
-				nodeData->damaged_flow = node_counter > 0 ? damaged_flow_sum / node_counter : 0;
-				nodeData->SetInvolvedEdgesSize(node_counter > 0 ? seg_counter / node_counter : 0);
-			}
-			else {
-				nodeData = get_from_octree_cell(&Cache.node_data_map, node).get();
-			}
+			NodeData* nodeData = Cache.get_from_octree_cell(leaf).get();
 
 			if (!nodeData) {
-				if (!node.is_leaf())
-					vtkErrorWithObjectMacro(this, << "No node data: " << node);
-				continue;
+				return;
 			}
 
-			if (nodeData->InvolvedEdgesSize() == 0) {
-				// Skip nodes that don't have any edges inside of them
-				continue;
-			}
-
-			if (!(leaf_counter % 100)) {
-				this->UpdateProgress(static_cast<double>(nodeData->InvolvedEdgesSize()) / static_cast<double>(Cache.number_of_leaves));
-				if (this->GetAbortExecute())
-				{
-					return 0;
+			while (!node.is_null()) {
+				auto minMax = Cache.get_cell_min_max(node).get();
+				if (!minMax) {
+					boost::shared_ptr<NodeMinMax> nodeMinMax(new NodeMinMax(nodeData));
+					Cache.node_min_max_map.emplace(nodeId(node), nodeMinMax);
 				}
+				else {
+					minMax->add(nodeData);
+				}
+				node = node.parent();
 			}
 
-
-
-			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
-			nodeData->healthy_flow_area = total_healthy_flow_area;
-			nodeData->damaged_flow_area = total_damaged_flow_area;
-			nodeData->radius_change = (radius_damaged_total + radius_healthy_total) > 0 ? 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total) : 0;
-			nodeData->average_healthy_flow = segment_counter > 0 ? sum_raw_healthy_flow / segment_counter : 0;
-			nodeData->average_damaged_flow = segment_counter > 0 ? sum_raw_damaged_flow / segment_counter : 0;
-			nodeData->max_healthy_flow = max_healthy_flow;
-			nodeData->max_damaged_flow = max_damaged_flow;
-			nodeData->inflow_edges_count = flowin_segment_counter;
-
-			std::lock_guard<std::mutex> guard(node_data_map_mutex);
-			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
-
-			*/
 			leaf_counter++;
 			if (!(leaf_counter % 100)) {
 				vtkWarningWithObjectMacro(this, << "Calculate min/max " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
@@ -933,9 +883,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 
 			});
-
+		vtkWarningWithObjectMacro(this, << "Min/max Calculated!");
 	}
-	Cache.SetCacheFilled();
+
+
+
 
 	// Generate unstructrured grid with octree-cell-hexahedrons and cell data
 	vtkWarningWithObjectMacro(this, << "Generate cell data");
@@ -989,8 +941,56 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		iterator = new Leaves_iterator(Cache.octree);
 	}
 
+
+	NodeMinMax* rootMinMax;
+	NodeMinMax* minMax;
+	float selected_min;
+	float selected_max;
+	float p_min;
+	float p_max;
+	if (percentage_filter_enabled) {
+		rootMinMax = Cache.get_cell_min_max(Cache.octree->root()).get();
+		selected_min = scalar_range[0];
+		selected_max = scalar_range[1];
+		if (!rootMinMax) {
+			percentage_filter_enabled = false;
+		}
+	}
+
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
+
+		if (percentage_filter_enabled) {
+
+			minMax = Cache.get_cell_min_max(node).get();
+
+			if (minMax) {
+
+				// TODO  rest of the array names and inverted
+
+				if (!scalar_filter_inverted) {
+					if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+						p_min = ((minMax->healthy_flow_min - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
+						p_max = ((minMax->healthy_flow_max - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
+						if (p_min < selected_min || p_max > selected_max) {
+							continue;
+						}
+					}
+				}
+				else {
+					// inverted
+					if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+						p_min = ((minMax->healthy_flow_min - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
+						p_max = ((minMax->healthy_flow_max - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
+						if (p_min > selected_min && p_max < selected_max) {
+							continue;
+						}
+					}
+
+				}
+			}
+		}
+
 		if (!node.is_leaf()) {
 			// Accumulate data from children leaves
 			deleteNodeData = true;
@@ -1360,7 +1360,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	// Show edges as lines
 	if (showEdges) {
-		vtkWarningWithObjectMacro(this, << "Showing edges from " << showEdgesUntilLevel << " of "<< Cache.octree->depth() << " levels");
+		vtkWarningWithObjectMacro(this, << "Showing edges from " << showEdgesUntilLevel << " of " << Cache.octree->depth() << " levels");
 		vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
 		vtkPolyData* polyData = vtkPolyData::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
 		vtkNew<vtkPoints> edges_vtk_points;
@@ -1419,7 +1419,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 								healthy_flow_array,
 								damaged_flow_array,
 								flow_change_array
-								);
+							);
 						}
 					}
 				}
