@@ -97,8 +97,6 @@ static const char array_name_edges_damaged_flow[] = "Damaged flow";
 static const char array_name_edges_flow_change[] = "Change: flow";
 
 
-
-
 /*
  Traverse octree similar to Octree::traverse() but start from the specified node instead of from the root
 */

@@ -43,7 +43,7 @@ public:
 	void ResetFileCompletely();
 
 	boost::shared_ptr<NodeData> get_from_octree_cell(Node const& node);
-
+	boost::shared_ptr<NodeMinMax> get_cell_min_max(Node const& node);
 private:
 	int BucketSize;
 	char* FileName;
@@ -53,5 +53,6 @@ private:
 
 
 	void ResetOctreeCellsOnly();
+
 };
 #endif

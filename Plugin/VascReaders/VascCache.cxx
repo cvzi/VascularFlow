@@ -1,7 +1,7 @@
+#include <stdio.h>
 #include "VascCache.h"
 #include "myTypes.h"
-#include <stdio.h>
-#include "vtkSetGet.h"
+
 
 VascCache::VascCache() : node_data_map(), node_min_max_map()
 {
@@ -112,16 +112,22 @@ void VascCache::ResetFileCompletely() {
 	}
 }
 
-NodeId nodeId2(Node const& n) {
-	Global_coordinates v = n.global_coordinates();
-	NodeId id = { v[0], v[1], v[2], n.depth() };
-	return id;
-}
+
 
 
 boost::shared_ptr<NodeData> VascCache::get_from_octree_cell(Node const& node) {
-	auto iter = node_data_map.find(nodeId2(node));
+	auto iter = node_data_map.find(nodeId(node));
 	if (iter == node_data_map.end()) {
+		return nullptr;
+	}
+	else {
+		return iter->second;
+	}
+}
+
+boost::shared_ptr<NodeMinMax> VascCache::get_cell_min_max(Node const& node) {
+	auto iter = node_min_max_map.find(nodeId(node));
+	if (iter == node_min_max_map.end()) {
 		return nullptr;
 	}
 	else {

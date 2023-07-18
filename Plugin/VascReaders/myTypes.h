@@ -32,8 +32,8 @@
 #include <boost/algorithm/string.hpp>
 
 
-#include <NodeData.h>
-#include <NodeMinMax.h>
+#include "NodeData.h"
+#include "NodeMinMax.h"
 
 
 // Macros

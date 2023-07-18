@@ -1,32 +1,54 @@
-#include "VascCache.h"
+#include <limits>
 
+#include "myTypes.h"
 
-NodeMinMax::NodeMinMax(float healthy_flow, float damaged_flow)
-{
-	this->healthy_flow = healthy_flow;
-	this->damaged_flow = damaged_flow;
-	this->healthy_flow_area = 0;
-	this->damaged_flow_area = 0;
-	this->radius_change = 0;
-	this->average_healthy_flow = 0;
-	this->average_damaged_flow = 0;
-	this->max_healthy_flow = 0;
-	this->max_damaged_flow = 0;
-	this->inflow_edges_count = 0;
-}
 
 NodeMinMax::NodeMinMax()
 {
-	this->healthy_flow = 0;
-	this->damaged_flow = 0;
-	this->involvedEdgesSize = 0;
-	this->healthy_flow_area = 0;
-	this->damaged_flow_area = 0;
-	this->radius_change = 0;
-	this->average_healthy_flow = 0;
-	this->average_damaged_flow = 0;
-	this->max_healthy_flow = 0;
-	this->max_damaged_flow = 0;
-	this->inflow_edges_count = 0;
+	this->healthy_flow_min = std::numeric_limits<float>::max();
+	this->damaged_flow_min = std::numeric_limits<float>::max();
+	this->healthy_flow_area_min = std::numeric_limits<float>::max();
+	this->damaged_flow_area_min = std::numeric_limits<float>::max();
+	this->radius_change_min = std::numeric_limits<float>::max();
+	this->average_healthy_flow_min = std::numeric_limits<float>::max();
+	this->average_damaged_flow_min = std::numeric_limits<float>::max();
+	this->max_healthy_flow_min = std::numeric_limits<float>::max();
+	this->max_damaged_flow_min = std::numeric_limits<float>::max();
+	this->inflow_edges_count_min = std::numeric_limits<unsigned int>::max();
+
+	this->healthy_flow_max = std::numeric_limits<float>::lowest();
+	this->damaged_flow_max = std::numeric_limits<float>::lowest();
+	this->healthy_flow_area_max = std::numeric_limits<float>::lowest();
+	this->damaged_flow_area_max = std::numeric_limits<float>::lowest();
+	this->radius_change_max = std::numeric_limits<float>::lowest();
+	this->average_healthy_flow_max = std::numeric_limits<float>::lowest();
+	this->average_damaged_flow_max = std::numeric_limits<float>::lowest();
+	this->max_healthy_flow_max = std::numeric_limits<float>::lowest();
+	this->max_damaged_flow_max = std::numeric_limits<float>::lowest();
+	this->inflow_edges_count_max = 0;
 }
 
+NodeMinMax::NodeMinMax(NodeData* nodeData)
+{
+	this->healthy_flow_min = nodeData->healthy_flow;
+	this->damaged_flow_min = nodeData->damaged_flow;
+	this->healthy_flow_area_min = nodeData->healthy_flow_area;
+	this->damaged_flow_area_min = nodeData->damaged_flow_area;
+	this->radius_change_min = nodeData->radius_change;
+	this->average_healthy_flow_min = nodeData->average_healthy_flow;
+	this->average_damaged_flow_min = nodeData->average_damaged_flow;
+	this->max_healthy_flow_min = nodeData->max_healthy_flow;
+	this->max_damaged_flow_min = nodeData->max_damaged_flow;
+	this->inflow_edges_count_min = nodeData->inflow_edges_count;
+
+	this->healthy_flow_max = nodeData->healthy_flow;
+	this->damaged_flow_max = nodeData->damaged_flow;
+	this->healthy_flow_area_max = nodeData->healthy_flow_area;
+	this->damaged_flow_area_max = nodeData->damaged_flow_area;
+	this->radius_change_max = nodeData->radius_change;
+	this->average_healthy_flow_max = nodeData->average_healthy_flow;
+	this->average_damaged_flow_max = nodeData->average_damaged_flow;
+	this->max_healthy_flow_max = nodeData->max_healthy_flow;
+	this->max_damaged_flow_max = nodeData->max_damaged_flow;
+	this->inflow_edges_count_max = nodeData->inflow_edges_count;
+}

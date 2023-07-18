@@ -36,7 +36,7 @@ public:
 
 	float radius_change;
 
-	int inflow_edges_count;
+	unsigned int inflow_edges_count;
 
 
 private:
