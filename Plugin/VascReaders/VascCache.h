@@ -35,11 +35,14 @@ public:
 	// Cell specific data
 	int number_of_leaves;
 	MapNodeIdToNodeData node_data_map;
+	MapNodeIdToNodeMinMax node_min_max_map;
 
 	void SetCacheFilled();
 	bool ShouldReloadOctree();
 	bool ShouldReloadCells();
 	void ResetFileCompletely();
+
+	boost::shared_ptr<NodeData> get_from_octree_cell(Node const& node);
 
 private:
 	int BucketSize;

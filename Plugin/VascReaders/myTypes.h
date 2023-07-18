@@ -15,7 +15,25 @@
 
 #include <boost/shared_ptr.hpp>
 
+#include <ostream>
+#include <sstream>
+#include <string>
+#include <iostream>
+#include <list>
+#include <tuple>
+#include <unordered_map>
+#include <string>
+#include <iterator>
+
+#include <boost/functional/hash.hpp>
+#include <boost/iterator/function_output_iterator.hpp>
+#include <boost/optional/optional_io.hpp>
+#include <boost/math/constants/constants.hpp>
+#include <boost/algorithm/string.hpp>
+
+
 #include <NodeData.h>
+#include <NodeMinMax.h>
 
 // Useful typedefs
 typedef CGAL::Simple_cartesian<float> K;
@@ -50,7 +68,6 @@ struct NodeId
 	std::uint32_t x, y, z, d;
 };
 
-
 namespace std {
 	template<> struct hash<::Vertex> : boost::hash<::Vertex> {};
 	template<> struct hash<::Global_coordinates> : boost::hash<::Global_coordinates> {};
@@ -58,14 +75,29 @@ namespace std {
 }
 
 using MapVertexToPoint = std::unordered_map<Vertex, Point>;
-
-//using MapNodeIdToSegmentList = std::unordered_map<Global_coordinates, std::list<Segment*>>;
 using MapNodeIdToSegmentList = std::unordered_map<NodeId, std::list<Segment*>>;
-
 using MapNodeIdToNodeData = std::unordered_map<NodeId, boost::shared_ptr<NodeData>>;
-
+using MapNodeIdToNodeMinMax = std::unordered_map<NodeId, boost::shared_ptr<NodeMinMax>>;
 using MapNodeIdVisited = std::unordered_map<NodeId, bool>;
 
 
+// Function prototypes:
+auto as_tuple(Vertex const& v) -> decltype(auto);
+auto as_tuple(Global_coordinates const& v) -> decltype(auto);
+auto as_tuple(NodeId const& v) -> decltype(auto);
+NodeId nodeId(Node const& n);
+bool operator==(NodeId const& l, NodeId const& r);
+std::size_t hash_value(NodeId const& n);
+bool operator==(Vertex const& l, Vertex const& r);
+std::size_t hash_value(Vertex const& v);
+std::size_t hash_value(Global_coordinates const& v);
+std::ostream& operator<<(std::ostream& os, NodeId ni);
+
+
+Point create_point(MapVertexToPoint* m, Point_set* points, Vertex const& v);
+
+void add_to_octree_cell(MapNodeIdToSegmentList* m, Node const& node, Segment* segment);
+
+std::list<Segment*>* get_from_octree_cell(MapNodeIdToSegmentList* m, Node const& node);
 
 #endif

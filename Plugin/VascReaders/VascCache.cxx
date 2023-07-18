@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "vtkSetGet.h"
 
-VascCache::VascCache() : node_data_map()
+VascCache::VascCache() : node_data_map(), node_min_max_map()
 {
 	FileName = nullptr;
 
@@ -74,6 +74,7 @@ void VascCache::ResetOctreeCellsOnly() {
 
 	number_of_leaves = -1;
 	node_data_map.clear();
+	node_min_max_map.clear();
 }
 
 
@@ -108,5 +109,22 @@ void VascCache::ResetFileCompletely() {
 	if (radii_damaged) {
 		free(radii_damaged);
 		radii_damaged = nullptr;
+	}
+}
+
+NodeId nodeId2(Node const& n) {
+	Global_coordinates v = n.global_coordinates();
+	NodeId id = { v[0], v[1], v[2], n.depth() };
+	return id;
+}
+
+
+boost::shared_ptr<NodeData> VascCache::get_from_octree_cell(Node const& node) {
+	auto iter = node_data_map.find(nodeId2(node));
+	if (iter == node_data_map.end()) {
+		return nullptr;
+	}
+	else {
+		return iter->second;
 	}
 }

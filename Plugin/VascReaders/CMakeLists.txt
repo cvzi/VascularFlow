@@ -15,14 +15,17 @@ include( ${CGAL_USE_FILE} )
 set(classes
   vtkVascReader
   VascCache
-  NodeData)
+  NodeData
+  NodeMinMax)
 
 set(private_headers
+  myTypes.h
   VascCache.h
   NodeData.h
-  myTypes.h)
+  NodeMinMax.h)
 
 vtk_module_add_module(VascReaders FORCE_STATIC
+  SOURCES myTypes.cxx
   CLASSES ${classes}
   PRIVATE_HEADERS ${private_headers})
 
