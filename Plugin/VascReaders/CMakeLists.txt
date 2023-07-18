@@ -16,13 +16,15 @@ set(classes
   vtkVascReader
   VascCache
   NodeData
-  NodeMinMax)
+  NodeMinMax
+  OctreeIterator)
 
 set(private_headers
   myTypes.h
   VascCache.h
   NodeData.h
-  NodeMinMax.h)
+  NodeMinMax.h
+  OctreeIterator.h)
 
 vtk_module_add_module(VascReaders FORCE_STATIC
   SOURCES myTypes.cxx

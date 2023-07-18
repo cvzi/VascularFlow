@@ -35,6 +35,13 @@
 #include <NodeData.h>
 #include <NodeMinMax.h>
 
+
+// Macros
+
+#define volume_bbox(bbox)     (bbox.xmax() - bbox.xmin()) * (bbox.ymax() - bbox.ymin()) * (bbox.zmax() - bbox.zmin())
+#define segment_length_p(s)     sqrt((s)->squared_length())
+
+
 // Useful typedefs
 typedef CGAL::Simple_cartesian<float> K;
 typedef K::FT FT;
@@ -57,6 +64,7 @@ typedef Octree::Node::Adjacency Adjacency;
 typedef boost::iterator_range<CGAL::Traversal_iterator<Node> > Node_range;
 
 
+// For std-hashmap:
 
 struct Vertex
 {
@@ -99,5 +107,10 @@ Point create_point(MapVertexToPoint* m, Point_set* points, Vertex const& v);
 void add_to_octree_cell(MapNodeIdToSegmentList* m, Node const& node, Segment* segment);
 
 std::list<Segment*>* get_from_octree_cell(MapNodeIdToSegmentList* m, Node const& node);
+
+
+#define volume_bbox(bbox)     (bbox.xmax() - bbox.xmin()) * (bbox.ymax() - bbox.ymin()) * (bbox.zmax() - bbox.zmin())
+
+#define segment_length_p(s)     sqrt((s)->squared_length())
 
 #endif

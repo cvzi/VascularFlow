@@ -39,7 +39,7 @@
 #include "hdf5.h"
 
 #include "myTypes.h"
-
+#include "OctreeIterator.h"
 
 /*
 
@@ -99,91 +99,6 @@ static const char array_name_edges_flow_change[] = "Change: flow";
 
 
 
-inline float length(const Segment* segment) {
-	return sqrt(segment->squared_length());
-}
-
-inline float length(const Segment segment) {
-	return sqrt(segment.squared_length());
-}
-
-inline float volume(CGAL::Bbox_3 bbox) {
-	return (bbox.xmax() - bbox.xmin()) * (bbox.ymax() - bbox.ymin()) * (bbox.zmax() - bbox.zmin());
-}
-
-
-
-class My_Octree_iterator {
-public:
-	virtual Node next() = 0;
-	virtual ~My_Octree_iterator() {};
-};
-
-
-class Leaves_iterator : public My_Octree_iterator {
-
-private:
-	Octree* octree;
-	Node_range node_range;
-	CGAL::Traversal_iterator<Node> iter;
-public:
-	/*!
-	  constructs a leaf traversal
-	*/
-	Leaves_iterator(Octree* octree) {
-
-		this->octree = octree;
-
-		node_range = octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-
-		iter = node_range.begin();
-
-	}
-
-	Node next() {
-		Node n = *iter;
-		++iter;
-		return n;
-	}
-
-};
-
-class Full_Level_iterator : public My_Octree_iterator {
-
-private:
-
-	const std::size_t depth;
-	std::stack<Node> todo;
-public:
-	/*!
-	  constructs a same-depth/same-level traversal,
-	  return all nodes at the specified levels, if no node exists at the level, the next higher node is returned
-	*/
-	Full_Level_iterator(std::size_t depth, Node root) : depth(depth) {
-		for (int i = 0; i < Node::Degree::value; ++i)
-			todo.push(root[std::size_t(Node::Degree::value - 1 - i)]);
-	}
-
-	Node next() {
-		while (!todo.empty())
-		{
-			Node node = todo.top();
-			todo.pop();
-
-			if (node.depth() == depth || node.is_leaf()) {
-				return node;
-			}
-
-			if (!node.is_leaf())
-				for (int i = 0; i < Node::Degree::value; ++i)
-					todo.push(node[std::size_t(Node::Degree::value - 1 - i)]);
-		}
-		return Node();
-	}
-};
-
-
-
 /*
  Traverse octree similar to Octree::traverse() but start from the specified node instead of from the root
 */
@@ -198,6 +113,7 @@ Node_range traverse_from(const Traversal& traversal, Node from) {
 	return boost::make_iterator_range(CGAL::Traversal_iterator<Node>(first, next),
 		CGAL::Traversal_iterator<Node>());
 }
+
 
 void vtkVascReader::fakePoint() {
 	vtkWarningWithObjectMacro(this, << "fakePoint() ");
@@ -719,7 +635,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					flow_damaged = Cache.flow_damaged[segment_index];
 
 
-					len = length(*segment);
+					len = segment_length_p(*segment);
 					//segment_area_healthy = boost::math::constants::pi<float>() * r * r;
 					//segment_area_damaged = boost::math::constants::pi<float>() * r_damaged * r_damaged;
 					//total_healthy_flow += len * segment_area_healthy * flow_healthy;
@@ -764,7 +680,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 						if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
 							segment_counter++;
-							contained_length = length(partial_segment);
+							contained_length = segment_length_p(partial_segment);
 
 							// TODO Sum_segments[segment_volume  * segment_flow] / (cell_volume) = volume/time
 							// TODO Sum_segments[PI*radius^2*partial_length  * flow] / (cell_volume)
@@ -859,7 +775,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				Segment* max_segment = nullptr;
 				// assume that the longest edge is the one that flows into the cell
 				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
-					len = length(*segment);
+					len = segment_length_p(*segment);
 					if (len > max_length) {
 						max_length = len;
 						max_segment = *segment;
@@ -869,7 +785,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 				flowin_segment_counter++;
 
-				contained_length = length(max_segment);
+				contained_length = segment_length_p(max_segment);
 
 				segment_index = segment_index_map[max_segment];
 
@@ -897,7 +813,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			}
 
-			float cell_volume = volume(bbox);
+			float cell_volume = volume_bbox(bbox);
 			float cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
 			float cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
 			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
@@ -1125,7 +1041,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		bbox = Cache.octree->bbox(node);
 
-		cell_volume = volume(bbox);
+		cell_volume = volume_bbox(bbox);
 
 		cell_changed_flow = (nodeData->damaged_flow + nodeData->healthy_flow) > 0 ? (2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow)) : 0;
 
