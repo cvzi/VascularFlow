@@ -53,6 +53,12 @@ write a readme
 
 reload when fake point changed
 
+visually debug: intersections & "intersection parent vs children
+
+radius healthy/damaged scalars
+
+put vtk loop in a function -> use min/max to traverse tree from root to get all cells in a range -> reuse function to display
+
 */
 
 
