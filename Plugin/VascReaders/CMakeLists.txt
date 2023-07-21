@@ -45,15 +45,21 @@ set(private_headers
   NodeMinMax.h
   OctreeIterator.h)
 
+
+
 vtk_module_add_module(VascReaders FORCE_STATIC
   SOURCES myTypes.cxx
   CLASSES ${classes}
   PRIVATE_HEADERS ${private_headers})
 
+
 paraview_add_server_manager_xmls(
   XMLS  VascReader.xml)
 
-# Link with CGAL
+# Include HDF headers
+target_include_directories(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
+
+# Link with CGAL and HDF5
 target_link_libraries(VascReaders PRIVATE CGAL::CGAL ${HDF5_LIBRARIES})
 
 # Set C++ standard 17
