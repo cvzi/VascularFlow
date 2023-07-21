@@ -1,11 +1,7 @@
 enable_language(CXX)
 
 find_package(CGAL REQUIRED)
-#find_package(HDF5 REQUIRED COMPONENTS C)
-
-#include_directories(${HDF5_INCLUDE_DIRS})
 include(${CGAL_USE_FILE})
-
 
 # ParaView 5.6 or later
 # Paraview's macro to add the plugin. It takes care of all the vtk
@@ -33,13 +29,8 @@ vtk_module_add_module(VascReaders FORCE_STATIC
 
 paraview_add_server_manager_xmls(XMLS VascReader.xml)
 
-# Include HDF headers
-#vtk_module_include(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
-
-# Link with CGAL and HDF5
-target_link_libraries(VascReaders PRIVATE
-  CGAL::CGAL)
-#  ${HDF5_LIBRARIES})
+# Link with CGAL
+target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
 
 # Set C++ standard 17
 set(CMAKE_CXX_STANDARD 17)

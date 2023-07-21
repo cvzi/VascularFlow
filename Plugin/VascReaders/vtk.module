@@ -2,8 +2,9 @@ NAME
   VascReaders
 DEPENDS
   VTK::FiltersCore
+  VTK::hdf5
 
 PRIVATE_DEPENDS
   VTK::CommonCore
   VTK::CommonDataModel
-  VTK::hdf5
+  VTK::vtksys

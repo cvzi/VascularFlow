@@ -8,8 +8,6 @@
 #include <vtkCommand.h>
 #include <vtkNew.h>
 #include <vtkPolyData.h>
-
-//#include <hdf5.h>
 #include <vtk_hdf5.h>
 
 #include "myTypes.h"
