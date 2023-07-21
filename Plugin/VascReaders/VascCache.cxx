@@ -1,4 +1,5 @@
 #include <stdio.h>
+
 #include "VascCache.h"
 #include "myTypes.h"
 
@@ -10,7 +11,7 @@ VascCache::VascCache() : node_data_map(), node_min_max_map()
 	rows = 0;
 	radius = nullptr;
 	flow_healthy = nullptr;
-	flow_damaged  = nullptr;
+	flow_damaged = nullptr;
 	radii_damaged = nullptr;
 
 	octree = nullptr;

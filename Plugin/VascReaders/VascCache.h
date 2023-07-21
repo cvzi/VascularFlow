@@ -1,15 +1,15 @@
 #ifndef VASCCACHE_H
 #define VASCCACHE_H
 
-#include "myTypes.h"
-
 #include <vtkPoints.h>
 #include <vtkNew.h>
 #include <vtkFloatArray.h>
 #include <vtkIntArray.h>
 #include <vtkCellArray.h>
 
-#include "hdf5.h"
+#include <hdf5.h>
+
+#include "myTypes.h"
 
 class VascCache
 {

@@ -1,6 +1,23 @@
 #ifndef CGALTYPES_H
 #define CGALTYPES_H
 
+#include <ostream>
+#include <sstream>
+#include <string>
+#include <iostream>
+#include <list>
+#include <tuple>
+#include <unordered_map>
+#include <string>
+#include <iterator>
+
+#include <boost/shared_ptr.hpp>
+#include <boost/functional/hash.hpp>
+#include <boost/iterator/function_output_iterator.hpp>
+#include <boost/optional/optional_io.hpp>
+#include <boost/math/constants/constants.hpp>
+#include <boost/algorithm/string.hpp>
+
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Box_intersection_d/Box_d.h>
 #include <CGAL/Box_intersection_d/Box_traits_d.h>
@@ -12,25 +29,6 @@
 #include <CGAL/Orthtree/Traversal_iterator.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Boolean_set_operations_2.h>
-
-#include <boost/shared_ptr.hpp>
-
-#include <ostream>
-#include <sstream>
-#include <string>
-#include <iostream>
-#include <list>
-#include <tuple>
-#include <unordered_map>
-#include <string>
-#include <iterator>
-
-#include <boost/functional/hash.hpp>
-#include <boost/iterator/function_output_iterator.hpp>
-#include <boost/optional/optional_io.hpp>
-#include <boost/math/constants/constants.hpp>
-#include <boost/algorithm/string.hpp>
-
 
 #include "NodeData.h"
 #include "NodeMinMax.h"

@@ -99,7 +99,7 @@ std::list<Segment*>* get_from_octree_cell(MapNodeIdToSegmentList* m, Node const&
 }
 
 
-NodeAndNodeMinMax* get_cell_min_max_node (MapNodeIdToNodeNodeMinMax* m, Node const& node) {
+NodeAndNodeMinMax* get_cell_min_max_node(MapNodeIdToNodeNodeMinMax* m, Node const& node) {
 	auto iter = m->find(nodeId(node));
 	if (iter == m->end()) {
 		return nullptr;
