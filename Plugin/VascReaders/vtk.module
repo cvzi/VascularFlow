@@ -3,6 +3,7 @@ NAME
 DEPENDS
   VTK::FiltersCore
   VTK::FiltersGeometry
+  ParaView::pqComponents
 PRIVATE_DEPENDS
   VTK::CommonCore
 

@@ -1,9 +1,9 @@
 <ServerManagerConfiguration>
   <ProxyGroup name="sources">
     <SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HD5 reader">
-      <Documentation short_help="Remeshes datasets." long_help="Remeshes a dataset.">
-        This filter will remesh the given data set. It takes a PolyData
-        as input, and returns a PolyData containing the remeshed input.
+      <Documentation short_help="Read HDF5 vascular data sets" long_help="Generates an onctree to view large vascular networks">
+        This source generates an octree from a vascular network from a HDF5 file.
+        It outputs an unstructured grid with the octree and a polydata with the edges of the vascular network.
       </Documentation>
       <!-- Dialog to choose the input -->
       <StringVectorProperty name="FileName" animateable="0" command="SetFileName" number_of_elements="1">

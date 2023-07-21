@@ -20,26 +20,31 @@
 #include <boost/optional/optional_io.hpp>
 #include <boost/math/constants/constants.hpp>
 #include <boost/algorithm/string.hpp>
+#include <boost/algorithm/string.hpp>
+#include <boost/format.hpp>
 
-#include "vtkInformationVector.h"
-#include "vtkCallbackCommand.h"
-#include "vtkCommand.h"
-#include "vtkDataArraySelection.h"
-#include "vtkVascReader.h"
-#include "vtkUnstructuredGrid.h"
-#include "vtkInformation.h"
+#include <vtkInformationVector.h>
+#include <vtkCallbackCommand.h>
+#include <vtkCommand.h>
+#include <vtkDataArraySelection.h>
+#include <vtkInformation.h>
 #include <vtkSmartPointer.h>
-#include <vtkGlyph3D.h>
 #include <vtkHexahedron.h>
+#include <vtkUnstructuredGrid.h>
 #include <vtkPolyLine.h>
 #include <vtkPolyData.h>
 #include <vtkPointData.h>
 #include <vtkCellData.h>
 #include <vtkCellArrayIterator.h>
-#include "hdf5.h"
 
+#include <QInputDialog>
+
+#include <hdf5.h>
+
+#include "vtkVascReader.h"
 #include "myTypes.h"
 #include "OctreeIterator.h"
+
 
 /*
 
@@ -158,6 +163,20 @@ void vtkVascReader::fakePoint() {
 }
 
 
+void vtkVascReader::read_dimensions(hid_t file, hsize_t& rows, hsize_t& cols) {
+	hsize_t dims[10];
+
+	hid_t dset = H5Dopen2(file, GEOM_GROUP_GEOM_ARRAY_PATH, H5P_DEFAULT);
+	hid_t space = H5Dget_space(dset);
+	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
+
+	rows = dims[0];
+	cols = dims[1];
+
+	H5Dclose(dset);
+	H5Sclose(space);
+}
+
 void vtkVascReader::read_healthy_flow(hid_t file) {
 	const char* path = FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH;
 	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
@@ -227,7 +246,6 @@ void vtkVascReader::read_damaged_radii(hid_t file) {
 	H5Sclose(space);
 	H5Dclose(dset);
 }
-
 
 void vtkVascReader::read_geometry(hid_t file) {
 	hsize_t dims[10];
@@ -1309,9 +1327,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		this->PointDataArraySelection->AddArray(average_damaged_flow_array->GetName());
 		DisableAllScalarSelectionArrays();
 	}
-
-
-
 	return 1;
 }
 
@@ -1544,9 +1559,35 @@ int vtkVascReader::RequestInformation(vtkInformation*,
 	vtkInformationVector** inputVector,
 	vtkInformationVector* outputVector)
 {
-	// TODO implement this method?
+	char* filename = GetFileName();
+	hid_t file = H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);
+	hsize_t rows, cols;
+	read_dimensions(file, rows, cols);
+	H5Fclose(file);
+
+	if (GetBucketSize() > 0 && GetBucketSize() < rows / 1000) {
+		// Show a dialog to adjust bucket size if the bucket size is very small
+		QInputDialog inputDialog(nullptr);
+		inputDialog.setWindowTitle("Octree bucket size");
+
+		std::string label = boost::str(boost::format("Set the maximum number of points per octree cell.\n\nNumber of edges in %s:\n%d") % filename % rows);
+		inputDialog.setLabelText(label.c_str());
+		inputDialog.setIntValue(GetBucketSize());
+		inputDialog.setIntRange(1, std::numeric_limits<int>::max());
+		inputDialog.setOkButtonText("Continue");
+
+		bool ret = inputDialog.exec() == QDialog::Accepted;
+
+		if (ret) {
+			SetBucketSize(inputDialog.intValue());
+		}
+		else {
+			return 0;
+		}
+	}
 	return 1;
 }
+
 
 void vtkVascReader::UpdateFileName(char* currentFileName)
 {

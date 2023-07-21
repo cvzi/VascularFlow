@@ -1,8 +1,9 @@
 NAME
   VascReader
 DESCRIPTION
-  This filter will remesh the given data set. It takes a PolyData 
-  as input, and returns a PolyData containing the remeshed input.
+  This source takes a vascular HDF5 dataset and generates an octree
+  in an unstructured grid and a graph in polydata representation
 REQUIRES_MODULES
   VTK::CommonDataModel
   VTK::FiltersGeometry
+  ParaView::pqComponents

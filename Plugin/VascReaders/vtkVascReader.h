@@ -57,6 +57,7 @@ public:
 	vtkSetStringMacro(FakePoint);
 	vtkGetStringMacro(FakePoint);
 
+
 	//@{
 	/** Array selector
 	 */
@@ -127,6 +128,7 @@ private:
 	void UpdateFileName(char*);
 
 	void fakePoint();
+	void read_dimensions(hid_t file, hsize_t& rows, hsize_t& cols);
 	void read_geometry(hid_t file);
 	void read_healthy_flow(hid_t file);
 	void read_damaged_flow(hid_t file);
