@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef vtkVascReader_h
 #define vtkVascReader_h
-// Gives access to macros for communication with the UI
-#include "vtkFiltersCoreModule.h"
-#include "vtkUnstructuredGridAlgorithm.h"
-#include "vtkDataArraySelection.h"
-#include "vtkCallbackCommand.h"
-#include "vtkCommand.h"
-#include "vtkNew.h"
+#include <vtkFiltersCoreModule.h>
+#include <vtkUnstructuredGridAlgorithm.h>
+#include <vtkDataArraySelection.h>
+#include <vtkCallbackCommand.h>
+#include <vtkCommand.h>
+#include <vtkNew.h>
 #include <vtkPolyData.h>
+
+#include <hdf5.h>
+
 #include "myTypes.h"
 #include "NodeData.h"
 #include "VascCache.h"
-#include "hdf5.h"
+
 
 
 // Inherit from the desired filter

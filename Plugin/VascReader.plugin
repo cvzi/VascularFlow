@@ -4,6 +4,5 @@ DESCRIPTION
   This source takes a vascular HDF5 dataset and generates an octree
   in an unstructured grid and a graph in polydata representation
 REQUIRES_MODULES
+  VTK::CommonCore
   VTK::CommonDataModel
-  VTK::FiltersGeometry
-  ParaView::pqComponents

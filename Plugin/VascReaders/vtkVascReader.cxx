@@ -37,8 +37,6 @@
 #include <vtkCellData.h>
 #include <vtkCellArrayIterator.h>
 
-#include <QInputDialog>
-
 #include <hdf5.h>
 
 #include "vtkVascReader.h"
@@ -1559,33 +1557,7 @@ int vtkVascReader::RequestInformation(vtkInformation*,
 	vtkInformationVector** inputVector,
 	vtkInformationVector* outputVector)
 {
-	char* filename = GetFileName();
-	hid_t file = H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);
-	hsize_t rows, cols;
-	read_dimensions(file, rows, cols);
-	H5Fclose(file);
-
-	if (GetBucketSize() > 0 && GetBucketSize() < rows / 1000) {
-		// Show a dialog to adjust bucket size if the bucket size is very small
-		QInputDialog inputDialog(nullptr);
-		inputDialog.setWindowTitle("Octree bucket size");
-
-		std::string label = boost::str(boost::format("Set the maximum number of points per octree cell.\n\nNumber of edges in %s:\n%d") % filename % rows);
-		inputDialog.setLabelText(label.c_str());
-		inputDialog.setIntValue(GetBucketSize());
-		inputDialog.setIntRange(1, std::numeric_limits<int>::max());
-		inputDialog.setOkButtonText("Continue");
-
-		bool ret = inputDialog.exec() == QDialog::Accepted;
-
-		if (ret) {
-			SetBucketSize(inputDialog.intValue());
-		}
-		else {
-			return 0;
-		}
-	}
-	return 1;
+	return CanReadFile(GetFileName());
 }
 
 
