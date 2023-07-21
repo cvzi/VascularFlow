@@ -38,11 +38,6 @@ jobs:
         apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 42D5A192B819C5DA
         apt update && apt install -y libcgal-dev libhdf5-dev
 
-    - name: Print hdf5 include
-      run: |
-        ls -R -l /usr/include/hdf5/serial
-
-
     - name: Update CGAL
       run: |
         wget http://mirrors.kernel.org/ubuntu/pool/universe/c/cgal/libcgal-dev_5.5-1_amd64.deb

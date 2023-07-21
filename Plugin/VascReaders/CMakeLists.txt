@@ -7,25 +7,6 @@ include_directories(${HDF5_INCLUDE_DIRS})
 include(${CGAL_USE_FILE})
 
 
-include(CMakePrintHelpers)
-cmake_print_variables(
-  HDF5_FOUND
-  HDF5_VERSION
-  HDF5_INCLUDE_DIRS
-)
-cmake_print_variables(
-  HDF5_DEFINITIONS
-  HDF5_LIBRARIES
-  HDF5_C_DEFINITIONS
-)
-cmake_print_variables(
-  HDF5_C_INCLUDE_DIRS
-  HDF5_C_LIBRARIES
-  HDF5_C_COMPILER_EXECUTABLE
-  HDF5_C_COMPILER_EXECUTABLE_NO_INTERROGATE
-)
-
-
 # ParaView 5.6 or later
 # Paraview's macro to add the plugin. It takes care of all the vtk
 # and paraview parts of the process, like link and integration
@@ -45,22 +26,21 @@ set(private_headers
   NodeMinMax.h
   OctreeIterator.h)
 
-
-
 vtk_module_add_module(VascReaders FORCE_STATIC
   SOURCES myTypes.cxx
   CLASSES ${classes}
   PRIVATE_HEADERS ${private_headers})
 
-
-paraview_add_server_manager_xmls(
-  XMLS  VascReader.xml)
+paraview_add_server_manager_xmls(XMLS VascReader.xml)
 
 # Include HDF headers
+set_target_properties(VascReaders PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${HDF5_INCLUDE_DIRS})
 target_include_directories(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
 
 # Link with CGAL and HDF5
-target_link_libraries(VascReaders PRIVATE CGAL::CGAL ${HDF5_LIBRARIES})
+target_link_libraries(VascReaders PRIVATE
+  CGAL::CGAL
+  ${HDF5_LIBRARIES})
 
 # Set C++ standard 17
 set(CMAKE_CXX_STANDARD 17)
