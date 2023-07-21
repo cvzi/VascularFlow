@@ -8,7 +8,7 @@
 #include "vtkCallbackCommand.h"
 #include "vtkCommand.h"
 #include "vtkNew.h"
-
+#include <vtkPolyData.h>
 #include "myTypes.h"
 #include "NodeData.h"
 #include "VascCache.h"
@@ -105,6 +105,25 @@ private:
 	VascCache Cache;
 	static std::mutex node_data_map_mutex;
 
+
+	vtkNew<vtkCellArray> all_cells;
+	vtkNew<vtkPoints> all_vtk_points;
+	vtkNew<vtkFloatArray> healthy_flow_cell_array;
+	vtkNew<vtkFloatArray> damaged_flow_cell_array;
+	vtkNew<vtkFloatArray> changed_flow_cell_array;
+	vtkNew<vtkIntArray> segment_count_cell_array;
+	vtkNew<vtkIntArray> depth_cell_array;
+	vtkNew<vtkFloatArray> healthy_flow_area_array;
+	vtkNew<vtkFloatArray> damaged_flow_area_array;
+	vtkNew<vtkFloatArray> flow_area_diff_array;
+	vtkNew<vtkFloatArray> radius_change_array;
+	vtkNew<vtkFloatArray> average_flow_change_array;
+	vtkNew<vtkFloatArray> max_flow_change_array;
+	vtkNew<vtkFloatArray> average_healthy_flow_array;
+	vtkNew<vtkFloatArray> average_damaged_flow_array;
+	vtkNew<vtkIntArray> flowin_edges_count_array;
+
+
 	void UpdateFileName(char*);
 
 	void fakePoint();
@@ -114,7 +133,8 @@ private:
 	void read_damaged_radii(hid_t file);
 
 
-	void make_edge(const size_t segment_index,
+	void addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntilLevel, int maxOctreeLevelsToDisplay);
+	void segmentToVtkPolyLine(const size_t segment_index,
 		vtkNew<vtkPoints>& points,
 		vtkNew<vtkCellArray>& cells,
 		vtkNew<vtkFloatArray>& healthy_radius_array,
@@ -124,7 +144,10 @@ private:
 		vtkNew<vtkFloatArray>& damaged_flow_array,
 		vtkNew<vtkFloatArray>& flow_change_array);
 
-	// Not implemented
+	void makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, float cell_changed_flow, float area_diff, float max_flow_change, float avg_flow_change, int depth);
+
+
+	// Not implemented TODO ?
 	vtkVascReader(const vtkVascReader&);
 	void operator=(const vtkVascReader&);
 };
