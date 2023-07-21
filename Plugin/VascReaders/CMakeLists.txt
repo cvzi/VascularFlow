@@ -35,7 +35,7 @@ paraview_add_server_manager_xmls(XMLS VascReader.xml)
 
 # Include HDF headers
 set_target_properties(VascReaders PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${HDF5_INCLUDE_DIRS})
-target_include_directories(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
+vtk_module_include(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
 
 # Link with CGAL and HDF5
 target_link_libraries(VascReaders PRIVATE
