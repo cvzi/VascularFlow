@@ -33,10 +33,10 @@ jobs:
       working-directory: ${{github.workspace}}
       run: mkdir build
 
-    - name: Install CGAL and hdf5
+    - name: Install CGAL
       run: |
         apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 42D5A192B819C5DA
-        apt update && apt install -y libcgal-dev libhdf5-dev
+        apt update && apt install -y libcgal-dev
 
     - name: Update CGAL
       run: |
