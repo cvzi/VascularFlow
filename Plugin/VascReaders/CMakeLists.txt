@@ -3,7 +3,7 @@ enable_language(CXX)
 find_package(CGAL REQUIRED)
 find_package(HDF5 REQUIRED COMPONENTS C)
 
-include_directories(${HDF5_INCLUDE_DIR})
+include_directories(${HDF5_INCLUDE_DIRS})
 
 include( ${CGAL_USE_FILE} )
 
@@ -54,7 +54,6 @@ paraview_add_server_manager_xmls(
 
 # Link with CGAL
 target_link_libraries(VascReaders PRIVATE CGAL::CGAL ${HDF5_LIBRARIES})
-
 
 target_compile_features(VascReaders PRIVATE cxx_std_17)
 
