@@ -9,7 +9,8 @@
 #include <vtkNew.h>
 #include <vtkPolyData.h>
 
-#include <hdf5.h>
+//#include <hdf5.h>
+#include <vtk_hdf5.h>
 
 #include "myTypes.h"
 #include "NodeData.h"

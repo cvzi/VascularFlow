@@ -37,7 +37,8 @@
 #include <vtkCellData.h>
 #include <vtkCellArrayIterator.h>
 
-#include <hdf5.h>
+//#include <hdf5.h>
+#include <vtk_hdf5.h>
 
 #include "vtkVascReader.h"
 #include "myTypes.h"
