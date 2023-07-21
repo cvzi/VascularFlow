@@ -1,9 +1,9 @@
 enable_language(CXX)
 
 find_package(CGAL REQUIRED)
-find_package(HDF5 REQUIRED COMPONENTS C)
+#find_package(HDF5 REQUIRED COMPONENTS C)
 
-include_directories(${HDF5_INCLUDE_DIRS})
+#include_directories(${HDF5_INCLUDE_DIRS})
 include(${CGAL_USE_FILE})
 
 
@@ -34,13 +34,12 @@ vtk_module_add_module(VascReaders FORCE_STATIC
 paraview_add_server_manager_xmls(XMLS VascReader.xml)
 
 # Include HDF headers
-set_target_properties(VascReaders PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${HDF5_INCLUDE_DIRS})
-vtk_module_include(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
+#vtk_module_include(VascReaders PRIVATE ${HDF5_INCLUDE_DIRS})
 
 # Link with CGAL and HDF5
 target_link_libraries(VascReaders PRIVATE
-  CGAL::CGAL
-  ${HDF5_LIBRARIES})
+  CGAL::CGAL)
+#  ${HDF5_LIBRARIES})
 
 # Set C++ standard 17
 set(CMAKE_CXX_STANDARD 17)

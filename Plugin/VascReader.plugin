@@ -6,3 +6,4 @@ DESCRIPTION
 REQUIRES_MODULES
   VTK::CommonCore
   VTK::CommonDataModel
+  VTK::hdf5
