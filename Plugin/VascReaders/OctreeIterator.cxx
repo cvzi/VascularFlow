@@ -42,4 +42,31 @@ Node Full_Level_iterator::next() {
 	return Node();
 }
 
+Min_max_iterator::Min_max_iterator(Node root, std::function<bool(Node& node)> condition) {
+	this->test = condition;
+	for (std::size_t i = 0; i < Node::Degree::value; ++i) {
+		if (test(root[i])) {
+			todo.push(root[i]);
+		}
+	}
+}
 
+Node Min_max_iterator::next()
+{
+	while (!todo.empty())
+	{
+		Node node = todo.top();
+		todo.pop();
+
+		if (node.is_leaf()) {
+			return node;
+		}
+
+		for (std::size_t i = 0; i < Node::Degree::value; ++i) {
+			if (test(node[i])) {
+				todo.push(node[i]);
+			}
+		}
+	}
+	return Node();
+}

@@ -15,6 +15,10 @@ NodeMinMax::NodeMinMax()
 	this->max_healthy_flow_min = std::numeric_limits<float>::max();
 	this->max_damaged_flow_min = std::numeric_limits<float>::max();
 	this->inflow_edges_count_min = std::numeric_limits<unsigned int>::max();
+	this->area_diff_min = std::numeric_limits<unsigned int>::max();
+	this->max_flow_change_min = std::numeric_limits<unsigned int>::max();
+	this->avg_flow_change_min = std::numeric_limits<unsigned int>::max();
+	this->flow_change_min = std::numeric_limits<unsigned int>::max();
 
 	this->healthy_flow_max = std::numeric_limits<float>::lowest();
 	this->damaged_flow_max = std::numeric_limits<float>::lowest();
@@ -26,6 +30,10 @@ NodeMinMax::NodeMinMax()
 	this->max_healthy_flow_max = std::numeric_limits<float>::lowest();
 	this->max_damaged_flow_max = std::numeric_limits<float>::lowest();
 	this->inflow_edges_count_max = 0;
+	this->area_diff_max = std::numeric_limits<float>::lowest();
+	this->max_flow_change_max = std::numeric_limits<float>::lowest();
+	this->avg_flow_change_max = std::numeric_limits<float>::lowest();
+	this->flow_change_max = std::numeric_limits<float>::lowest();
 }
 
 NodeMinMax::NodeMinMax(NodeData* nodeData)
@@ -40,6 +48,11 @@ NodeMinMax::NodeMinMax(NodeData* nodeData)
 	this->max_healthy_flow_min = nodeData->max_healthy_flow;
 	this->max_damaged_flow_min = nodeData->max_damaged_flow;
 	this->inflow_edges_count_min = nodeData->inflow_edges_count;
+	this->area_diff_min = nodeData->area_diff();
+	this->max_flow_change_min = nodeData->max_flow_change();
+	this->avg_flow_change_min = nodeData->avg_flow_change();
+	this->flow_change_min = nodeData->flow_change();
+
 
 	this->healthy_flow_max = nodeData->healthy_flow;
 	this->damaged_flow_max = nodeData->damaged_flow;
@@ -51,6 +64,10 @@ NodeMinMax::NodeMinMax(NodeData* nodeData)
 	this->max_healthy_flow_max = nodeData->max_healthy_flow;
 	this->max_damaged_flow_max = nodeData->max_damaged_flow;
 	this->inflow_edges_count_max = nodeData->inflow_edges_count;
+	this->area_diff_max = nodeData->area_diff();
+	this->max_flow_change_max = nodeData->max_flow_change();
+	this->avg_flow_change_max = nodeData->avg_flow_change();
+	this->flow_change_max = nodeData->flow_change();
 }
 
 void NodeMinMax::add(NodeData* nodeData) {
@@ -85,6 +102,19 @@ void NodeMinMax::add(NodeData* nodeData) {
 	if (nodeData->inflow_edges_count < this->inflow_edges_count_min) {
 		this->inflow_edges_count_min = nodeData->inflow_edges_count;
 	}
+	if (nodeData->area_diff() < this->area_diff_min) {
+		this->area_diff_min = nodeData->area_diff();
+	}
+	if (nodeData->max_flow_change() < this->max_flow_change_min) {
+		this->max_flow_change_min = nodeData->max_flow_change();
+	}
+	if (nodeData->avg_flow_change() < this->avg_flow_change_min) {
+		this->avg_flow_change_min = nodeData->avg_flow_change();
+	}
+	if (nodeData->flow_change() < this->flow_change_min) {
+		this->flow_change_min = nodeData->flow_change();
+	}
+
 
 	if (nodeData->healthy_flow > this->healthy_flow_max) {
 		this->healthy_flow_max = nodeData->healthy_flow;
@@ -116,6 +146,19 @@ void NodeMinMax::add(NodeData* nodeData) {
 	if (nodeData->inflow_edges_count > this->inflow_edges_count_max) {
 		this->inflow_edges_count_max = nodeData->inflow_edges_count;
 	}
+	if (nodeData->area_diff() > this->area_diff_max) {
+		this->area_diff_max = nodeData->area_diff();
+	}
+	if (nodeData->max_flow_change() > this->max_flow_change_max) {
+		this->max_flow_change_max = nodeData->max_flow_change();
+	}
+	if (nodeData->avg_flow_change() > this->avg_flow_change_max) {
+		this->avg_flow_change_max = nodeData->avg_flow_change();
+	}
+	if (nodeData->flow_change() > this->flow_change_max) {
+		this->flow_change_max = nodeData->flow_change();
+	}
+
 
 }
 

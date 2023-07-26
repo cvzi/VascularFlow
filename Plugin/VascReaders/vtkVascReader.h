@@ -147,7 +147,7 @@ private:
 		vtkNew<vtkFloatArray>& damaged_flow_array,
 		vtkNew<vtkFloatArray>& flow_change_array);
 
-	void makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, float cell_changed_flow, float area_diff, float max_flow_change, float avg_flow_change, int depth);
+	void makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth);
 
 
 	// Not implemented TODO ?

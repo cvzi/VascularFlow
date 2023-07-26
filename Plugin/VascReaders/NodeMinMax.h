@@ -22,6 +22,10 @@ public:
 	float max_damaged_flow_min;
 	float radius_change_min;
 	unsigned int inflow_edges_count_min;
+	float area_diff_min;
+	float max_flow_change_min;
+	float avg_flow_change_min;
+	float flow_change_min;
 
 
 	float healthy_flow_max;
@@ -34,7 +38,10 @@ public:
 	float max_damaged_flow_max;
 	float radius_change_max;
 	unsigned int inflow_edges_count_max;
-
+	float area_diff_max;
+	float max_flow_change_max;
+	float avg_flow_change_max;
+	float flow_change_max;
 };
 
 

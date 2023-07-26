@@ -38,6 +38,11 @@ public:
 
 	unsigned int inflow_edges_count;
 
+	float area_diff() const;
+	float max_flow_change() const;
+	float avg_flow_change() const;
+	float flow_change() const;
+
 
 private:
 	IntersectionData** involvedEdges;

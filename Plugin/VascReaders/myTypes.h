@@ -116,4 +116,67 @@ std::list<Segment*>* get_from_octree_cell(MapNodeIdToSegmentList* m, Node const&
 
 NodeAndNodeMinMax* get_cell_min_max_node(MapNodeIdToNodeNodeMinMax* m, Node const& node);
 
+
+
+/*
+* Creates a lambda function `[&](Node& node) -> bool` that returns true if the node
+* has children in the selected interval or if the node is a leaf it is inside the selected interval
+* The lambda function can be used by Min_max_iterator
+*/
+#define MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](Node& node) -> bool { \
+NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
+if (minMax == nullptr) { \
+	return false; \
+} \
+if (node.is_leaf()) { \
+	return minMax-> member ## _min >= selected_min && minMax-> member ## _max <= selected_max; \
+} \
+else { \
+	return minMax-> member ## _min >= selected_min || minMax-> member ## _max <= selected_max; \
+} \
+}
+
+/*
+* Same as above but selects nodes that are not in the interval
+*/
+#define INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](Node& node) -> bool { \
+NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
+if (minMax == nullptr) { \
+	return false; \
+} \
+return minMax-> member ## _min < selected_min || minMax-> member ## _max > selected_max; \
+}
+
+/*
+* Same as above but selected_min/selected_max are percent numbers from 0-100
+*/
+#define MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](Node& node) -> bool { \
+NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
+if (minMax == nullptr) { \
+	return false; \
+} \
+float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+if (node.is_leaf()) { \
+	return p_min >= selected_min && p_max <= selected_max; \
+} \
+else { \
+	return p_min >= selected_min || p_max <= selected_max; \
+} \
+}
+
+/*
+* Same as above but selects nodes that are not in the interval
+*/
+#define INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](Node& node) -> bool { \
+NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
+if (minMax == nullptr) { \
+	return false; \
+} \
+float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+return p_min < selected_min || p_max > selected_max; \
+}
+
+
 #endif

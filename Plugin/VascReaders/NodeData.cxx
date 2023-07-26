@@ -1,4 +1,5 @@
 #include "myTypes.h"
+#include "NodeData.h"
 
 
 NodeData::NodeData(float healthy_flow, float damaged_flow, std::list<IntersectionData*>* intersectionDataList)
@@ -63,6 +64,23 @@ IntersectionData* NodeData::GetInvolvedEdge(size_t index) const {
 void NodeData::SetInvolvedEdgesSize(size_t v) {
 	this->involvedEdgesSize = v;
 }
+
+float NodeData::area_diff() const {
+	return (this->damaged_flow_area + this->healthy_flow_area) > 0 ? (2 * (this->damaged_flow_area - this->healthy_flow_area) / (this->damaged_flow_area + this->healthy_flow_area)) : 0;
+}
+
+float NodeData::max_flow_change() const {
+	return (this->max_damaged_flow + this->max_healthy_flow) > 0 ? (2 * (this->max_damaged_flow - this->max_healthy_flow) / (this->max_damaged_flow + this->max_healthy_flow)) : 0;
+}
+
+float NodeData::avg_flow_change() const {
+	return (this->average_damaged_flow + this->average_healthy_flow) > 0 ? (2 * (this->average_damaged_flow - this->average_healthy_flow) / (this->average_damaged_flow + this->average_healthy_flow)) : 0;
+}
+
+float NodeData::flow_change() const {
+	return (this->damaged_flow + this->healthy_flow) > 0 ? (2 * (this->damaged_flow - this->healthy_flow) / (this->damaged_flow + this->healthy_flow)) : 0;
+}
+
 
 
 size_t NodeData::InvolvedEdgesSize() const {

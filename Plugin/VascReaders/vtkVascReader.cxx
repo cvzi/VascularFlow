@@ -83,8 +83,6 @@ static const char FLOW_GROUP_DAMAGED_CONDUCTANCE_ARRAY_PATH[] = "/FLOW_GROUP/DAM
 static const char array_name_healthy_flow[] = "sum(healthy_flow * vessel_volume) / cell_volume";
 static const char array_name_damaged_flow[] = "sum(damaged_flow * vessel_volume) / cell_volume";
 static const char array_name_flow_change[] = "Change: sum(flow * vessel_volume) / cell_volume";
-static const char array_name_segment_count[] = "Number of intersected edges";
-static const char array_name_octree_level[] = "Octree level";
 
 static const char array_name_heathly_flow_area[] = "Healthy flow * cross_section_area";
 static const char array_name_damaged_flow_area[] = "Damaged flow * cross_section_area";
@@ -99,7 +97,8 @@ static const char array_name_average_healthy_flow[] = "Average Healthy Flow";
 static const char array_name_average_damaged_flow[] = "Average Damaged Flow";
 
 static const char array_name_flowin_edges[] = "Number of intersected edges without child edges";
-
+static const char array_name_segment_count[] = "Number of intersected edges";
+static const char array_name_octree_level[] = "Octree level";
 
 static const char array_name_edges_healthy_radius[] = "Healthy radius";
 static const char array_name_edges_damaged_radius[] = "Damaged radius";
@@ -352,6 +351,7 @@ void vtkVascReader::SelectionModifiedCallback(
 	vtkObject* obj, unsigned long i, void* clientdata, void*)
 {
 	// TODO notify array selection changed
+	// TODO "Apply" needs to have an effect if the selection has changed
 
 	//auto self = static_cast<vtkVascReader*>(clientdata);
 	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
@@ -829,7 +829,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	/*
 	Calculate min/max values for higher nodes (only if percentage mode is selected)
 	*/
-	if (percentage_filter_enabled && Cache.node_min_max_map.size() == 0) {
+	if ((percentage_filter_enabled || scalar_filter_enabled) && Cache.node_min_max_map.size() == 0) {
 		vtkWarningWithObjectMacro(this, << "Calculate min/max...");
 		this->UpdateProgress(0.0);
 		int leaf_counter = 0;
@@ -912,69 +912,274 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	flowin_edges_count_array->SetName(array_name_flowin_edges);
 
 
-	float cell_volume, cell_changed_flow;
-	CGAL::Bbox_3 bbox;
-	int leaf_counter = 0;
-	NodeData* nodeData = nullptr;
-	bool deleteNodeData = false;
 
 	My_Octree_iterator* iterator = nullptr;
 	if (maxOctreeLevelsToDisplay > 0) {
 		iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
 	}
+	else if (percentage_filter_enabled || scalar_filter_enabled) {
+		std::function<bool(Node& node)> condition;
+
+		condition = [&](Node& node) -> bool {
+			return true;
+		};
+
+		float selected_min = scalar_range[0];
+		float selected_max = scalar_range[1];
+
+		if (percentage_filter_enabled) {
+			NodeMinMax* rootMinMax = Cache.get_cell_min_max(Cache.octree->root()).get();
+			if (!scalar_filter_inverted) {
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					condition = [&](Node& node) -> bool {
+						float d = static_cast<float>(node.depth());
+						float total = static_cast<float>(Cache.octree->depth());
+						if (total <= 0) {
+							return true;
+						}
+						float p = d * 100 / total;
+						if (node.is_leaf()) {
+							return p >= selected_min && p <= selected_max;
+						}
+						else {
+							return true;
+						}
+					};
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
+				}
+
+			}
+			else {
+				// inverted
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					condition = [&](Node& node) -> bool {
+						float d = static_cast<float>(node.depth());
+						float total = static_cast<float>(Cache.octree->depth());
+						if (total <= 0) {
+							return true;
+						}
+						float p = d * 100 / total;
+						if (node.is_leaf()) {
+							return p < selected_min || p > selected_max;
+						}
+						else {
+							return true;
+						}
+					};
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
+				}
+
+			}
+
+		}
+		else {
+			// scalar interval filter
+			if (!scalar_filter_inverted) {
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					condition = [&](Node& node) -> bool {
+						int d = node.depth();
+						if (node.is_leaf()) {
+							return d >= selected_min && d <= selected_max;
+						}
+						else {
+							return true;
+						}
+					};
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
+				}
+
+			}
+			else {
+				// inverted
+				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+					condition = [&](Node& node) -> bool {
+						int d = node.depth();
+						if (node.is_leaf()) {
+							return d < selected_min || d > selected_max;
+						}
+						else {
+							return true;
+						}
+					};
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
+				}
+				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
+					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
+				}
+
+			}
+
+
+
+		}
+
+		iterator = new Min_max_iterator(Cache.octree->root(), condition);
+	}
+
 	else {
 		iterator = new Leaves_iterator(Cache.octree);
 	}
 
 
-	NodeMinMax* rootMinMax;
-	NodeMinMax* minMax;
-	float selected_min;
-	float selected_max;
-	float p_min;
-	float p_max;
-	if (percentage_filter_enabled) {
-		rootMinMax = Cache.get_cell_min_max(Cache.octree->root()).get();
-		selected_min = scalar_range[0];
-		selected_max = scalar_range[1];
-		if (!rootMinMax) {
-			percentage_filter_enabled = false;
-		}
-	}
+	CGAL::Bbox_3 bbox;
+	int leaf_counter = 0;
+	NodeData* nodeData = nullptr;
+	bool deleteNodeData = false;
+
+	// Loop through selected nodes and generate vtk hexahedron for each node
 
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
-
-		if (percentage_filter_enabled) {
-
-			minMax = Cache.get_cell_min_max(node).get();
-
-			if (minMax) {
-
-				// TODO  rest of the array names and inverted
-
-				if (!scalar_filter_inverted) {
-					if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-						p_min = ((minMax->healthy_flow_min - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
-						p_max = ((minMax->healthy_flow_max - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
-						if (p_min < selected_min || p_max > selected_max) {
-							continue;
-						}
-					}
-				}
-				else {
-					// inverted
-					if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-						p_min = ((minMax->healthy_flow_min - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
-						p_max = ((minMax->healthy_flow_max - rootMinMax->healthy_flow_min) * 100) / (rootMinMax->healthy_flow_max - rootMinMax->healthy_flow_min);
-						if (p_min > selected_min && p_max < selected_max) {
-							continue;
-						}
-					}
-
-				}
-			}
-		}
+		vtkWarningWithObjectMacro(this, << "Node: " << node);
 
 		if (!node.is_leaf()) {
 			// Accumulate data from children leaves
@@ -1001,6 +1206,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 		else {
 			nodeData = Cache.get_from_octree_cell(node).get();
+			deleteNodeData = false;
 		}
 
 		if (!nodeData) {
@@ -1024,187 +1230,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		bbox = Cache.octree->bbox(node);
 
-		cell_volume = volume_bbox(bbox);
 
-		cell_changed_flow = (nodeData->damaged_flow + nodeData->healthy_flow) > 0 ? (2 * (nodeData->damaged_flow - nodeData->healthy_flow) / (nodeData->damaged_flow + nodeData->healthy_flow)) : 0;
-
-		float area_diff = (nodeData->damaged_flow_area + nodeData->healthy_flow_area) > 0 ? (2 * (nodeData->damaged_flow_area - nodeData->healthy_flow_area) / (nodeData->damaged_flow_area + nodeData->healthy_flow_area)) : 0;
-
-		float max_flow_change = (nodeData->max_damaged_flow + nodeData->max_healthy_flow) > 0 ? (2 * (nodeData->max_damaged_flow - nodeData->max_healthy_flow) / (nodeData->max_damaged_flow + nodeData->max_healthy_flow)) : 0;
-
-		float avg_flow_change = (nodeData->average_damaged_flow + nodeData->average_healthy_flow) > 0 ? (2 * (nodeData->average_damaged_flow - nodeData->average_healthy_flow) / (nodeData->average_damaged_flow + nodeData->average_healthy_flow)) : 0;
-
-		int depth = node.depth();
-
-		// Filter by scalar range
-		if (scalar_filter_enabled) {
-			float min = scalar_range[0];
-			float max = scalar_range[1];
-
-			if (!scalar_filter_inverted) {
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					if (nodeData->healthy_flow < min || nodeData->healthy_flow > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					if (nodeData->damaged_flow < min || nodeData->damaged_flow > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					if (cell_changed_flow < min || cell_changed_flow > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
-					if (nodeData->InvolvedEdgesSize() < min || nodeData->InvolvedEdgesSize() > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					if (node.depth() < min || node.depth() > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					if (nodeData->healthy_flow_area < min || nodeData->healthy_flow_area > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					if (nodeData->damaged_flow_area < min || nodeData->damaged_flow_area > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					if (nodeData->radius_change < min || nodeData->radius_change > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					if (nodeData->average_healthy_flow < min || nodeData->average_healthy_flow > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					if (nodeData->average_damaged_flow < min || nodeData->average_damaged_flow > max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					if (area_diff < min || area_diff > max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					if (avg_flow_change < min || avg_flow_change > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					if (max_flow_change < min || max_flow_change > max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					if (max_flow_change < min || max_flow_change > max) {
-						continue;
-					}
-				}
-			}
-			else {
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					if (nodeData->healthy_flow > min && nodeData->healthy_flow < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					if (nodeData->damaged_flow > min && nodeData->damaged_flow < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					if (cell_changed_flow > min && cell_changed_flow < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_segment_count)) {
-					if (nodeData->InvolvedEdgesSize() > min && nodeData->InvolvedEdgesSize() < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					if (node.depth() > min && node.depth() < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					if (nodeData->healthy_flow_area > min && nodeData->healthy_flow_area < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					if (nodeData->damaged_flow_area > min && nodeData->damaged_flow_area < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					if (nodeData->radius_change > min && nodeData->radius_change < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					if (nodeData->average_healthy_flow > min && nodeData->average_healthy_flow < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					if (nodeData->average_damaged_flow > min && nodeData->average_damaged_flow < max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					if (nodeData->average_damaged_flow > min && nodeData->average_damaged_flow < max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					if (area_diff > min && area_diff < max) {
-						continue;
-					}
-				}
-
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					if (avg_flow_change > min && avg_flow_change < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					if (max_flow_change > min && max_flow_change < max) {
-						continue;
-					}
-				}
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					if (max_flow_change > min && max_flow_change < max) {
-						continue;
-					}
-				}
-			}
-		}
-
-
-		makeVtkOctreeCube(nodeData, bbox, cell_changed_flow, area_diff, max_flow_change, avg_flow_change, depth);
+		makeVtkOctreeCube(nodeData, bbox, node.depth());
 
 
 		if (deleteNodeData) {
@@ -1212,65 +1239,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 	}
 	delete iterator;
-
-
-
-	if (false) {
-		float min = 3;
-		float max = 5;
-
-		vtkNew<vtkCellArray> all_cells2;
-		vtkNew<vtkPoints> all_vtk_points2;
-		vtkNew<vtkFloatArray> healthy_flow_cell_array2;
-		vtkNew<vtkFloatArray> damaged_flow_cell_array2;
-		vtkNew<vtkFloatArray> changed_flow_cell_array2;
-		vtkNew<vtkIntArray> segment_count_cell_array2;
-		vtkNew<vtkIntArray> depth_cell_array2;
-		vtkNew<vtkFloatArray> healthy_flow_area_array2;
-		vtkNew<vtkFloatArray> damaged_flow_area_array2;
-		vtkNew<vtkFloatArray> flow_area_diff_array2;
-		vtkNew<vtkFloatArray> radius_change_array2;
-		vtkNew<vtkFloatArray> average_flow_change_array2;
-		vtkNew<vtkFloatArray> max_flow_change_array2;
-		vtkNew<vtkFloatArray> average_healthy_flow_array2;
-		vtkNew<vtkFloatArray> average_damaged_flow_array2;
-		vtkNew<vtkIntArray> flowin_edges_count_array2;
-
-		auto iter = vtk::TakeSmartPointer(all_cells->NewIterator());
-		int i = 0;
-		for (iter->GoToFirstCell(), i = 0; !iter->IsDoneWithTraversal(); iter->GoToNextCell(), ++i)
-		{
-			if (depth_cell_array->GetValue(i) < min && depth_cell_array->GetValue(i) > max) {
-				continue;
-			}
-
-			vtkIdList* pts = nullptr;
-			all_cells->GetCell(i, pts);
-			all_cells2->InsertNextCell(pts);
-			healthy_flow_cell_array2->InsertNextValue(healthy_flow_cell_array->GetValue(i));
-			damaged_flow_cell_array2->InsertNextValue(damaged_flow_cell_array->GetValue(i));
-			changed_flow_cell_array2->InsertNextValue(changed_flow_cell_array->GetValue(i));
-			segment_count_cell_array2->InsertNextValue(segment_count_cell_array->GetValue(i));
-			depth_cell_array2->InsertNextValue(depth_cell_array->GetValue(i));
-			healthy_flow_area_array2->InsertNextValue(healthy_flow_area_array->GetValue(i));
-			damaged_flow_area_array2->InsertNextValue(damaged_flow_area_array->GetValue(i));
-			flow_area_diff_array2->InsertNextValue(flow_area_diff_array->GetValue(i));
-			radius_change_array2->InsertNextValue(radius_change_array->GetValue(i));
-			average_flow_change_array2->InsertNextValue(average_flow_change_array->GetValue(i));
-			max_flow_change_array2->InsertNextValue(max_flow_change_array2->GetValue(i));
-			average_healthy_flow_array2->InsertNextValue(average_healthy_flow_array->GetValue(i));
-			average_damaged_flow_array2->InsertNextValue(average_damaged_flow_array->GetValue(i));
-			flowin_edges_count_array2->InsertNextValue(flowin_edges_count_array->GetValue(i));
-		}
-
-
-		//TODO
-		all_cells->Reset();
-		healthy_flow_cell_array->Reset();
-		healthy_flow_cell_array2->DeepCopy(healthy_flow_cell_array);
-		all_cells2->DeepCopy(all_cells);
-
-	}
 
 
 	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
@@ -1330,7 +1298,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 }
 
 
-void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, float cell_changed_flow, float area_diff, float max_flow_change, float avg_flow_change, int depth) {
+void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth) {
 	float box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 
 	// Hexahedron from octree cell
@@ -1363,19 +1331,19 @@ void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox
 	// Add scalar values to the cell
 	healthy_flow_cell_array->InsertNextValue(nodeData->healthy_flow);
 	damaged_flow_cell_array->InsertNextValue(nodeData->damaged_flow);
-	changed_flow_cell_array->InsertNextValue(cell_changed_flow);
+	changed_flow_cell_array->InsertNextValue(nodeData->flow_change());
 	segment_count_cell_array->InsertNextValue(static_cast<int>(nodeData->InvolvedEdgesSize()));
 	depth_cell_array->InsertNextValue(depth);
 	healthy_flow_area_array->InsertNextValue(nodeData->healthy_flow_area);
 	damaged_flow_area_array->InsertNextValue(nodeData->damaged_flow_area);
 
-	flow_area_diff_array->InsertNextValue(area_diff);
+	flow_area_diff_array->InsertNextValue(nodeData->area_diff());
 	//flow_area_diff_array->InsertNextValue(nodeData->healthy_flow_area - nodeData->damaged_flow_area);
 
 	radius_change_array->InsertNextValue(nodeData->radius_change);
-	average_flow_change_array->InsertNextValue(avg_flow_change);
+	average_flow_change_array->InsertNextValue(nodeData->avg_flow_change());
 
-	max_flow_change_array->InsertNextValue(max_flow_change);
+	max_flow_change_array->InsertNextValue(nodeData->max_flow_change());
 
 	average_healthy_flow_array->InsertNextValue(nodeData->average_healthy_flow);
 	average_damaged_flow_array->InsertNextValue(nodeData->average_damaged_flow);
