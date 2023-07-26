@@ -47,6 +47,8 @@
 
 TODO
 
+min octree level like max octree level
+
 Radius change logarithmic
 
 min max as percentage (store in higher nodes)
@@ -60,6 +62,8 @@ visually debug: intersections & "intersection parent vs children
 radius healthy/damaged scalars
 
 put vtk loop in a function -> use min/max to traverse tree from root to get all cells in a range -> reuse function to display
+
+edges: change of flow*crossectional area
 
 */
 
@@ -1306,9 +1310,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		// TOOD show a warning that edges are disabled
 	}
 
-
 	if (this->PointDataArraySelection->GetNumberOfArrays() == 0) {
-
 		this->PointDataArraySelection->AddArray(healthy_flow_cell_array->GetName());
 		this->PointDataArraySelection->AddArray(damaged_flow_cell_array->GetName());
 		this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
