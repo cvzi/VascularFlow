@@ -42,7 +42,7 @@ Node Full_Level_iterator::next() {
 	return Node();
 }
 
-Min_max_iterator::Min_max_iterator(Node root, std::function<bool(Node& node)> condition) {
+Min_max_iterator::Min_max_iterator(Node root, std::function<bool(const Node& node)> condition) {
 	this->test = condition;
 	for (std::size_t i = 0; i < Node::Degree::value; ++i) {
 		Node& child = root[i];

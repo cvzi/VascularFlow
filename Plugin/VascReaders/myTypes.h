@@ -150,7 +150,7 @@ return minMax-> member ## _min < selected_min || minMax-> member ## _max > selec
 /*
 * Same as above but selected_min/selected_max are percent numbers from 0-100
 */
-#define MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](Node& node) -> bool { \
+#define MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](const Node& node) -> bool { \
 NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
@@ -168,7 +168,7 @@ else { \
 /*
 * Same as above but selects nodes that are not in the interval
 */
-#define INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](Node& node) -> bool { \
+#define INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, member) [&](const Node& node) -> bool { \
 NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \

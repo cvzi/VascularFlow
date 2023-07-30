@@ -918,9 +918,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
 	}
 	else if (percentage_filter_enabled || scalar_filter_enabled) {
-		std::function<bool(Node& node)> condition;
+		std::function<bool(const Node& node)> condition;
 
-		condition = [&](Node& node) -> bool {
+		condition = [&](const Node& node) -> bool {
 			return true;
 		};
 
@@ -961,7 +961,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
 				}
 				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](Node& node) -> bool {
+					condition = [&](const Node& node) -> bool {
 						float d = static_cast<float>(node.depth());
 						float total = static_cast<float>(Cache.octree->depth());
 						if (total <= 0) {
@@ -1020,7 +1020,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
 				}
 				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](Node& node) -> bool {
+					condition = [&](const Node& node) -> bool {
 						float d = static_cast<float>(node.depth());
 						float total = static_cast<float>(Cache.octree->depth());
 						if (total <= 0) {
@@ -1082,7 +1082,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
 				}
 				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](Node& node) -> bool {
+					condition = [&](const Node& node) -> bool {
 						int d = node.depth();
 						if (node.is_leaf()) {
 							return d >= selected_min && d <= selected_max;
@@ -1136,7 +1136,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
 				}
 				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](Node& node) -> bool {
+					condition = [&](const Node& node) -> bool {
 						int d = node.depth();
 						if (node.is_leaf()) {
 							return d < selected_min || d > selected_max;

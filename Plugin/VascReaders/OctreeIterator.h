@@ -49,13 +49,13 @@ class Min_max_iterator : public My_Octree_iterator {
 
 private:
 	std::stack<Node> todo;
-	std::function<bool(Node& node)> test;
+	std::function<bool(const Node& node)> test;
 public:
 	/*!
 	  Returns only leaves that satisfy the condition provided in `std::function condition`.
 	  If the condition is not satisfied for a node, all children of the node are skipped to speed up the traversal.
 	*/
-	Min_max_iterator(Node root, std::function<bool(Node& node)> condition);
+	Min_max_iterator(Node root, std::function<bool(const Node& node)> condition);
 
 	Node next();
 };
