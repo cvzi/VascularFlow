@@ -123,7 +123,7 @@ NodeAndNodeMinMax* get_cell_min_max_node(MapNodeIdToNodeNodeMinMax* m, Node cons
 * has children in the selected interval or if the node is a leaf it is inside the selected interval
 * The lambda function can be used by Min_max_iterator
 */
-#define MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](Node& node) -> bool { \
+#define MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](const Node& node) -> bool { \
 NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
@@ -139,7 +139,7 @@ else { \
 /*
 * Same as above but selects nodes that are not in the interval
 */
-#define INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](Node& node) -> bool { \
+#define INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, member) [&](const Node& node) -> bool { \
 NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
