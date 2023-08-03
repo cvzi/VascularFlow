@@ -67,6 +67,7 @@ class Subtree_iterator : public My_Octree_iterator {
 private:
 	Octree* octree;
 	int level;
+	int start_level;
 	Point point;
 	CGAL::Orthtrees::Leaves_traversal traversal;
 	bool first;

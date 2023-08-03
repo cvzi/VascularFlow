@@ -80,14 +80,16 @@ Subtree_iterator::Subtree_iterator(Octree* octree, Point point, int level) {
 	this->level = level;
 
 	Node node = octree->locate(this->point);
+	this->start_level = node.depth();
 
-	// Go "level" levels up
-	for (int i = 1; i < level; i++) {
+	// Go "level"-levels up
+	for (int i = 0; i < level; i++) {
 		node = node.parent();
 		if (node.is_root()) {
 			break;
 		}
 	}
+	// Start leaf traversal from the node that is "level"-levels up from the point
 	this->first = true;
 	CGAL::Orthtrees::Leaves_traversal traversal = CGAL::Orthtrees::Leaves_traversal();
 	this->last = traversal.first(node);
@@ -99,6 +101,10 @@ Node Subtree_iterator::next()
 		this->first = false;
 	}
 	else {
+		this->last = traversal.next(this->last);
+	}
+	// Skip leaves that are to big (level too small)
+	while (!this->last.is_null() && this->last.depth() < (this->start_level - level)) {
 		this->last = traversal.next(this->last);
 	}
 	return this->last;

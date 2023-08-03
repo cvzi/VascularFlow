@@ -95,7 +95,7 @@
 					Show this number of parents of the subtree that contains the specified point.
 				</Documentation>
 			</IntVectorProperty>
-			<StringVectorProperty name="SubtreePoint" command="SetSubtreePoint" label="Subtree Point" number_of_elements="1" default_values="1.0,0.6,0.6">
+			<StringVectorProperty name="SubtreePoint" command="SetSubtreePoint" label="Subtree Point" number_of_elements="1" default_values="0.0634123,0.18927,0.0534191">
 				<Documentation>
 					Show the substree that contains this point
 				</Documentation>
