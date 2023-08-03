@@ -409,7 +409,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	if (subtree_filter_enabled) {
 		char* cs = GetSubtreePoint();
 		if (cs) {
-			 subtree_filter_enabled = pointFromChars(cs, subtree_point);
+			subtree_filter_enabled = pointFromChars(cs, subtree_point);
 		}
 		else {
 			subtree_filter_enabled = false;
@@ -1212,6 +1212,17 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			float damaged_flow_sum = 0.0;
 			float healthy_flow_sum = 0.0;
+
+			float healthy_flow_area_sum = 0.0;
+			float damaged_flow_area_sum = 0.0;
+			float radius_change_sum = 0.0;
+			float average_healthy_flow_sum = 0.0;
+			float average_damaged_flow_sum = 0.0;
+			float max_healthy_flow_sum = 0.0;
+			float max_damaged_flow_sum = 0.0;
+			float inflow_edges_count_sum = 0.0;
+
+
 			int node_counter = 0;
 			size_t seg_counter = 0;
 			for (Octree::Node subNode : traverse_from(CGAL::Orthtrees::Leaves_traversal(), node)) {
@@ -1219,14 +1230,51 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				if (!subNodeData) {
 					continue;
 				}
+
+
+				// TODO why is this necessary?
+				// Skip nodes that are not real subnodes
+				Node parent = subNode.parent();
+				while (!parent.is_null() && !parent.is_root() && !(nodeId(parent) == nodeId(node))) {
+					parent = parent.parent();
+				}
+
+				if (parent.is_null() || parent.is_root()) {
+					continue;
+				}
+
+
+
 				healthy_flow_sum += subNodeData->healthy_flow;
 				damaged_flow_sum += subNodeData->damaged_flow;
+				healthy_flow_area_sum += subNodeData->healthy_flow_area;
+				damaged_flow_area_sum += subNodeData->damaged_flow_area;
+				radius_change_sum += subNodeData->radius_change;
+				average_healthy_flow_sum += subNodeData->average_healthy_flow;
+				average_damaged_flow_sum += subNodeData->average_damaged_flow;
+				max_healthy_flow_sum += subNodeData->max_healthy_flow;
+				max_damaged_flow_sum += subNodeData->max_damaged_flow;
+				inflow_edges_count_sum += subNodeData->InvolvedEdgesSize();
+
 				seg_counter += subNodeData->InvolvedEdgesSize();
 				node_counter++;
 			}
-			nodeData->healthy_flow = node_counter > 0 ? healthy_flow_sum / node_counter : 0;
-			nodeData->damaged_flow = node_counter > 0 ? damaged_flow_sum / node_counter : 0;
-			nodeData->SetInvolvedEdgesSize(node_counter > 0 ? seg_counter / node_counter : 0);
+			if (node_counter > 0) {
+				nodeData->healthy_flow = healthy_flow_sum / node_counter;
+				nodeData->damaged_flow = damaged_flow_sum / node_counter;
+				nodeData->healthy_flow_area = healthy_flow_area_sum / node_counter;
+				nodeData->damaged_flow_area = damaged_flow_area_sum / node_counter;
+				nodeData->radius_change = radius_change_sum / node_counter;
+				nodeData->average_healthy_flow = average_healthy_flow_sum / node_counter;
+				nodeData->average_damaged_flow = average_damaged_flow_sum / node_counter;
+				nodeData->max_healthy_flow = max_healthy_flow_sum / node_counter;
+				nodeData->max_damaged_flow = max_damaged_flow_sum / node_counter;
+				nodeData->inflow_edges_count = inflow_edges_count_sum / node_counter;
+				nodeData->SetInvolvedEdgesSize(seg_counter / node_counter);
+			}
+			else {
+				nodeData->SetInvolvedEdgesSize(0);
+			}
 		}
 		else {
 			nodeData = Cache.get_from_octree_cell(node).get();
