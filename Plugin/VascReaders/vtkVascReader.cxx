@@ -51,19 +51,11 @@ min octree level like max octree level
 
 Radius change logarithmic
 
-min max as percentage (store in higher nodes)
-
 write a readme
 
 reload when fake point changed
 
 visually debug: intersections & "intersection parent vs children
-
-radius healthy/damaged scalars
-
-put vtk loop in a function -> use min/max to traverse tree from root to get all cells in a range -> reuse function to display
-
-edges: change of flow*crossectional area
 
 */
 
@@ -106,6 +98,7 @@ static const char array_name_edges_radius_change[] = "Change: radius";
 static const char array_name_edges_healthy_flow[] = "Healthy flow";
 static const char array_name_edges_damaged_flow[] = "Damaged flow";
 static const char array_name_edges_flow_change[] = "Change: flow";
+static const char array_name_edges_flow_cross_section_change[] = "Change: flow* cross_section_area";
 
 
 /*
@@ -125,26 +118,31 @@ Node_range traverse_from(const Traversal& traversal, Node from) {
 
 
 void vtkVascReader::fakePoint() {
-	vtkWarningWithObjectMacro(this, << "fakePoint() ");
 	char* cs = GetFakePoint();
 	if (!cs) {
-		vtkWarningWithObjectMacro(this, << "fakePoint() unset ");
+		vtkWarningWithObjectMacro(this, << "fakePoint() unset");
 		return;
 	}
-	vtkWarningWithObjectMacro(this, << "fakePoint() '" << cs << "'");
+
+	Point p;
+	bool isPoint = pointFromChars(cs, p);
+	if (isPoint) {
+		Cache.points.insert(p);
+	}
+	else {
+		vtkWarningWithObjectMacro(this, << "Failed to parse fakePoint");
+	}
+}
+
+bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 	std::string str(cs);
 	std::vector<std::string> results;
 
 	boost::algorithm::split(results, str, boost::is_any_of(","));
 
 	if (results.size() != 3) {
-		vtkWarningWithObjectMacro(this, << "fakePoint() !=3 ");
-
-		for (auto s : results) {
-			vtkWarningWithObjectMacro(this, << "fakePoint() * '" << s << "'");
-		}
-
-		return;
+		vtkWarningWithObjectMacro(this, << "pointFromChars() #" << results.size());
+		return false;
 	}
 	try {
 		boost::algorithm::trim(results[0]);
@@ -154,11 +152,12 @@ void vtkVascReader::fakePoint() {
 		float x = std::stof(results[0]);
 		float y = std::stof(results[1]);
 		float z = std::stof(results[2]);
-		Cache.points.insert(Point(x, y, z));
+		point = Point(x, y, z);
+		return true;
 	}
 	catch (const std::invalid_argument& e) {
-		vtkWarningWithObjectMacro(this, << "fakePoint() " << e.what());
-		return;
+		vtkWarningWithObjectMacro(this, << "pointFromChars() Failed " << e.what());
+		return false;
 	}
 }
 
@@ -355,6 +354,7 @@ void vtkVascReader::SelectionModifiedCallback(
 
 	//auto self = static_cast<vtkVascReader*>(clientdata);
 	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
+	static_cast<vtkVascReader*>(clientdata)->Modified();
 }
 
 
@@ -368,6 +368,7 @@ vtkVascReader::vtkVascReader() : Cache()
 {
 	FileName = nullptr;
 	FakePoint = nullptr;
+	SubtreePoint = nullptr;
 	SetNumberOfInputPorts(0);
 	SetNumberOfOutputPorts(2);
 
@@ -403,8 +404,22 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
 	bool scalar_filter_inverted = GetScalarFilterInverted() > 0;
 	bool percentage_filter_enabled = GetPercentageFilterEnabled() > 0;
+	bool subtree_filter_enabled = GetSubtreeEnabled() > 0;
+	Point subtree_point;
+	if (subtree_filter_enabled) {
+		char* cs = GetSubtreePoint();
+		if (cs) {
+			 subtree_filter_enabled = pointFromChars(cs, subtree_point);
+		}
+		else {
+			subtree_filter_enabled = false;
+		}
 
-	if (scalar_filter_enabled) vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (percentage_filter_enabled ? " %" : "") << (scalar_filter_inverted ? " inverted" : ""));
+	}
+
+
+	if (scalar_filter_enabled || percentage_filter_enabled)
+		vtkWarningWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (percentage_filter_enabled ? " %" : "") << (scalar_filter_inverted ? " inverted" : ""));
 
 
 	int maxOctreeLevelsToDisplay = GetMaxOctreeLevelsToDisplay();
@@ -929,6 +944,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		if (percentage_filter_enabled) {
 			NodeMinMax* rootMinMax = Cache.get_cell_min_max(Cache.octree->root()).get();
+
+			vtkWarningWithObjectMacro(this, << "rootMinMax: " << rootMinMax);
+
 			if (!scalar_filter_inverted) {
 				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
 					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
@@ -1047,6 +1065,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			}
 
+
+			vtkWarningWithObjectMacro(this, << "set condition");
+
+
 		}
 		else {
 			// scalar interval filter
@@ -1164,7 +1186,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		iterator = new Min_max_iterator(Cache.octree->root(), condition);
 	}
-
+	else if (subtree_filter_enabled) {
+		iterator = new Subtree_iterator(Cache.octree, subtree_point, GetSubtreeLevel());
+		vtkWarningWithObjectMacro(this, << "Using Subtree_iterator");
+	}
 	else {
 		iterator = new Leaves_iterator(Cache.octree);
 	}
@@ -1180,7 +1205,6 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
 		vtkWarningWithObjectMacro(this, << "Node: " << node);
-
 		if (!node.is_leaf()) {
 			// Accumulate data from children leaves
 			deleteNodeData = true;
@@ -1210,16 +1234,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		}
 
 		if (!nodeData) {
-			if (!node.is_leaf())
-				vtkErrorWithObjectMacro(this, << "No node data: " << node);
 			continue;
 		}
 
 		if (nodeData->InvolvedEdgesSize() == 0) {
 			// Skip nodes that don't have any edges inside of them
+			vtkWarningWithObjectMacro(this, << "Skip nodes that don't have any edges inside of them");
 			continue;
 		}
-
 		if (!(leaf_counter % 100)) {
 			this->UpdateProgress(static_cast<double>(nodeData->InvolvedEdgesSize()) / static_cast<double>(Cache.number_of_leaves));
 			if (this->GetAbortExecute())
@@ -1230,9 +1252,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 		bbox = Cache.octree->bbox(node);
 
-
 		makeVtkOctreeCube(nodeData, bbox, node.depth());
-
 
 		if (deleteNodeData) {
 			delete nodeData;
@@ -1366,12 +1386,15 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 	vtkNew<vtkFloatArray> flow_change_array;
 	vtkNew<vtkFloatArray> healthy_flow_array;
 	vtkNew<vtkFloatArray> damaged_flow_array;
+	vtkNew<vtkFloatArray> flow_cross_section_change_array;
+
 	healthy_radius_array->SetName(array_name_edges_healthy_radius);
 	damaged_radius_array->SetName(array_name_edges_damaged_radius);
 	radius_change_array->SetName(array_name_edges_radius_change);
 	healthy_flow_array->SetName(array_name_edges_healthy_flow);
 	damaged_flow_array->SetName(array_name_edges_damaged_flow);
 	flow_change_array->SetName(array_name_edges_flow_change);
+	flow_cross_section_change_array->SetName(array_name_edges_flow_cross_section_change);
 
 	if (showEdgesUntilLevel < Cache.octree->depth()) {
 		// Only only edges from the specified level or smaller level
@@ -1413,7 +1436,8 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 							radius_change_array,
 							healthy_flow_array,
 							damaged_flow_array,
-							flow_change_array
+							flow_change_array,
+							flow_cross_section_change_array
 						);
 					}
 				}
@@ -1433,7 +1457,8 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 				radius_change_array,
 				healthy_flow_array,
 				damaged_flow_array,
-				flow_change_array);
+				flow_change_array,
+				flow_cross_section_change_array);
 		}
 	}
 
@@ -1445,6 +1470,7 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 	polyData->GetCellData()->AddArray(healthy_flow_array);
 	polyData->GetCellData()->AddArray(damaged_flow_array);
 	polyData->GetCellData()->AddArray(flow_change_array);
+	polyData->GetCellData()->AddArray(flow_cross_section_change_array);
 }
 
 
@@ -1456,7 +1482,8 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	vtkNew<vtkFloatArray>& radius_change_array,
 	vtkNew<vtkFloatArray>& healthy_flow_array,
 	vtkNew<vtkFloatArray>& damaged_flow_array,
-	vtkNew<vtkFloatArray>& flow_change_array) {
+	vtkNew<vtkFloatArray>& flow_change_array,
+	vtkNew<vtkFloatArray>& flow_cross_section_change_array) {
 	/*
 	Create a single vtkPolyLine from a CGAL Segment and add scalar values to the vtk arrays
 	*/
@@ -1467,6 +1494,11 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	float flow = Cache.flow_healthy[segment_index];
 	float flow_damaged = Cache.flow_damaged[segment_index];
 	float flow_change = (flow_damaged + flow) > 0 ? (2 * (flow_damaged - flow) / (flow_damaged + flow)) : 0;
+
+
+	float healthy_flow_area = flow * boost::math::constants::pi<float>() * r * r;
+	float damaged_flow_area = flow_damaged * boost::math::constants::pi<float>() * r_damaged * r_damaged;
+	float flow_cross_section_change = (damaged_flow_area + healthy_flow_area) > 0 ? (2 * (damaged_flow_area - healthy_flow_area) / (damaged_flow_area + healthy_flow_area)) : 0;
 
 	Segment segment = Cache.segments[segment_index];
 	auto& startPoint = segment.point(0);
@@ -1490,6 +1522,7 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	healthy_flow_array->InsertNextValue(flow);
 	damaged_flow_array->InsertNextValue(flow_damaged);
 	flow_change_array->InsertNextValue(flow_change);
+	flow_cross_section_change_array->InsertNextValue(flow_cross_section_change);
 }
 
 

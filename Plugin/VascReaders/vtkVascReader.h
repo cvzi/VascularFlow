@@ -59,6 +59,13 @@ public:
 	vtkGetStringMacro(FakePoint);
 
 
+	vtkSetStringMacro(SubtreePoint);
+	vtkGetStringMacro(SubtreePoint);
+	vtkSetMacro(SubtreeEnabled, int);
+	vtkGetMacro(SubtreeEnabled, int);
+	vtkSetMacro(SubtreeLevel, int);
+	vtkGetMacro(SubtreeLevel, int);
+
 	//@{
 	/** Array selector
 	 */
@@ -103,6 +110,10 @@ private:
 	int ShowEdgesEnabled;
 	char* FakePoint;
 
+	char* SubtreePoint;
+	int SubtreeLevel;
+	int SubtreeEnabled;
+
 	double ScalarRange[2] = { 0.0, 0.5 };
 	VascCache Cache;
 	static std::mutex node_data_map_mutex;
@@ -145,9 +156,12 @@ private:
 		vtkNew<vtkFloatArray>& radius_change_array,
 		vtkNew<vtkFloatArray>& healthy_flow_array,
 		vtkNew<vtkFloatArray>& damaged_flow_array,
-		vtkNew<vtkFloatArray>& flow_change_array);
+		vtkNew<vtkFloatArray>& flow_change_array,
+		vtkNew<vtkFloatArray>& flow_cross_section_change_array);
 
 	void makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth);
+
+	bool pointFromChars(const char* str, Point& point);
 
 
 	// Not implemented TODO ?

@@ -72,3 +72,34 @@ Node Min_max_iterator::next()
 	}
 	return Node();
 }
+
+
+Subtree_iterator::Subtree_iterator(Octree* octree, Point point, int level) {
+	this->octree = octree;
+	this->point = point;
+	this->level = level;
+
+	Node node = octree->locate(this->point);
+
+	// Go "level" levels up
+	for (int i = 1; i < level; i++) {
+		node = node.parent();
+		if (node.is_root()) {
+			break;
+		}
+	}
+	this->first = true;
+	CGAL::Orthtrees::Leaves_traversal traversal = CGAL::Orthtrees::Leaves_traversal();
+	this->last = traversal.first(node);
+}
+
+Node Subtree_iterator::next()
+{
+	if (this->first) {
+		this->first = false;
+	}
+	else {
+		this->last = traversal.next(this->last);
+	}
+	return this->last;
+}

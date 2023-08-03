@@ -15,10 +15,10 @@ NodeMinMax::NodeMinMax()
 	this->max_healthy_flow_min = std::numeric_limits<float>::max();
 	this->max_damaged_flow_min = std::numeric_limits<float>::max();
 	this->inflow_edges_count_min = std::numeric_limits<unsigned int>::max();
-	this->area_diff_min = std::numeric_limits<unsigned int>::max();
-	this->max_flow_change_min = std::numeric_limits<unsigned int>::max();
-	this->avg_flow_change_min = std::numeric_limits<unsigned int>::max();
-	this->flow_change_min = std::numeric_limits<unsigned int>::max();
+	this->area_diff_min = std::numeric_limits<float>::max();
+	this->max_flow_change_min = std::numeric_limits<float>::max();
+	this->avg_flow_change_min = std::numeric_limits<float>::max();
+	this->flow_change_min = std::numeric_limits<float>::max();
 
 	this->healthy_flow_max = std::numeric_limits<float>::lowest();
 	this->damaged_flow_max = std::numeric_limits<float>::lowest();

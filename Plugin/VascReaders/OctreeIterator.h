@@ -62,5 +62,24 @@ public:
 
 
 
+class Subtree_iterator : public My_Octree_iterator {
+
+private:
+	Octree* octree;
+	int level;
+	Point point;
+	CGAL::Orthtrees::Leaves_traversal traversal;
+	bool first;
+	Node last;
+public:
+	/*!
+	  Returns the subtree that contains the specified point
+	*/
+	Subtree_iterator(Octree* octree, Point point, int level);
+
+	Node next();
+};
+
+
 
 #endif

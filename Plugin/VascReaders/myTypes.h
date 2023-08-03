@@ -147,6 +147,7 @@ if (minMax == nullptr) { \
 return minMax-> member ## _min < selected_min || minMax-> member ## _max > selected_max; \
 }
 
+
 /*
 * Same as above but selected_min/selected_max are percent numbers from 0-100
 */
@@ -155,8 +156,12 @@ NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
 } \
-float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
-float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+float d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
+if (d == 0) { \
+	return false; \
+} \
+float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
+float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
 if (node.is_leaf()) { \
 	return p_min >= selected_min && p_max <= selected_max; \
 } \
@@ -173,8 +178,12 @@ NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
 } \
-float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
-float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / (rootMinMax-> member ## _max - rootMinMax-> member ## _min); \
+float d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
+if (d == 0) { \
+	return false; \
+} \
+float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
+float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
 return p_min < selected_min || p_max > selected_max; \
 }
 
