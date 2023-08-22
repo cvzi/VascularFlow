@@ -33,7 +33,7 @@ class Full_Level_iterator : public My_Octree_iterator {
 private:
 
 	const std::size_t depth;
-	std::stack<Node> todo;
+	std::stack<Node> stack;
 public:
 	/*!
 	  constructs a same-depth/same-level traversal,
@@ -48,7 +48,7 @@ public:
 class Min_max_iterator : public My_Octree_iterator {
 
 private:
-	std::stack<Node> todo;
+	std::stack<Node> stack;
 	std::function<bool(const Node& node)> test;
 public:
 	/*!
@@ -81,6 +81,28 @@ public:
 	Node next();
 };
 
+
+
+/*
+  Traverses the subtree rooted at `root`.
+  All non-leave nodes are ignored.
+ */
+struct Subtree_leaves_traversal {
+
+	template <typename Node>
+	Node first(Node root) const {
+
+		return CGAL::Orthtrees::deepest_first_child(root);
+	}
+
+	template <typename Node>
+	Node next(Node n) const {
+
+		Node next = CGAL::Orthtrees::deepest_first_child(CGAL::Orthtrees::next_sibling(n));
+
+		return next;
+	}
+};
 
 
 #endif

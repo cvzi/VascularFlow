@@ -57,6 +57,12 @@ reload when fake point changed
 
 visually debug: intersections & "intersection parent vs children
 
+Full level: add checkbox that subdives the bigger nodes into smaller ones
+
+faster intersection option: skip if start point is not outside of box
+
+intersection: if both x are bigger than x then no intersection is possible
+
 */
 
 
@@ -102,10 +108,11 @@ static const char array_name_edges_flow_cross_section_change[] = "Change: flow* 
 
 
 /*
- Traverse octree similar to Octree::traverse() but start from the specified node instead of from the root
+ Traverse octree similar to Octree::traverse<CGAL::Orthtrees::Leaves_traversal>() but
+ only include leaves of the subtree rooted at node `from`
 */
-template<typename Traversal>
-Node_range traverse_from(const Traversal& traversal, Node from) {
+Node_range traverse_subtree_leaves(Node from) {
+	auto traversal = Subtree_leaves_traversal();
 
 	Node first = traversal.first(from);
 
@@ -134,6 +141,9 @@ void vtkVascReader::fakePoint() {
 	}
 }
 
+/*
+Convert a string of the form "x,y,z" to a Point
+*/
 bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 	std::string str(cs);
 	std::vector<std::string> results;
@@ -162,6 +172,9 @@ bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 }
 
 
+/*
+Read the dimensions of a hdf5 array/space
+*/
 void vtkVascReader::read_dimensions(hid_t file, hsize_t& rows, hsize_t& cols) {
 	hsize_t dims[10];
 
@@ -842,7 +855,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 
 	/*
-	Calculate min/max values for higher nodes (only if percentage mode is selected)
+	Calculate min/max values for higher nodes (only if filter mode is selected)
 	*/
 	if ((percentage_filter_enabled || scalar_filter_enabled) && Cache.node_min_max_map.size() == 0) {
 		vtkWarningWithObjectMacro(this, << "Calculate min/max...");
@@ -1225,25 +1238,11 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			int node_counter = 0;
 			size_t seg_counter = 0;
-			for (Octree::Node subNode : traverse_from(CGAL::Orthtrees::Leaves_traversal(), node)) {
+			for (Octree::Node subNode : traverse_subtree_leaves(node)) {
 				NodeData* subNodeData = Cache.get_from_octree_cell(subNode).get();
 				if (!subNodeData) {
 					continue;
 				}
-
-
-				// TODO why is this necessary?
-				// Skip nodes that are not real subnodes
-				Node parent = subNode.parent();
-				while (!parent.is_null() && !parent.is_root() && !(nodeId(parent) == nodeId(node))) {
-					parent = parent.parent();
-				}
-
-				if (parent.is_null() || parent.is_root()) {
-					continue;
-				}
-
-
 
 				healthy_flow_sum += subNodeData->healthy_flow;
 				damaged_flow_sum += subNodeData->damaged_flow;
