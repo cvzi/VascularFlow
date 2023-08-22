@@ -14,6 +14,7 @@
 #include <limits>
 #include <algorithm>
 #include <execution>
+#include <chrono>
 
 #include <boost/functional/hash.hpp>
 #include <boost/iterator/function_output_iterator.hpp>
@@ -61,7 +62,7 @@ Full level: add checkbox that subdives the bigger nodes into smaller ones
 
 faster intersection option: skip if start point is not outside of box
 
-intersection: if both x are bigger than x then no intersection is possible
+flowin edges is wrong. Need to use tree structure -> exclude any child edges
 
 */
 
@@ -463,6 +464,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		// If bucket size is 0 (the default value), then set it to a reasonable value
 		if (GetBucketSize() == 0) {
 			bucketSize = Cache.rows / 1000;
+			bucketSize = bucketSize > 0 ? bucketSize : 1;
 			SetBucketSize(bucketSize);
 			Cache.SetBucketSize(bucketSize);
 			vtkWarningWithObjectMacro(this, << "Bucket size set to " << bucketSize);
@@ -522,6 +524,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 			if (!(++i % 100000)) {
 				this->UpdateProgress(static_cast<double>(i) / static_cast<double>(Cache.segments.size()));
+				vtkWarningWithObjectMacro(this, << "Sort edges into octree " << (100.0 * static_cast<double>(i) / static_cast<double>(Cache.segments.size())) << " %");
 				if (this->GetAbortExecute())
 				{
 					return 0;
@@ -598,8 +601,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		store the results in a std-container (it map an octree cell to a NodeData object).
 		For an sequential execution, std::execution::par_unse can be replaced with std::execution::seq.
 		*/
+		auto start_time = std::chrono::steady_clock::now();
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		//std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 			if (this->GetAbortExecute()) {
 				return;
 			}
@@ -700,8 +705,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
 
 							/*
-							auto segment_point_0 = (*segment)->point(0);
-							auto contained_segment_point_0 = partial_segment->point(0);
+							CGAL::Point_3 segment_point_0 = (*segment)->min();
+							CGAL::Point_3 contained_segment_point_0 = partial_segment->min();
 
 							if (contained_segment_point_0 != segment_point_0) {
 								total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
@@ -710,8 +715,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							*/
 
 
-							CGAL::Point_3 segment_point_0 = (*segment)->point(0);
-							CGAL::Point_3 contained_segment_point_0 = partial_segment->point(0);
+							CGAL::Point_3 segment_point_0 = (*segment)->min();
+							CGAL::Point_3 contained_segment_point_0 = partial_segment->min();
 
 							if (contained_segment_point_0 != segment_point_0) {
 								// Edge starts outside of cell and flows into cell
@@ -746,7 +751,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 							vtkWarningWithObjectMacro(this, << leaf);
 							*/
 
-							CGAL::Point_3 segment_point_1 = (*segment)->point(1);
+							CGAL::Point_3 segment_point_1 = (*segment)->max();
 
 							if (*p == segment_point_1) {
 								// Edges ends at the edge of the cell boundary and flows in
@@ -847,8 +852,16 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 			});
 
+		auto end_time = std::chrono::steady_clock::now();
+		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+		if (seconds < 3) {
+			vtkWarningWithObjectMacro(this, << "Intersections calculated! in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
+		}
+		else {
+			vtkWarningWithObjectMacro(this, << "Intersections calculated! in " << seconds << " seconds");
+		}
 
-		vtkWarningWithObjectMacro(this, << "Intersections calculated! ");
+
 	}
 
 	Cache.SetCacheFilled();
@@ -1217,7 +1230,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
 		leaf_counter++;
-		vtkWarningWithObjectMacro(this, << "Node: " << node);
+		//vtkWarningWithObjectMacro(this, << "Node: " << node);
 		if (!node.is_leaf()) {
 			// Accumulate data from children leaves
 			deleteNodeData = true;
@@ -1548,11 +1561,11 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	float flow_cross_section_change = (damaged_flow_area + healthy_flow_area) > 0 ? (2 * (damaged_flow_area - healthy_flow_area) / (damaged_flow_area + healthy_flow_area)) : 0;
 
 	Segment segment = Cache.segments[segment_index];
-	auto& startPoint = segment.point(0);
-	auto& endPoint = segment.point(1);
+	auto& point0 = segment.point(0);
+	auto& point1 = segment.point(1);
 
-	points->InsertNextPoint(startPoint.x(), startPoint.y(), startPoint.z());
-	points->InsertNextPoint(endPoint.x(), endPoint.y(), endPoint.z());
+	points->InsertNextPoint(point0.x(), point0.y(), point0.z());
+	points->InsertNextPoint(point1.x(), point1.y(), point1.z());
 
 	vtkNew<vtkPolyLine> polyLine;
 	polyLine->GetPointIds()->SetNumberOfIds(2);
