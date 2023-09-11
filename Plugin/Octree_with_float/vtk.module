@@ -1,0 +1,22 @@
+NAME
+  Octree_with_float
+DEPENDS
+  VTK::hdf5
+  VTK::CommonCore
+  VTK::CommonDataModel
+  VTK::CommonExecutionModel
+  VTK::FiltersCore
+  VTK::FiltersModeling
+  VTK::FiltersSources
+  VTK::InteractionStyle
+  VTK::RenderingContextOpenGL2
+  VTK::RenderingCore
+  VTK::RenderingFreeType
+  VTK::RenderingGL2PSOpenGL2
+  VTK::RenderingOpenGL2
+  VTK::IOXML
+
+PRIVATE_DEPENDS
+  VTK::CommonCore
+  VTK::CommonDataModel
+  VTK::vtksys

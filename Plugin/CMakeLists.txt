@@ -5,12 +5,14 @@ set(BUILD_SHARED_LIBS TRUE)
 #in the UI
 if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)
   ## ParaView 5.6
+    add_subdirectory(Octree_with_float)
     add_subdirectory(VascReaders)
+
 else()
   ## ParaView 6.x
   vtk_module_scan(
-    MODULE_FILES      "${CMAKE_CURRENT_SOURCE_DIR}/VascReaders/vtk.module"
-    REQUEST_MODULES   VascReaders
+    MODULE_FILES      "${CMAKE_CURRENT_SOURCE_DIR}/VascReaders/vtk.module" "${CMAKE_CURRENT_SOURCE_DIR}/Octree_with_float/vtk.module"
+    REQUEST_MODULES   Octree_with_float VascReaders
     PROVIDES_MODULES  provided_modules)
   
   vtk_module_build(MODULES ${provided_modules})
