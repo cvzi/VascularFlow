@@ -64,6 +64,7 @@ faster intersection option: skip if start point is not outside of box
 
 flowin edges is wrong. Need to use tree structure -> exclude any child edges
 
+
 */
 
 
@@ -74,6 +75,7 @@ vtkStandardNewMacro(vtkVascReader);
 static const char GEOM_GROUP_GEOM_ARRAY_PATH[] = "/GEOM_GROUP/GEOM_ARRAY";
 static const char DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH[] = "/DAMAGE_GROUP/DAMAGED_RADII_ARRAY";
 static const char FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH[] = "/FLOW_GROUP/HEALTHY_FLOW_ARRAY";
+static const char FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH2[] = "/FLOW_GROUP/HEALTHY_FLOWS_ARRAY";
 static const char FLOW_GROUP_HEALTHY_CONDUCTANCE_ARRAY_PATH[] = "/FLOW_GROUP/HEALTHY_CONDUCTANCE_ARRAY";
 static const char FLOW_GROUP_DAMAGED_FLOW_ARRAY_PATH[] = "/FLOW_GROUP/DAMAGED_FLOW_ARRAY";
 static const char FLOW_GROUP_DAMAGED_CONDUCTANCE_ARRAY_PATH[] = "/FLOW_GROUP/DAMAGED_CONDUCTANCE_ARRAY";
@@ -195,6 +197,11 @@ void vtkVascReader::read_healthy_flow(hid_t file) {
 	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
 
 	if (dset < 0) {
+		path = FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH2;
+		dset = H5Dopen2(file, path, H5P_DEFAULT);
+	}
+
+	if (dset < 0) {
 		path = FLOW_GROUP_HEALTHY_CONDUCTANCE_ARRAY_PATH;
 		dset = H5Dopen2(file, path, H5P_DEFAULT);
 	}
@@ -240,12 +247,16 @@ void vtkVascReader::read_damaged_flow(hid_t file) {
 }
 
 void vtkVascReader::read_damaged_radii(hid_t file) {
+	vtkWarningWithObjectMacro(this, << "Reading " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH);
+	vtkWarningWithObjectMacro(this, << "From " << file);
 	hid_t dset = H5Dopen2(file, DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH, H5P_DEFAULT);
-
+	vtkWarningWithObjectMacro(this, << "dset" << dset);
 	if (dset < 0) {
+		vtkWarningWithObjectMacro(this, << "dset < 0");
 		Cache.radii_damaged = nullptr;
 		return;
 	}
+	vtkWarningWithObjectMacro(this, << "dset >= 0");
 
 	hsize_t dims[10];
 	hid_t space = H5Dget_space(dset);
@@ -459,7 +470,18 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	vtkWarningWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree() ? "true" : "false"));
 	if (Cache.ShouldReloadOctree()) {
 
+		auto start_time = std::chrono::steady_clock::now();
+
 		read_geometry(file);
+
+		auto end_time = std::chrono::steady_clock::now();
+		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+		if (seconds < 3) {
+			vtkWarningWithObjectMacro(this, << "[time] Read geometry in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
+		}
+		else {
+			vtkWarningWithObjectMacro(this, << "[time] Read geometry in " << seconds << " seconds");
+		}
 
 		// If bucket size is 0 (the default value), then set it to a reasonable value
 		if (GetBucketSize() == 0) {
@@ -485,6 +507,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		SetProgressText(("Refine octree to bucket size " + std::to_string(bucketSize)).c_str());
 		UpdateProgress(0.0);
 		// Build the octree with a specific bucket size
+		auto start_time = std::chrono::steady_clock::now();
+
 		Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(bucketSize));
 		vtkWarningWithObjectMacro(this, << "Octree refined, new depth: " << Cache.octree->depth());
 
@@ -531,6 +555,15 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				}
 			}
 
+		}
+
+		auto end_time = std::chrono::steady_clock::now();
+		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+		if (seconds < 3) {
+			vtkWarningWithObjectMacro(this, << "[time] Octree refined in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
+		}
+		else {
+			vtkWarningWithObjectMacro(this, << "[time] Octree refined in " << seconds << " seconds");
 		}
 
 		UpdateProgress(0.0);
@@ -601,10 +634,10 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		store the results in a std-container (it map an octree cell to a NodeData object).
 		For an sequential execution, std::execution::par_unse can be replaced with std::execution::seq.
 		*/
-		auto start_time = std::chrono::steady_clock::now();
+		start_time = std::chrono::steady_clock::now();
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		//std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		//std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 			if (this->GetAbortExecute()) {
 				return;
 			}
@@ -852,13 +885,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 			}
 			});
 
-		auto end_time = std::chrono::steady_clock::now();
-		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+		end_time = std::chrono::steady_clock::now();
+		seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
 		if (seconds < 3) {
-			vtkWarningWithObjectMacro(this, << "Intersections calculated! in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
+			vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
 		}
 		else {
-			vtkWarningWithObjectMacro(this, << "Intersections calculated! in " << seconds << " seconds");
+
+			vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in " << seconds << " seconds");
 		}
 
 
