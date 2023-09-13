@@ -264,6 +264,7 @@ namespace {
 		node_seg_map* octree_segments;
 		Node last_node;
 		vtkSmartPointer<vtkActor> graph_actor;
+		bool only_flowin;
 
 		static KeyPressInteractorStyle* New();
 		vtkTypeMacro(KeyPressInteractorStyle, vtkInteractorStyleTrackballCamera);
@@ -397,6 +398,11 @@ namespace {
 				goto_point = true;
 				should_update = true;
 			}
+			else if (key == "i")
+			{
+				only_flowin = !only_flowin;
+				should_update = true;
+			}
 
 			// Handle a "normal" key
 			if (key == "a")
@@ -441,7 +447,7 @@ namespace {
 				else {
 					std::cout << "next node: " << next_node << std::endl;
 					std::cout << "           " << octree->barycenter(next_node) << std::endl;
-					last_node = makeIntersectionsVtk(next_node, octree, octree_segments, polyData, uGrid);
+					last_node = makeIntersectionsVtk(next_node, only_flowin, octree, octree_segments, polyData, uGrid);
 
 				}
 
@@ -482,7 +488,7 @@ void recursivlyAddChildSegments(Node const& node, node_seg_map* octree_segments,
 	}
 }
 
-Node makeIntersectionsVtk(Node node, Octree* octree, node_seg_map* octree_segments, vtkSmartPointer<vtkPolyData> polyData, vtkSmartPointer<vtkUnstructuredGrid> uGrid) {
+Node makeIntersectionsVtk(Node node, bool only_flowin, Octree* octree, node_seg_map* octree_segments, vtkSmartPointer<vtkPolyData> polyData, vtkSmartPointer<vtkUnstructuredGrid> uGrid) {
 	std::cout << "makeIntersectionsVtk for " << node << "" << std::endl;
 
 	vtkNew<vtkPoints> linePoints;
@@ -518,6 +524,7 @@ Node makeIntersectionsVtk(Node node, Octree* octree, node_seg_map* octree_segmen
 			//Iso_cuboid cell = Iso_cuboid(Point(-12.0, -2.0, 1.0), Point(-10.0, 1.0, -1.0));
 
 			auto intersection = CGAL::intersection(**segment, bbox);
+
 			if (intersection) {
 				if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
 					count_intersections++;
@@ -527,6 +534,24 @@ Node makeIntersectionsVtk(Node node, Octree* octree, node_seg_map* octree_segmen
 
 					float p0[3] = { p_start.x(),  p_start.y(),  p_start.z() };
 					float p1[3] = { p_end.x(),   p_end.y(),   p_end.z() };
+
+
+					if (only_flowin) {
+						CGAL::Point_3 segment_point_0 = (*segment)->min();
+						CGAL::Point_3 contained_segment_point_0 = partial_segment->min();
+
+						auto p0 = (*segment)->point(0);
+						auto p1 = (*segment)->point(1);
+						if (p0.x() <= bbox.xmin() || p0.x() >= bbox.xmax() || p0.y() <= bbox.ymin() || p0.y() >= bbox.ymax() || p0.z() <= bbox.zmin() || p0.z() >= bbox.zmax()
+							|| p1.x() <= bbox.xmin() || p1.x() >= bbox.xmax() || p1.y() <= bbox.ymin() || p1.y() >= bbox.ymax() || p1.z() <= bbox.zmin() || p1.z() >= bbox.zmax()
+							) {
+							// Edge is NOT completely inside of the cell
+						}
+						else {
+							// Edge is completely inside of the cell
+							continue;
+						}
+					}
 
 					linePoints->InsertNextPoint(p0);
 					linePoints->InsertNextPoint(p1);
@@ -1084,7 +1109,7 @@ int main()
 	Point my_point(-0.1, -0.3, -0.08);
 	Node start_node = octree.locate(my_point);
 
-	start_node = makeIntersectionsVtk(start_node, &octree, &octree_segments, intersections_polyData, intersections_uGrid);
+	start_node = makeIntersectionsVtk(start_node, false, &octree, &octree_segments, intersections_polyData, intersections_uGrid);
 	std::cout << "Done!" << std::endl;
 
 

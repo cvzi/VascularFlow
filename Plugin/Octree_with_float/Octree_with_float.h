@@ -51,5 +51,5 @@ using vertex_map = std::unordered_map<Vertex, Point>;
 using node_seg_map = std::unordered_map<NodeId, std::list<Segment*>>;
 
 int main();
-Node makeIntersectionsVtk(Node, Octree*, node_seg_map*, vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkUnstructuredGrid>);
+Node makeIntersectionsVtk(Node, bool, Octree*, node_seg_map*, vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkUnstructuredGrid>);
 

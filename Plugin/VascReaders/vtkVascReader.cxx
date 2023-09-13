@@ -737,22 +737,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 
 							intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
 
-							/*
-							CGAL::Point_3 segment_point_0 = (*segment)->min();
-							CGAL::Point_3 contained_segment_point_0 = partial_segment->min();
 
-							if (contained_segment_point_0 != segment_point_0) {
-								total_healthy_flow_area += Cache.flow_healthy[segment_index] * segment_area_healthy;
-								total_damaged_flow_area += Cache.flow_damaged[segment_index] * segment_area;
-							}
-							*/
-
-
-							CGAL::Point_3 segment_point_0 = (*segment)->min();
-							CGAL::Point_3 contained_segment_point_0 = partial_segment->min();
-
-							if (contained_segment_point_0 != segment_point_0) {
-								// Edge starts outside of cell and flows into cell
+							auto p0 = (*segment)->point(0);
+							auto p1 = (*segment)->point(1);
+							if (p0.x() <= bbox.xmin() || p0.x() >= bbox.xmax() || p0.y() <= bbox.ymin() || p0.y() >= bbox.ymax() || p0.z() <= bbox.zmin() || p0.z() >= bbox.zmax()
+								|| p1.x() <= bbox.xmin() || p1.x() >= bbox.xmax() || p1.y() <= bbox.ymin() || p1.y() >= bbox.ymax() || p1.z() <= bbox.zmin() || p1.z() >= bbox.zmax()
+								) {
+								// Edge is not completely inside of the cell
 								flowin_segment_counter++;
 
 								sum_raw_healthy_flow += flow_healthy;
