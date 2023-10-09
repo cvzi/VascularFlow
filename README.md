@@ -2,11 +2,7 @@
 
 This page is a tutorial detailing the creation of a CGAL plugin for the data analysis and visualization software [Paraview](https://www.paraview.org/). The different steps of the process are illustrated using code from a CGAL plugin that can run CGAL's [isotropic remeshing](https://doc.cgal.org/latest/Polygon_mesh_processing/index.html#title7) algorithm on a triangle mesh given as a `vtkPolyData` object. This repository contains all the necessary source files related to the example plugin such that you can compile, run, and tweak it as you desire.
 
-<p align="center">
-<img src="https://github.com/CGAL/cgal-web/blob/32cafb5a4b24fac3f48b2b18ec15b9ab0b37b796/images/bull_remeshed.png" alt="drawing" width="750"/>
-</p>
-
-> **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required. Furthermore, this example plugin and tutorial is restricted to versions 5.6 or earlier of Paraview due to a change of API.**
+> **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required**
 
 ### Building Paraview from Sources
 
@@ -26,7 +22,7 @@ make
 
 ### Building the Plugin
 
-To build a plugin, use CMake and provide the location of the CGAL library with `CGAL_DIR`. For example:
+To build a plugin, use CMake and provide the location of the [CGAL library](https://github.com/CGAL/cgal/releases/tag/v5.6) with `CGAL_DIR`. For example:
 ```
   cd <path-to-build-dir>
   cmake -DCGAL_DIR=~/CGAL/releases/CGAL-4.9/cmake/platforms/release -DParaView_DIR=<PATH-TO-Paraview-DIR> <path-to-dir-containing-plugin's-CMakeLists.txt>
