@@ -54,3 +54,8 @@ jobs:
     - name: Test
       working-directory: ${{github.workspace}}/build
       run: xvfb-run ctest -j 2 --output-on-failure || xvfb-run ctest -j 1 --rerun-failed -VV
+
+    - uses: actions/upload-artifact@v3
+      with:
+        name: my-artifact
+        path: ${{github.workspace}}/build
