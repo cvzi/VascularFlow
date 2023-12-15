@@ -1,6 +1,12 @@
 enable_language(CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(CGAL REQUIRED)
+
+find_package(CGAL 5.3 REQUIRED)
+find_package(Boost 1.71 REQUIRED)
+
 include(${CGAL_USE_FILE})
 
 # ParaView 5.6 or later

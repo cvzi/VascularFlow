@@ -1,6 +1,8 @@
 enable_language(CXX)
 
-find_package(CGAL REQUIRED)
+find_package(CGAL 5.3 REQUIRED)
+find_package(Boost 1.71 REQUIRED)
+
 include(${CGAL_USE_FILE})
 
 # ParaView 5.6 or later
