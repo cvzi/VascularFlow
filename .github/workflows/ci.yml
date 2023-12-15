@@ -43,6 +43,12 @@ jobs:
         wget http://mirrors.kernel.org/ubuntu/pool/universe/c/cgal/libcgal-dev_5.6-1_amd64.deb
         apt install -y ./libcgal-dev_5.6-1_amd64.deb
 
+    - name: gcc version
+      run: |
+        gcc --version
+        g++ --version
+        /sbin/ldconfig -p | grep stdc++
+
     - name: Configure
       working-directory: ${{github.workspace}}/build
       run: cmake ../source '-DCMAKE_PREFIX_PATH=/paraview/install;/opt/paraview/install/' -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
