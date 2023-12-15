@@ -48,6 +48,7 @@ jobs:
         gcc --version
         g++ --version
         /sbin/ldconfig -p | grep stdc++
+        dpkg -s libboost-dev | grep 'Version'
 
     - name: Configure
       working-directory: ${{github.workspace}}/build
