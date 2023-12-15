@@ -6,7 +6,7 @@
 #include <string>
 #include <math.h>
 #include <iterator>
-#include <filesystem>
+//#include <filesystem>
 #include <stack>
 
 #include <vtk_hdf5.h>
@@ -691,7 +691,7 @@ int main()
 
 
 
-	auto filetitle = std::filesystem::path(dataset_filepath).stem();
+
 	hid_t file = H5Fopen(dataset_filepath.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
 
 
@@ -1076,6 +1076,7 @@ int main()
 
 
 	std::stringstream filename;
+	auto filetitle = boost::filesystem::path(dataset_filepath).stem();
 	filename << "C:\\Users\\cuzi\\Desktop\\" << filetitle.string() << ".vtu";
 	auto vtu_file = filename.str().c_str();
 	std::cout << "Writing unstructured grid to " << vtu_file << std::endl;

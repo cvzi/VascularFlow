@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1...3.13 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
 project(Vasc_Reader)
 enable_language(CXX)
 

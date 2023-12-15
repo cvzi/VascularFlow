@@ -20,8 +20,9 @@ make
 
 ### Plugin requirements
 
-* Boost library: Tested with version 1.71 and 1.82.0. I didn't check the minimal version, but I observed that TODO version is not supported.
-* CGAL minimum version 5.3 (earlier versions don't support octrees at all)
+* cmake version 3.11 or higher
+* Boost library version 1.71 or higher
+* CGAL version 5.3 or higher
 * ParaView: Tested with version 5.6 and 5.11.
 
 The plugin uses the execution policies from C++17 e.g. `std::execution::par`. As per this table https://stackoverflow.com/a/77563340/ it requires at least GCC 9.

@@ -10,11 +10,11 @@
 #include <stack>
 #include <math.h>
 #include <iterator>
-#include <filesystem>
 #include <limits>
 #include <algorithm>
-#include <execution>
+//#include <execution>
 #include <chrono>
+
 
 #include <boost/functional/hash.hpp>
 #include <boost/iterator/function_output_iterator.hpp>
@@ -37,6 +37,7 @@
 #include <vtkPointData.h>
 #include <vtkCellData.h>
 #include <vtk_hdf5.h>
+#include <vtksys/SystemTools.hxx>
 
 #include "vtkVascReader.h"
 #include "myTypes.h"
@@ -635,8 +636,9 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		*/
 		start_time = std::chrono::steady_clock::now();
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		//std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 		//std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {			
 			if (this->GetAbortExecute()) {
 				return;
 			}
@@ -899,7 +901,8 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		this->UpdateProgress(0.0);
 		int leaf_counter = 0;
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		//std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {		
+		std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 			if (this->GetAbortExecute()) {
 				return;
 			}
@@ -1482,7 +1485,9 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 
 	if (showEdgesUntilLevel < Cache.octree->depth()) {
 		// Only only edges from the specified level or smaller level
+		#if VTK_VERSION_NUMBER >= 90020210809ULL
 		edges_vtk_cells->AllocateEstimate(100, 2);
+		#endif
 		edges_vtk_points->Allocate(200);
 
 		std::unordered_map<size_t, bool> segments_displayed;
@@ -1531,7 +1536,9 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 	}
 	else {
 		// Show all edges
+		#if VTK_VERSION_NUMBER >= 90020210809ULL
 		edges_vtk_cells->AllocateEstimate(Cache.segments.size(), 2);
+		#endif
 		edges_vtk_points->Allocate(2 * Cache.segments.size());
 		for (size_t i = 0, len = Cache.segments.size(); i < len; ++i) {
 			segmentToVtkPolyLine(i, edges_vtk_points,
@@ -1657,6 +1664,7 @@ void vtkVascReader::UpdateFileName(char* currentFileName)
 int vtkVascReader::CanReadFile(const char* name)
 {
 	// Does the file exist?
+
 	vtksys::SystemTools::Stat_t fs;
 	if (vtksys::SystemTools::Stat(name, &fs) != 0)
 	{
