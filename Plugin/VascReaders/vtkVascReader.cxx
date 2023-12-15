@@ -36,7 +36,6 @@
 #include <vtkPolyData.h>
 #include <vtkPointData.h>
 #include <vtkCellData.h>
-#include <vtkCellArrayIterator.h>
 #include <vtk_hdf5.h>
 
 #include "vtkVascReader.h"
