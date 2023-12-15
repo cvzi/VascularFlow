@@ -9,35 +9,71 @@ find_package(Boost 1.71 REQUIRED)
 
 include(${CGAL_USE_FILE})
 
-# ParaView 5.6 or later
-# Paraview's macro to add the plugin. It takes care of all the vtk
-# and paraview parts of the process, like link and integration
-# in the UI
 
-set(classes
-  vtkVascReader
-  VascCache
-  NodeData
-  NodeMinMax
-  OctreeIterator)
+if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)
+  # ParaView 5.6
+  include(${VTK_USE_FILE})
 
-set(private_headers
-  myTypes.h
-  VascCache.h
-  NodeData.h
-  NodeMinMax.h
-  OctreeIterator.h)
+  add_paraview_plugin(VascReaders "1.0"
+    SERVER_MANAGER_XML VascReader.xml
+    SERVER_MANAGER_SOURCES
+      vtkVascReader.cxx
+    SOURCES
+      VascCache.cxx
+      NodeData.cxx
+      NodeMinMax.cxx
+      OctreeIterator.cxx
+      myTypes.cxx
+    )
 
-vtk_module_add_module(VascReaders FORCE_STATIC
-  SOURCES myTypes.cxx
-  CLASSES ${classes}
-  PRIVATE_HEADERS ${private_headers})
+  # Set C++ standard 17
+  target_compile_features(VascReaders PRIVATE cxx_std_17)
 
-paraview_add_server_manager_xmls(XMLS VascReader.xml)
+  # Link with CGAL
+  target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
 
-# Link with CGAL
-target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
+  # Include missing vtkhdf5 headers
+  # See https://discourse.paraview.org/t/compile-a-reader-plugin-using-hdf5/1864
+  target_include_directories(VascReaders PRIVATE
+   /opt/paraviewopenfoam56/include/paraview-5.6/vtkhdf5
+   /opt/paraviewopenfoam56/include/paraview-5.6/vtkhdf5/src)
 
-# Set C++ standard 17
-set(CMAKE_CXX_STANDARD 17)
-target_compile_features(VascReaders PRIVATE cxx_std_17)
+
+  # TODO can this be removed?
+  target_compile_definitions(VascReaders PRIVATE
+    ISOTROPICREMESHINGFILTERS_EXPORT=
+    CGAL_ISOTROPIC_REMESHING_NO_MODULE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+else()
+  # ParaView 5.7 or later
+  # Paraview's macro to add the plugin. It takes care of all the vtk
+  # and paraview parts of the process, like link and integration
+  # in the UI
+
+  set(classes
+    vtkVascReader
+    VascCache
+    NodeData
+    NodeMinMax
+    OctreeIterator)
+
+  set(private_headers
+    myTypes.h
+    VascCache.h
+    NodeData.h
+    NodeMinMax.h
+    OctreeIterator.h)
+
+  vtk_module_add_module(VascReaders FORCE_STATIC
+    SOURCES myTypes.cxx
+    CLASSES ${classes}
+    PRIVATE_HEADERS ${private_headers})
+
+  paraview_add_server_manager_xmls(XMLS VascReader.xml)
+
+  # Link with CGAL
+  target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
+
+  # Set C++ standard 17
+  target_compile_features(VascReaders PRIVATE cxx_std_17)
+endif()
