@@ -674,7 +674,7 @@ void makeGraphVtk(vtkSmartPointer<vtkPolyData> graph_polyData, std::vector<Segme
 
 
 
-int main()
+int main(int ac, char* av[])
 {
 	//std::string dataset_filepath = "D:\\vasc\\30gen_3d_network.h5"; //	2,147,483,646 edges
 	//std::string dataset_filepath = "C:\\vasc\\27gen_3d_network.h5"; //	  268,435,454 edges
@@ -682,14 +682,24 @@ int main()
 	//std::string dataset_filepath = "C:\\vasc\\25gen_3d_network.h5"; //	   67,108,862 edges
 	//std::string dataset_filepath = "D:\\vasc\\25gen_3d_network.h5"; //	   67,108,862 edges
 	//std::string dataset_filepath = "C:\\vasc\\rad\\19gen_5e5P.h5"; //		    1,048,574 edges
-	std::string dataset_filepath = "C:\\vasc\\rad\\15gen_1mil.h5"; //		     65,534 edges
+	//std::string dataset_filepath = "C:\\vasc\\rad\\15gen_1mil.h5"; //		     65,534 edges
 	//std::string dataset_filepath = "C:\\vasc\\rad\\10gen-1mil.h5";
 	//std::string dataset_filepath = "C:\\vasc\\rad\\5gen-1mil.h5";
+	std::string dataset_filepath = "/export/home/sessig/Desktop/vasc/rad_10gen-1mil.h5";
 
 	int bucket_size = 2;
 
 
-
+	if (ac > 2) {
+		dataset_filepath = av[1];
+		bucket_size = atoi(av[2]);
+	} else if (ac > 1) {
+		dataset_filepath = av[1];
+		std::cout << "Using default bucket size: "<< bucket_size << std::endl;
+	} else {
+		std::cout << "Using default file: "<< dataset_filepath << std::endl << std::endl;
+		std::cout << "Usage: Octree_with_float <path_to_hdf5_file> [bucket_size]" << std::endl << std::endl;
+	}
 
 
 	hid_t file = H5Fopen(dataset_filepath.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
