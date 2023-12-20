@@ -12,8 +12,13 @@
 #include <iterator>
 #include <limits>
 #include <algorithm>
-//#include <execution>
+
 #include <chrono>
+
+#if __has_include(<execution>)
+  #include <execution>
+#endif
+
 
 
 #include <boost/functional/hash.hpp>
@@ -637,8 +642,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		start_time = std::chrono::steady_clock::now();
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
 		//std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		//std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {			
+		#if __has_include(<execution>)
+		  vtkWarningWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
+		  std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		#else
+		  vtkWarningWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
+		  std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {			
+		#endif
 			if (this->GetAbortExecute()) {
 				return;
 			}
