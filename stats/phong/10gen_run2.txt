@@ -1,0 +1,160 @@
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 431
+vtkVascReader (0x56393b01eb40): vtkVascReader::RequestData()
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 460
+vtkVascReader (0x56393b01eb40): Cache.SetFileName( /export/home/sessig/Desktop/vasc/rad_10gen-1mil.h5 )
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 466
+vtkVascReader (0x56393b01eb40): Cache.SetBucketSize( 1 )
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 471
+vtkVascReader (0x56393b01eb40): Show edges: no 0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 475
+vtkVascReader (0x56393b01eb40): Cache.ShouldReloadOctree()): true
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 287
+vtkVascReader (0x56393b01eb40): HDF5 /GEOM_GROUP/GEOM_ARRAY dimensions:2
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 317
+vtkVascReader (0x56393b01eb40): Create Segments from points.... 
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56393b01eb40): Reading rows 0 - 2046 0% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 364
+vtkVascReader (0x56393b01eb40): Reading geometry finished!
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 365
+vtkVascReader (0x56393b01eb40): Found 2049 points
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 366
+vtkVascReader (0x56393b01eb40): Found 2046 edges
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 485
+vtkVascReader (0x56393b01eb40): [time] Read geometry in 2 ms
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 497
+vtkVascReader (0x56393b01eb40): Bucket size set to 2
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 504
+vtkVascReader (0x56393b01eb40): Octree created!
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 507
+vtkVascReader (0x56393b01eb40): Cache.ShouldReloadCells(): true
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 511
+vtkVascReader (0x56393b01eb40): Octree depth:0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 518
+vtkVascReader (0x56393b01eb40): Octree refined, new depth: 7
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 523
+vtkVascReader (0x56393b01eb40): Sort edges into octree
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 568
+vtkVascReader (0x56393b01eb40): [time] Octree refined in 1 ms
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 578
+vtkVascReader (0x56393b01eb40): Read flow values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 219
+vtkVascReader (0x56393b01eb40): HDF5 /FLOW_GROUP/HEALTHY_FLOW_ARRAY dimensions:1
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 584
+vtkVascReader (0x56393b01eb40): Read damaged flow values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 246
+vtkVascReader (0x56393b01eb40): HDF5 /FLOW_GROUP/DAMAGED_FLOW_ARRAY dimensions:1
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 595
+vtkVascReader (0x56393b01eb40): Read damaged radii values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 255
+vtkVascReader (0x56393b01eb40): Reading /DAMAGE_GROUP/DAMAGED_RADII_ARRAY
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 256
+vtkVascReader (0x56393b01eb40): From 72057594037927939
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 258
+vtkVascReader (0x56393b01eb40): dset360287970189639685
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 264
+vtkVascReader (0x56393b01eb40): dset >= 0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 271
+vtkVascReader (0x56393b01eb40): HDF5 /DAMAGE_GROUP/DAMAGED_RADII_ARRAY dimensions:1
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 608
+vtkVascReader (0x56393b01eb40): Create hash map for flow values
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 627
+vtkVascReader (0x56393b01eb40): #Leaves: 2304
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 649
+vtkVascReader (0x56393b01eb40): Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 4.34028 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 8.68056 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 13.0208 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 17.3611 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 21.7014 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 26.0417 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 30.3819 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 34.7222 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 39.0625 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 43.4028 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 47.7431 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 52.0833 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 56.4236 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 60.7639 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 65.1042 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 69.4444 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 73.7847 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56393b01eb40): Calculate intersections 78.125 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 893
+vtkVascReader (0x56393b01eb40): [time] Intersections calculated! in 8 ms
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 960
+vtkVascReader (0x56393b01eb40): Generate cell data
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 1367
+vtkVascReader (0x56393b01eb40): Create vtkUnstructuredGrid
+
+
