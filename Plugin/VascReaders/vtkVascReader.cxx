@@ -911,8 +911,14 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 		this->UpdateProgress(0.0);
 		int leaf_counter = 0;
 		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		//std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {		
-		std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+
+		#if __has_include(<execution>)
+			vtkWarningWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
+			std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		#else
+			vtkWarningWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
+			std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+		#endif
 			if (this->GetAbortExecute()) {
 				return;
 			}
