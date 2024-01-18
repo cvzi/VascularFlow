@@ -93,18 +93,6 @@ vtkVascReader (0x7f42f0010200): Create hash map for flow values
 Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 622
 vtkVascReader (0x7f42f0010200): #Leaves: 2423
 
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 875
-vtkVascReader (0x7f42f0010200): Calculate intersections 4.12712 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 875
-vtkVascReader (0x7f42f0010200): Calculate intersections 8.25423 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 875
-vtkVascReader (0x7f42f0010200): Calculate intersections 12.3813 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 875
-vtkVascReader (0x7f42f0010200): Calculate intersections 16.5085 %
-
 Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 883
 vtkVascReader (0x7f42f0010200): [time] Intersections calculated! in 4 ms
 

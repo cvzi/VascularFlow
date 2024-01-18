@@ -94,60 +94,6 @@ vtkVascReader (0x56393b01eb40): #Leaves: 2304
 Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 649
 vtkVascReader (0x56393b01eb40): Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib
 
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 4.34028 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 8.68056 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 13.0208 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 17.3611 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 21.7014 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 26.0417 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 30.3819 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 34.7222 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 39.0625 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 43.4028 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 47.7431 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 52.0833 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 56.4236 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 60.7639 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 65.1042 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 69.4444 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 73.7847 %
-
-Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
-vtkVascReader (0x56393b01eb40): Calculate intersections 78.125 %
-
 Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 893
 vtkVascReader (0x56393b01eb40): [time] Intersections calculated! in 8 ms
 
