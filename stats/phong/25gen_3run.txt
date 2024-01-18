@@ -1,0 +1,2340 @@
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 431
+vtkVascReader (0x56192f3d8ba0): vtkVascReader::RequestData()
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 460
+vtkVascReader (0x56192f3d8ba0): Cache.SetFileName( /export/home/sessig/Desktop/vasc/25gen_3d_network.h5 )
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 466
+vtkVascReader (0x56192f3d8ba0): Cache.SetBucketSize( 1 )
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 471
+vtkVascReader (0x56192f3d8ba0): Show edges: no 0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 475
+vtkVascReader (0x56192f3d8ba0): Cache.ShouldReloadOctree()): true
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 287
+vtkVascReader (0x56192f3d8ba0): HDF5 /GEOM_GROUP/GEOM_ARRAY dimensions:2
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 317
+vtkVascReader (0x56192f3d8ba0): Create Segments from points.... 
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 0 - 7000000 0% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 7000000 - 14000000 10.4308% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 14000000 - 21000000 20.8616% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 21000000 - 28000000 31.2924% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 28000000 - 35000000 41.7233% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 35000000 - 42000000 52.1541% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 42000000 - 49000000 62.5849% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 49000000 - 56000000 73.0157% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 56000000 - 63000000 83.4465% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 326
+vtkVascReader (0x56192f3d8ba0): Reading rows 63000000 - 67108862 93.8773% ..
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 347
+vtkVascReader (0x56192f3d8ba0): Clearing points map
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 364
+vtkVascReader (0x56192f3d8ba0): Reading geometry finished!
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 365
+vtkVascReader (0x56192f3d8ba0): Found 69277233 points
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 366
+vtkVascReader (0x56192f3d8ba0): Found 67108862 edges
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 488
+vtkVascReader (0x56192f3d8ba0): [time] Read geometry in 79 seconds
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 497
+vtkVascReader (0x56192f3d8ba0): Bucket size set to 67108
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 504
+vtkVascReader (0x56192f3d8ba0): Octree created!
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 507
+vtkVascReader (0x56192f3d8ba0): Cache.ShouldReloadCells(): true
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 511
+vtkVascReader (0x56192f3d8ba0): Octree depth:0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 518
+vtkVascReader (0x56192f3d8ba0): Octree refined, new depth: 8
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 523
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.149012 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.298023 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.447035 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.596046 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.745058 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 0.89407 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.04308 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.19209 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.3411 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.49012 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.63913 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.78814 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 1.93715 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.08616 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.23517 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.38419 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.5332 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.68221 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.83122 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 2.98023 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.12924 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.27826 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.42727 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.57628 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.72529 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 3.8743 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.02331 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.17233 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.32134 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.47035 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.61936 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.76837 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 4.91738 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.06639 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.21541 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.36442 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.51343 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.66244 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.81145 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 5.96046 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.10948 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.25849 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.4075 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.55651 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.70552 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 6.85453 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.00355 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.15256 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.30157 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.45058 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.59959 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.7486 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 7.89762 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.04663 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.19564 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.34465 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.49366 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.64267 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.79169 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 8.9407 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.08971 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.23872 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.38773 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.53674 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.68576 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.83477 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 9.98378 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.1328 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.2818 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.4308 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.5798 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.7288 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 10.8778 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.0269 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.1759 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.3249 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.4739 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.6229 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.7719 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 11.9209 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.0699 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.219 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.368 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.517 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.666 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.815 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 12.964 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.113 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.262 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.411 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.5601 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.7091 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 13.8581 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.0071 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.1561 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.3051 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.4541 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.6031 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.7522 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 14.9012 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.0502 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.1992 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.3482 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.4972 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.6462 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.7952 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 15.9442 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.0933 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.2423 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.3913 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.5403 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.6893 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.8383 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 16.9873 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.1363 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.2853 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.4344 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.5834 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.7324 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 17.8814 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.0304 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.1794 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.3284 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.4774 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.6265 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.7755 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 18.9245 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.0735 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.2225 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.3715 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.5205 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.6695 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.8185 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 19.9676 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.1166 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.2656 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.4146 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.5636 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.7126 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 20.8616 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.0106 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.1596 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.3087 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.4577 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.6067 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.7557 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 21.9047 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.0537 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.2027 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.3517 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.5008 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.6498 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.7988 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 22.9478 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.0968 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.2458 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.3948 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.5438 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.6928 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.8419 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 23.9909 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.1399 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.2889 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.4379 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.5869 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.7359 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 24.8849 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.034 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.183 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.332 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.481 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.63 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.779 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 25.928 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.077 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.226 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.3751 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.5241 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.6731 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.8221 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 26.9711 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.1201 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.2691 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.4181 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.5671 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.7162 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 27.8652 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.0142 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.1632 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.3122 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.4612 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.6102 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.7592 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 28.9083 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.0573 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.2063 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.3553 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.5043 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.6533 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.8023 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 29.9513 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.1003 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.2494 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.3984 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.5474 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.6964 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.8454 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 30.9944 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.1434 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.2924 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.4415 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.5905 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.7395 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 31.8885 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.0375 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.1865 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.3355 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.4845 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.6335 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.7826 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 32.9316 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.0806 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.2296 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.3786 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.5276 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.6766 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.8256 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 33.9746 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.1237 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.2727 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.4217 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.5707 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.7197 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 34.8687 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.0177 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.1667 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.3158 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.4648 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.6138 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.7628 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 35.9118 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.0608 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.2098 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.3588 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.5078 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.6569 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.8059 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 36.9549 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.1039 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.2529 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.4019 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.5509 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.6999 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.849 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 37.998 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.147 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.296 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.445 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.594 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.743 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 38.892 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.041 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.1901 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.3391 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.4881 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.6371 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.7861 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 39.9351 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.0841 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.2331 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.3821 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.5312 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.6802 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.8292 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 40.9782 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.1272 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.2762 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.4252 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.5742 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.7233 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 41.8723 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.0213 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.1703 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.3193 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.4683 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.6173 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.7663 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 42.9153 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.0644 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.2134 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.3624 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.5114 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.6604 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.8094 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 43.9584 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.1074 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.2565 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.4055 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.5545 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.7035 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 44.8525 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.0015 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.1505 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.2995 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.4485 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.5976 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.7466 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 45.8956 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.0446 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.1936 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.3426 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.4916 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.6406 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.7896 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 46.9387 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.0877 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.2367 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.3857 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.5347 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.6837 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.8327 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 47.9817 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.1308 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.2798 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.4288 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.5778 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.7268 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 48.8758 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.0248 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.1738 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.3228 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.4719 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.6209 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.7699 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 49.9189 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.0679 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.2169 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.3659 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.5149 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.6639 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.813 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 50.962 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.111 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.26 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.409 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.558 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.707 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 51.856 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.0051 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.1541 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.3031 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.4521 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.6011 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.7501 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 52.8991 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.0481 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.1971 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.3462 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.4952 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.6442 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.7932 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 53.9422 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.0912 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.2402 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.3892 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.5383 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.6873 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.8363 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 54.9853 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.1343 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.2833 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.4323 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.5813 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.7303 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 55.8794 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.0284 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.1774 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.3264 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.4754 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.6244 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.7734 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 56.9224 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.0714 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.2205 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.3695 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.5185 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.6675 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.8165 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 57.9655 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.1145 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.2635 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.4126 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.5616 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.7106 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 58.8596 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.0086 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.1576 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.3066 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.4556 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.6046 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.7537 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 59.9027 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.0517 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.2007 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.3497 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.4987 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.6477 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.7967 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 60.9458 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.0948 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.2438 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.3928 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.5418 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.6908 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.8398 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 61.9888 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.1378 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.2869 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.4359 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.5849 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.7339 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 62.8829 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.0319 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.1809 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.3299 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.4789 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.628 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.777 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 63.926 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.075 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.224 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.373 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.522 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.671 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.8201 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 64.9691 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.1181 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.2671 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.4161 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.5651 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.7141 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 65.8631 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.0121 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.1612 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.3102 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.4592 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.6082 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.7572 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 66.9062 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.0552 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.2042 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.3533 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.5023 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.6513 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.8003 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 67.9493 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.0983 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.2473 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.3963 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.5453 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.6944 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.8434 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 68.9924 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.1414 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.2904 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.4394 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.5884 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.7374 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 69.8864 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.0355 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.1845 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.3335 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.4825 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.6315 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.7805 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 70.9295 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.0785 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.2276 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.3766 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.5256 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.6746 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.8236 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 71.9726 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.1216 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.2706 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.4196 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.5687 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.7177 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 72.8667 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.0157 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.1647 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.3137 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.4627 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.6117 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.7608 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 73.9098 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.0588 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.2078 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.3568 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.5058 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.6548 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.8038 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 74.9528 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.1019 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.2509 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.3999 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.5489 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.6979 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.8469 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 75.9959 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.1449 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.2939 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.443 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.592 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.741 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 76.89 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.039 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.188 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.337 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.486 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.6351 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.7841 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 77.9331 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.0821 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.2311 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.3801 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.5291 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.6781 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.8271 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 78.9762 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.1252 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.2742 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.4232 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.5722 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.7212 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 79.8702 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.0192 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.1682 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.3173 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.4663 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.6153 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.7643 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 80.9133 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.0623 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.2113 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.3603 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.5094 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.6584 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.8074 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 81.9564 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.1054 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.2544 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.4034 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.5524 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.7014 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.8505 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 82.9995 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.1485 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.2975 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.4465 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.5955 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.7445 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 83.8935 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.0426 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.1916 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.3406 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.4896 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.6386 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.7876 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 84.9366 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.0856 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.2346 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.3837 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.5327 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.6817 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.8307 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 85.9797 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.1287 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.2777 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.4267 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.5757 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.7248 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 86.8738 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.0228 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.1718 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.3208 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.4698 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.6188 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.7678 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 87.9169 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.0659 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.2149 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.3639 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.5129 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.6619 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.8109 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 88.9599 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.1089 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.258 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.407 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.556 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.705 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 89.854 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.003 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.152 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.301 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.4501 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.5991 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.7481 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 90.8971 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.0461 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.1951 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.3441 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.4931 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.6421 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.7912 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 91.9402 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.0892 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.2382 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.3872 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.5362 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.6852 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.8342 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 92.9832 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.1323 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.2813 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.4303 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.5793 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.7283 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 93.8773 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.0263 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.1753 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.3244 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.4734 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.6224 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.7714 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 94.9204 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.0694 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.2184 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.3674 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.5164 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.6655 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.8145 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 95.9635 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.1125 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.2615 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.4105 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.5595 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.7085 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 96.8576 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.0066 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.1556 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.3046 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.4536 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.6026 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.7516 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 97.9006 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.0496 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.1987 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.3477 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.4967 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.6457 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.7947 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 98.9437 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.0927 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.2417 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.3907 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.5398 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.6888 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.8378 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 556
+vtkVascReader (0x56192f3d8ba0): Sort edges into octree 99.9868 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 571
+vtkVascReader (0x56192f3d8ba0): [time] Octree refined in 14 seconds
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 578
+vtkVascReader (0x56192f3d8ba0): Read flow values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 219
+vtkVascReader (0x56192f3d8ba0): HDF5 /FLOW_GROUP/HEALTHY_CONDUCTANCE_ARRAY dimensions:2
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 584
+vtkVascReader (0x56192f3d8ba0): Read damaged flow values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 589
+vtkVascReader (0x56192f3d8ba0): !!! This file has no damaged flow, using healthy flow.
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 595
+vtkVascReader (0x56192f3d8ba0): Read damaged radii values from HDF5
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 255
+vtkVascReader (0x56192f3d8ba0): Reading /DAMAGE_GROUP/DAMAGED_RADII_ARRAY
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 256
+vtkVascReader (0x56192f3d8ba0): From 72057594037927947
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 258
+vtkVascReader (0x56192f3d8ba0): dset-1
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 260
+vtkVascReader (0x56192f3d8ba0): dset < 0
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 600
+vtkVascReader (0x56192f3d8ba0): !!! This file has no damaged radii, using healthy radii.
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 608
+vtkVascReader (0x56192f3d8ba0): Create hash map for flow values
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 627
+vtkVascReader (0x56192f3d8ba0): #Leaves: 5664
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 649
+vtkVascReader (0x56192f3d8ba0): Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 1.76554 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 3.53107 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 5.29661 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 7.06215 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 8.82768 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 10.5932 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 12.3588 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 14.1243 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 15.8898 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 17.6554 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 19.4209 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 21.1864 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 22.952 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 24.7175 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 26.4831 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 28.2486 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 30.0141 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 31.7797 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 33.5452 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 35.3107 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 37.0763 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 38.8418 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 40.6073 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 42.3729 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 44.1384 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 45.904 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 47.6695 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 49.435 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 51.2006 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 52.9661 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 54.7316 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 56.4972 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 58.2627 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 60.0282 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 61.7938 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 63.5593 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 65.3249 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 67.0904 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 68.8559 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 70.6215 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 72.387 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 74.1525 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 75.9181 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 77.6836 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 79.4492 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 81.2147 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 82.9802 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 84.7458 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 86.5113 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 88.2768 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 90.0424 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 91.8079 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 93.5734 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 95.339 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 885
+vtkVascReader (0x56192f3d8ba0): Calculate intersections 97.1045 %
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 897
+vtkVascReader (0x56192f3d8ba0): [time] Intersections calculated! in 460 seconds
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 960
+vtkVascReader (0x56192f3d8ba0): Generate cell data
+
+Warning: In /export/home/sessig/Desktop/paraview_plugin/Plugin/VascReaders/vtkVascReader.cxx, line 1367
+vtkVascReader (0x56192f3d8ba0): Create vtkUnstructuredGrid
+
