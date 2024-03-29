@@ -35,6 +35,7 @@ jobs:
 
     - name: Install CGAL
       run: |
+        wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /usr/share/keyrings/kitware-archive-keyring.gpg >/dev/null
         apt update && apt install -y libcgal-dev
 
     - name: Update CGAL
