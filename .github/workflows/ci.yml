@@ -37,7 +37,11 @@ jobs:
       run: |
         apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 1A127079A92F09ED
         apt update && apt install -y libcgal-dev
-
+    - name: Update CGAL
+      run: |
+        wget http://ports.ubuntu.com/pool/universe/c/cgal/libcgal-qt5-dev_5.6-1build3_arm64.deb
+        apt install -y ./libcgal-qt5-dev_5.6-1build3_arm64.deb
+        
     - name: gcc version
       run: |
         gcc --version
