@@ -40,7 +40,7 @@ jobs:
 
     - name: Update CGAL
       run: |
-        wget http://mirrors.kernel.org/ubuntu/pool/universe/c/cgal/libcgal-dev_5.6-1_amd64.deb
+        wget http://ports.ubuntu.com/pool/universe/c/cgal/libcgal-qt5-dev_5.6-1build3_arm64.deb
         apt install -y ./libcgal-dev_5.6-1_amd64.deb
 
     - name: gcc version
