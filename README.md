@@ -57,7 +57,7 @@ Until Paraview 5.6.0 (included), the variable `Paraview_DIR` is simply the build
 
 
 ### Loading the Plugin in Paraview
-Launch Paraview, go to `Tools->Manage Plugins` and click on `Load New`. Select the library file of your plugin in the list, and click `Close`. The library file should be in `{BUILD_DIR}/bin/paraview-5.11/plugins/VascReader/Release/`
+Launch Paraview, go to `Tools->Manage Plugins` and click on `Load New`. The library file should be in `{BUILD_DIR}/bin/paraview-5.11/plugins/VascReader/Release/`. Select the library file of your plugin, and click `Close`.
 
 You can now open a `.hdf5` file from the `File` -> `Open` menu.
 
