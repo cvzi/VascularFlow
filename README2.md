@@ -1,4 +1,4 @@
-# 🩸 VascReaders — ParaView Plugin for Vascular Network Visualization
+# 🩸 VascReaders - ParaView Plugin for Vascular Network Visualization
 
 A ParaView plugin that reads **vascular network data** from an **HDF5** file and generates an **octree** representation.
 
