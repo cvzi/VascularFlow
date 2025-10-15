@@ -183,18 +183,24 @@ private:
 
 	UserParameters CollectUserParameters();
 	void LoadGeometryAndGenerateOctree(hid_t file, UserParameters& p);
-	void RefineAndFillOctree(hid_t file, UserParameters& p);
+	MapNodeIdToSegmentList RefineAndFillOctree(hid_t file, UserParameters& p);
+
+	void EnsureScalarsLoaded(hid_t file);
+	void BuildSegmentIndexMap(std::unordered_map<Segment*, size_t>& segment_index_map);
+	void ComputeIntersectionsAndAggregate(const MapNodeIdToSegmentList& octree_segments,
+		const UserParameters& p);
+
 	void ResetAndNameVtkArrays();
 	My_Octree_iterator* BuildIterator(const UserParameters& p);
-	void AggregateValuesInCells(My_Octree_iterator* iterator);
+	void AttachValuesToHexahedrons(My_Octree_iterator* iterator);
 	void AssembleUnstructuredGrid(vtkInformationVector* outputVector);
 	void GenerateEdges(vtkInformationVector* outputVector, const UserParameters& p);
 	void EnsureArraySelectionInitialized();
 
 
-  // Not implemented TODO ?
-  vtkVascReader(const vtkVascReader&);
-  void operator=(const vtkVascReader&);
+	// Not implemented TODO ?
+	vtkVascReader(const vtkVascReader&);
+	void operator=(const vtkVascReader&);
 
 };
 
