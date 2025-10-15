@@ -33,7 +33,7 @@ For older GCC versions, that don't provide the header `#include <execution>`, th
 To build a plugin, use CMake and provide the location of the [CGAL library](https://github.com/CGAL/cgal/releases/tag/v5.6) with `CGAL_DIR`. For example:
 ```
   cd <path-to-build-dir>
-  cmake -DCGAL_DIR=~/CGAL/releases/CGAL-4.9/cmake/platforms/release -DParaView_DIR=<PATH-TO-Paraview-DIR> <path-to-dir-containing-plugin's-CMakeLists.txt>
+  cmake -DCGAL_DIR=~/CGAL/releases/CGAL-5.6/cmake/platforms/release -DParaView_DIR=<PATH-TO-Paraview-DIR> <path-to-dir-containing-plugin's-CMakeLists.txt>
   make
 ```
 
@@ -45,9 +45,8 @@ Until Paraview 5.6.0 (included), the variable `Paraview_DIR` is simply the build
 
 
 ### Loading the Plugin in Paraview
+Launch Paraview, go to `Tools->Manage Plugins` and click on `Load New`. Select the library file of your plugin in the list, and click `Close`. The library file should be in `{BUILD_DIR}/bin/paraview-5.11/plugins/VascReader/Release/`
 
-Launch Paraview, go to `Tools->Manage Plugins` and click on `Load New`. Select the library file of your plugin in the list, and click `Close`.
-Your plugin is now ready to use!
 You can now open a `.hdf5` file from the `File` -> `Open` menu
 
 > **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required**
