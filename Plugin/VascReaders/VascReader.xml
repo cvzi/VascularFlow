@@ -23,19 +23,19 @@
 			<IntVectorProperty command="SetScalarFilterEnabled" label="Filter by value" default_values="0" name="ScalarFilterEnabled" number_of_elements="1">
 				<BooleanDomain name="bool" />
 				<Documentation>
-					TODO
+					Filter the octree with an interval query.
 				</Documentation>
 			</IntVectorProperty>
 			<IntVectorProperty command="SetPercentageFilterEnabled" label="Filter by percent" default_values="0" name="PercentageFilterEnabled" number_of_elements="1">
 				<BooleanDomain name="bool" />
 				<Documentation>
-					TODO
+					Filter the octree with an interval query.
 				</Documentation>
 			</IntVectorProperty>
 			<IntVectorProperty command="SetScalarFilterInverted" label="Invert" default_values="0" name="ScalarFilterInverted" number_of_elements="1">
 				<BooleanDomain name="bool" />
 				<Documentation>
-					TODO
+					Invert the interval query selection.
 				</Documentation>
 			</IntVectorProperty>
 			<DoubleVectorProperty name="ScalarRange" label="Value (min/max):" command="SetScalarRange" number_of_elements="2" default_values="-20.0 20.0">

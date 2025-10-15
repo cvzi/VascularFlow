@@ -57,30 +57,6 @@
 #endif
 
 
-/*
-
-TODO
-
-min octree level like max octree level
-
-Radius change logarithmic
-
-write a readme
-
-reload when fake point changed
-
-visually debug: intersections & "intersection parent vs children
-
-Full level: add checkbox that subdives the bigger nodes into smaller ones
-
-faster intersection option: skip if start point is not outside of box
-
-flowin edges is wrong. Need to use tree structure -> exclude any child edges
-
-
-*/
-
-
 // Declare the plugin
 vtkStandardNewMacro(vtkVascReader);
 
@@ -149,7 +125,7 @@ void vtkVascReader::SelectionModifiedCallback(
 	// TODO "Apply" needs to have an effect if the selection has changed
 
 	//auto self = static_cast<vtkVascReader*>(clientdata);
-	//vtkWarningWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
+	//vtkDebugWithObjectMacro(obj, << "vtkVascReader::SelectionModifiedCallback(," << i << ",,)");
 	static_cast<vtkVascReader*>(clientdata)->Modified();
 }
 
@@ -307,7 +283,7 @@ void vtkVascReader::SetScalarSelectionArrayStatus(const char* name, int status)
 }
 
 
-
+//----------------------------------------------------------------------------
 // Main method that VTK calls to execute the filter when you press "Apply" in the ParaView Plugin
 // * Read the dataset
 // * Generate an octree
@@ -343,17 +319,13 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	// If the user enabled filtering, then the intervals need to be added to the octree nodes for efficient filtering
 	// This is done only when the user enables filtering, or whenever the octree has changed.
 	if ((p.percentage_filter_enabled || p.scalar_filter_enabled) && this->Cache.node_min_max_map.size() == 0) {
-		vtkWarningWithObjectMacro(this, << "Calculate min/max...");
+		vtkDebugWithObjectMacro(this, << "Calculate min/max...");
 		this->UpdateProgress(0.0);
 		int leaf_counter = 0;
 		auto tr = this->Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-#if __has_include(<execution>)
-		vtkWarningWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
-		std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-#else
-		vtkWarningWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
+
 		std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-#endif
+
 			if (this->GetAbortExecute()) return;
 			Octree::Node node = leaf;
 			NodeData* nodeData = this->Cache.get_from_octree_cell(leaf).get();
@@ -369,20 +341,22 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 				}
 				node = node.parent();
 			}
+
 			leaf_counter++;
 			if (!(leaf_counter % 100)) {
-				vtkWarningWithObjectMacro(this, << "Calculate min/max "
+				vtkDebugWithObjectMacro(this, << "Calculate min/max "
 					<< (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves))
 					<< " %");
 				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves));
 			}
+
 			});
-		vtkWarningWithObjectMacro(this, << "Min/max Calculated!");
+		vtkDebugWithObjectMacro(this, << "Min/max Calculated!");
 			}
 
 
 	// Now data is converted to VTK structures for visualization
-	vtkWarningWithObjectMacro(this, << "Generate cell data");
+	vtkDebugWithObjectMacro(this, << "Generate cell data");
 	this->UpdateProgress(0.0);
 	this->ResetAndNameVtkArrays();
 
@@ -399,6 +373,7 @@ int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
 	}
 
 
+//----------------------------------------------------------------------------
 // Put all the user parameters into a struct for easier passing
 vtkVascReader::UserParameters vtkVascReader::CollectUserParameters() {
 #if defined(USE_DOUBLE_PRECISION)
@@ -453,12 +428,12 @@ vtkVascReader::UserParameters vtkVascReader::CollectUserParameters() {
 }
 
 
-
+//----------------------------------------------------------------------------
 // Parse the fakePoint string from user input and add it to the cache
 void vtkVascReader::fakePoint() {
 	char* cs = GetFakePoint();
 	if (!cs) {
-		vtkWarningWithObjectMacro(this, << "fakePoint() unset");
+		vtkDebugWithObjectMacro(this, << "fakePoint() unset");
 		return;
 	}
 
@@ -468,13 +443,12 @@ void vtkVascReader::fakePoint() {
 		Cache.points.insert(p);
 	}
 	else {
-		vtkWarningWithObjectMacro(this, << "Failed to parse fakePoint");
+		vtkDebugWithObjectMacro(this, << "Failed to parse fakePoint");
 	}
 }
 
-/*
-Convert a string of the form "x,y,z" to a Point
-*/
+//----------------------------------------------------------------------------
+// Convert a string of the form "x,y,z" to a Point
 bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 	std::string str(cs);
 	std::vector<std::string> results;
@@ -482,7 +456,7 @@ bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 	boost::algorithm::split(results, str, boost::is_any_of(","));
 
 	if (results.size() != 3) {
-		vtkWarningWithObjectMacro(this, << "pointFromChars() #" << results.size());
+		vtkDebugWithObjectMacro(this, << "pointFromChars() #" << results.size());
 		return false;
 	}
 	try {
@@ -497,15 +471,14 @@ bool vtkVascReader::pointFromChars(const char* cs, Point& point) {
 		return true;
 	}
 	catch (const std::invalid_argument& e) {
-		vtkWarningWithObjectMacro(this, << "pointFromChars() Failed " << e.what());
+		vtkDebugWithObjectMacro(this, << "pointFromChars() Failed " << e.what());
 		return false;
 	}
 }
 
 
-/*
-Read the dimensions of a hdf5 array/space
-*/
+//----------------------------------------------------------------------------
+// Read the dimensions of a hdf5 array/space
 void vtkVascReader::read_dimensions(hid_t file, hsize_t& rows, hsize_t& cols) {
 	hsize_t dims[10];
 
@@ -520,6 +493,8 @@ void vtkVascReader::read_dimensions(hid_t file, hsize_t& rows, hsize_t& cols) {
 	H5Sclose(space);
 }
 
+//----------------------------------------------------------------------------
+// Read the healthy flow from the hdf5 file
 void vtkVascReader::read_healthy_flow(hid_t file) {
 	const char* path = FLOW_GROUP_HEALTHY_FLOW_ARRAY_PATH;
 	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
@@ -539,7 +514,7 @@ void vtkVascReader::read_healthy_flow(hid_t file) {
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkWarningWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
 	Cache.flow_healthy = (Real*)malloc(sizeof(Real) * rows);
 	H5Dread(dset, HDF5_REAL_TYPE, H5S_ALL, space, H5P_DEFAULT, Cache.flow_healthy);
@@ -547,6 +522,9 @@ void vtkVascReader::read_healthy_flow(hid_t file) {
 	H5Dclose(dset);
 }
 
+
+//----------------------------------------------------------------------------
+// Read the damaged flow from the hdf5 file
 void vtkVascReader::read_damaged_flow(hid_t file) {
 	const char* path = FLOW_GROUP_DAMAGED_FLOW_ARRAY_PATH;
 	hid_t dset = H5Dopen2(file, path, H5P_DEFAULT);
@@ -566,7 +544,7 @@ void vtkVascReader::read_damaged_flow(hid_t file) {
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkWarningWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << path << " dimensions:" << ndims);
 
 	Cache.flow_damaged = (Real*)malloc(sizeof(Real) * rows);
 	H5Dread(dset, HDF5_REAL_TYPE, H5S_ALL, space, H5P_DEFAULT, Cache.flow_damaged);
@@ -574,24 +552,26 @@ void vtkVascReader::read_damaged_flow(hid_t file) {
 	H5Dclose(dset);
 }
 
+//----------------------------------------------------------------------------
+// Read the damaged radius from the hdf5 file
 void vtkVascReader::read_damaged_radii(hid_t file) {
-	vtkWarningWithObjectMacro(this, << "Reading " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH);
-	vtkWarningWithObjectMacro(this, << "From " << file);
+	vtkDebugWithObjectMacro(this, << "Reading " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH);
+	vtkDebugWithObjectMacro(this, << "From " << file);
 	hid_t dset = H5Dopen2(file, DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH, H5P_DEFAULT);
-	vtkWarningWithObjectMacro(this, << "dset" << dset);
+	vtkDebugWithObjectMacro(this, << "dset" << dset);
 	if (dset < 0) {
-		vtkWarningWithObjectMacro(this, << "dset < 0");
+		vtkDebugWithObjectMacro(this, << "dset < 0");
 		Cache.radii_damaged = nullptr;
 		return;
 	}
-	vtkWarningWithObjectMacro(this, << "dset >= 0");
+	vtkDebugWithObjectMacro(this, << "dset >= 0");
 
 	hsize_t dims[10];
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 	hsize_t rows = dims[0];
 
-	vtkWarningWithObjectMacro(this, << "HDF5 " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH << " dimensions:" << ndims);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << DAMAGE_GROUP_DAMAGED_RADII_ARRAY_PATH << " dimensions:" << ndims);
 
 	Cache.radii_damaged = (Real*)malloc(sizeof(Real) * rows);
 	H5Dread(dset, HDF5_REAL_TYPE, H5S_ALL, space, H5P_DEFAULT, Cache.radii_damaged);
@@ -599,6 +579,8 @@ void vtkVascReader::read_damaged_radii(hid_t file) {
 	H5Dclose(dset);
 }
 
+//----------------------------------------------------------------------------
+// Read the geometry of the vascular network from the hdf5 file
 void vtkVascReader::read_geometry(hid_t file) {
 	hsize_t dims[10];
 
@@ -607,7 +589,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 	hid_t space = H5Dget_space(dset);
 	int ndims = H5Sget_simple_extent_dims(space, dims, NULL);
 
-	vtkWarningWithObjectMacro(this, << "HDF5 " << GEOM_GROUP_GEOM_ARRAY_PATH << " dimensions:" << ndims);
+	vtkDebugWithObjectMacro(this, << "HDF5 " << GEOM_GROUP_GEOM_ARRAY_PATH << " dimensions:" << ndims);
 
 	hsize_t rows = dims[0];
 	hsize_t cols = dims[1];
@@ -637,7 +619,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 		Cache.radius = (Real*)malloc(sizeof(Real) * rows);
 	}
 
-	vtkWarningWithObjectMacro(this, << "Create Segments from points.... ");
+	vtkDebugWithObjectMacro(this, << "Create Segments from points.... ");
 
 	SetProgressText("Create Segments from points");
 	UpdateProgress(0.0);
@@ -646,7 +628,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 	for (hsize_t row_chunk_index = 0; row_chunk_index < row_chunk_count; ++row_chunk_index) {
 		count[0] = row_chunk_index == row_chunk_count - 1 ? rows - (row_chunk_index * row_chunk_size) : row_chunk_size;
 		offset[0] = row_chunk_index * row_chunk_size;
-		vtkWarningWithObjectMacro(this, << "Reading rows " << offset[0] << " - " << (offset[0] + count[0]) << " " << ((((Real)offset[0] / rows) * 100.0)) << "% ..");
+		vtkDebugWithObjectMacro(this, << "Reading rows " << offset[0] << " - " << (offset[0] + count[0]) << " " << ((((Real)offset[0] / rows) * 100.0)) << "% ..");
 		H5Sselect_hyperslab(filespace, H5S_SELECT_SET, offset, NULL, count, NULL);
 		H5Sselect_hyperslab(bufferspace, H5S_SELECT_SET, buffer_start, NULL, count, NULL);
 		H5Dread(dset, H5_NATIVE_REAL, bufferspace, filespace, H5P_DEFAULT, buffer);
@@ -667,7 +649,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 		}
 
 		if (vertex_point_map.size() > 500000) {
-			vtkWarningWithObjectMacro(this, << "Clearing points map");
+			vtkDebugWithObjectMacro(this, << "Clearing points map");
 			vertex_point_map.clear();
 			vertex_point_map.reserve(500000);
 		}
@@ -684,9 +666,9 @@ void vtkVascReader::read_geometry(hid_t file) {
 	}
 
 
-	vtkWarningWithObjectMacro(this, << "Reading geometry finished!");
-	vtkWarningWithObjectMacro(this, << "Found " << Cache.points.number_of_points() << " points");
-	vtkWarningWithObjectMacro(this, << "Found " << Cache.segments.size() << " edges");
+	vtkDebugWithObjectMacro(this, << "Reading geometry finished!");
+	vtkDebugWithObjectMacro(this, << "Found " << Cache.points.number_of_points() << " points");
+	vtkDebugWithObjectMacro(this, << "Found " << Cache.segments.size() << " edges");
 
 	vertex_point_map.clear();
 
@@ -698,6 +680,7 @@ void vtkVascReader::read_geometry(hid_t file) {
 }
 
 
+//----------------------------------------------------------------------------
 // Load the geometry from HDF5 and generate the octree
 void vtkVascReader::LoadGeometryAndGenerateOctree(hid_t file, UserParameters& p) {
 	vtkDebugWithObjectMacro(this, << "Cache.ShouldReloadOctree()): "
@@ -731,7 +714,8 @@ void vtkVascReader::LoadGeometryAndGenerateOctree(hid_t file, UserParameters& p)
 	vtkDebugWithObjectMacro(this, << "Octree created!");
 }
 
-// If necessary, refine the octree,  then fill the octree cells with segments, calculate the intersection between segments and cells
+//----------------------------------------------------------------------------
+// If necessary, refine the octree, then sort the blood vessels into the octree cells
 MapNodeIdToSegmentList vtkVascReader::RefineAndFillOctree(hid_t file, UserParameters& p) {
 
 	vtkDebugWithObjectMacro(this, << "Octree depth:" << this->Cache.octree->depth());
@@ -794,8 +778,8 @@ MapNodeIdToSegmentList vtkVascReader::RefineAndFillOctree(hid_t file, UserParame
 	return octree_segments;
 }
 
+//----------------------------------------------------------------------------
 // Reset and name all vtk arrays
-
 void vtkVascReader::EnsureScalarsLoaded(hid_t file) {
 	this->UpdateProgress(0.0);
 	this->SetProgressText("Read flow values");
@@ -824,22 +808,25 @@ void vtkVascReader::EnsureScalarsLoaded(hid_t file) {
 	}
 }
 
+//----------------------------------------------------------------------------
+// Build a hash map from Segment* to its index in the Cache.segments vector
 void vtkVascReader::BuildSegmentIndexMap(std::unordered_map<Segment*, size_t>& segment_index_map) {
 	this->SetProgressText("Create hash map for flow values");
-	vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
+	vtkDebugWithObjectMacro(this, << "Create hash map for flow values");
 	size_t index = 0;
 	for (auto iter = this->Cache.segments.begin(); iter != this->Cache.segments.end(); ++iter) {
 		segment_index_map[&(*iter)] = index++;
 	}
 }
 
+//----------------------------------------------------------------------------
 // Computes the intersections between octree cells and segments, aggregates the scalar values of the intersecting segments in each octree cell
 void vtkVascReader::ComputeIntersectionsAndAggregate(const MapNodeIdToSegmentList& octree_segments,
 	const UserParameters& p) {
 
 
 	this->SetProgressText("Create hash map for flow values");
-	vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
+	vtkDebugWithObjectMacro(this, << "Create hash map for flow values");
 	std::unordered_map<Segment*, size_t> segment_index_map;
 	this->BuildSegmentIndexMap(segment_index_map);
 
@@ -867,7 +854,7 @@ void vtkVascReader::ComputeIntersectionsAndAggregate(const MapNodeIdToSegmentLis
 
 #if __has_include(<execution>)
 	vtkDebugWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
-	std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+	std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
 #else
 	vtkErrorWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
 	std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
@@ -1038,7 +1025,7 @@ void vtkVascReader::ComputeIntersectionsAndAggregate(const MapNodeIdToSegmentLis
 		this->Cache.node_data_map.emplace(nodeId(leaf), nodeData);
 		leaf_counter++;
 		if (!(leaf_counter % 100)) {
-			vtkWarningWithObjectMacro(this, << "Calculate intersections "
+			vtkDebugWithObjectMacro(this, << "Calculate intersections "
 				<< (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves))
 				<< " %");
 			this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves));
@@ -1058,6 +1045,9 @@ void vtkVascReader::ComputeIntersectionsAndAggregate(const MapNodeIdToSegmentLis
 
 	this->Cache.SetCacheFilled();
 }
+
+//----------------------------------------------------------------------------
+// Reset and name all VTK arrays
 void vtkVascReader::ResetAndNameVtkArrays() {
 	this->all_cells->Reset();
 	this->all_vtk_points->Reset();
@@ -1092,6 +1082,8 @@ void vtkVascReader::ResetAndNameVtkArrays() {
 	this->flowin_edges_count_array->SetName(array_name_flowin_edges);
 }
 
+
+//----------------------------------------------------------------------------
 // Create an iterator to traverse the octree based on user parameters
 My_Octree_iterator* vtkVascReader::BuildIterator(const UserParameters & p) {
 	if (p.maxOctreeLevelsToDisplay > 0) {
@@ -1200,13 +1192,15 @@ My_Octree_iterator* vtkVascReader::BuildIterator(const UserParameters & p) {
 	}
 
 	if (p.subtree_filter_enabled) {
-		vtkWarningWithObjectMacro(this, << "Using Subtree_iterator");
+		vtkDebugWithObjectMacro(this, << "Using Subtree_iterator");
 		return new Subtree_iterator(this->Cache.octree, p.subtree_point, this->GetSubtreeLevel());
 	}
 
 	return new Leaves_iterator(this->Cache.octree);
 }
 
+
+//----------------------------------------------------------------------------
 // Traverse the octree and create vtk hexahedrons for each octree cell that passed the filter, attach the aggregated scalar values to the vtk hexahedrons
 void vtkVascReader::AttachValuesToHexahedrons(My_Octree_iterator * iterator) {
 	CGAL::Bbox_3 bbox;
@@ -1266,7 +1260,7 @@ void vtkVascReader::AttachValuesToHexahedrons(My_Octree_iterator * iterator) {
 
 		if (!nodeData) continue;
 		if (nodeData->InvolvedEdgesSize() == 0) {
-			vtkWarningWithObjectMacro(this, << "Skip nodes that don't have any edges inside of them");
+			vtkDebugWithObjectMacro(this, << "Skip nodes that don't have any edges inside of them");
 			continue;
 		}
 		if (!(leaf_counter % 100)) {
@@ -1282,8 +1276,8 @@ void vtkVascReader::AttachValuesToHexahedrons(My_Octree_iterator * iterator) {
 	}
 }
 
-
-
+//----------------------------------------------------------------------------
+// Create a vtkHexahedron from the octree cell
 void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth) {
 	Real box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 
@@ -1338,11 +1332,9 @@ void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox
 }
 
 
+//----------------------------------------------------------------------------
+// Create vtkPolyLines from the vascular segments and add them to the vtkPolyData
 void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntilLevel, int  maxOctreeLevelsToDisplay) {
-	/*
-	Show edges of vascular network as vtkPolyLine in vtkPolyData
-	*/
-
 	vtkNew<vtkPoints> edges_vtk_points;
 	vtkNew<vtkCellArray> edges_vtk_cells;
 
@@ -1443,7 +1435,8 @@ void vtkVascReader::addEdgesToPolyData(vtkPolyData* polyData, int showEdgesUntil
 	polyData->GetCellData()->AddArray(flow_cross_section_change_array);
 }
 
-
+//----------------------------------------------------------------------------
+// Create a single vtkPolyLine from a CGAL Segment and add scalar values to the vtk arrays
 void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	vtkNew<vtkPoints>& points,
 	vtkNew<vtkCellArray>& cells,
@@ -1454,9 +1447,6 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 	vtkNew<VtkRealArray>& damaged_flow_array,
 	vtkNew<VtkRealArray>& flow_change_array,
 	vtkNew<VtkRealArray>& flow_cross_section_change_array) {
-	/*
-	Create a single vtkPolyLine from a CGAL Segment and add scalar values to the vtk arrays
-	*/
 
 	Real r = Cache.radius[segment_index];
 	Real r_damaged = Cache.radii_damaged[segment_index];
@@ -1496,8 +1486,10 @@ void vtkVascReader::segmentToVtkPolyLine(const size_t segment_index,
 }
 
 
+//----------------------------------------------------------------------------
+// Assemble the vtkUnstructuredGrid from the points, hexahedrons and scalar arrays
 void vtkVascReader::AssembleUnstructuredGrid(vtkInformationVector * outputVector) {
-	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
+	vtkDebugWithObjectMacro(this, << "Create vtkUnstructuredGrid");
 	vtkInformation* outInfo = outputVector->GetInformationObject(0);
 	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
 	all_uGrid->SetPoints(this->all_vtk_points);
@@ -1518,16 +1510,18 @@ void vtkVascReader::AssembleUnstructuredGrid(vtkInformationVector * outputVector
 	all_uGrid->GetCellData()->AddArray(this->flowin_edges_count_array);
 }
 
+//----------------------------------------------------------------------------
 // Generate edges of the octree up to a certain level for visualization
 void vtkVascReader::GenerateEdges(vtkInformationVector * outputVector, const UserParameters & p) {
 	if (!p.showEdges) return;
-	vtkWarningWithObjectMacro(this, << "Showing edges from " << p.showEdgesUntilLevel
+	vtkDebugWithObjectMacro(this, << "Showing edges from " << p.showEdgesUntilLevel
 		<< " of " << this->Cache.octree->depth() << " levels");
 	vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
 	vtkPolyData* polyData = vtkPolyData::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
 	this->addEdgesToPolyData(polyData, p.showEdgesUntilLevel, p.maxOctreeLevelsToDisplay);
 }
 
+//----------------------------------------------------------------------------
 // Create the arrays for the filter selection by the user
 void vtkVascReader::EnsureArraySelectionInitialized() {
 	if (this->PointDataArraySelection->GetNumberOfArrays() != 0) return;

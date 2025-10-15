@@ -38,8 +38,6 @@ bool operator==(Vertex const& l, Vertex const& r)
 }
 
 
-
-
 std::size_t hash_value(Vertex const& v)
 {
 	using boost::hash_value;
@@ -51,14 +49,9 @@ std::size_t hash_value(Global_coordinates const& v)
 	return hash_value(as_tuple(v));
 }
 
-
-
 std::ostream& operator<<(std::ostream& os, NodeId ni) {
 	return os << "NodeId{(" << ni.x << " " << ni.y << " " << ni.z << ") (" << ni.d << ")}";
 }
-
-
-
 
 Point create_point(MapVertexToPoint* m, Point_set* points, Vertex const& v) {
 	auto iter = m->find(v);
@@ -87,7 +80,6 @@ void add_to_octree_cell(MapNodeIdToSegmentList* m, Node const& node, Segment* se
 	}
 }
 
-
 const std::list<Segment*>* get_from_octree_cell(const MapNodeIdToSegmentList* m, Node const& node) {
 	auto iter = m->find(nodeId(node));
 	if (iter == m->end()) {
@@ -97,7 +89,6 @@ const std::list<Segment*>* get_from_octree_cell(const MapNodeIdToSegmentList* m,
 		return &(iter->second);
 	}
 }
-
 
 NodeAndNodeMinMax* get_cell_min_max_node(MapNodeIdToNodeNodeMinMax* m, Node const& node) {
 	auto iter = m->find(nodeId(node));

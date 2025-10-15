@@ -26,7 +26,7 @@ make
 * ParaView: Tested with version 5.6 and 5.11.
 
 The plugin uses the execution policies from C++17 e.g. `std::execution::par`. As per this table https://stackoverflow.com/a/77563340/ it requires at least GCC 9.
-For older GCC the parallelization can easily be removed from the code by removing the `#include <execution>` header and removing the `std::execution::par_unseq` from the two lines that use it like this: `std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), ...` is changed into `std::for_each(tr.begin(), tr.end(), ...`
+For older GCC versions, that don't provide the header `#include <execution>`, the parallelization is automatically disabled and the loops run sequentially.
 
 ### Building the Plugin
 
@@ -37,9 +37,12 @@ To build a plugin, use CMake and provide the location of the [CGAL library](http
   make
 ```
 
+You can switch between using `float` and `double` floating point precision with the cmake option `USE_DOUBLE_PRECISION`. To enable `double` precision, add `-DUSE_DOUBLE_PRECISION=ON` to the cmake command.
+
 Until Paraview 5.6.0 (included), the variable `Paraview_DIR` is simply the build directory, where the file `ParaViewConfig.cmake` can be found. 
 
 > **_NOTE:_** **Be careful to use the same version of Qt when compiling the plugin and when compiling Paraview.**
+
 
 ### Loading the Plugin in Paraview
 
@@ -49,9 +52,40 @@ You can now open a `.hdf5` file from the `File` -> `Open` menu
 
 > **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required**
 
+### Interaction with the Plugin
+
+Once the plugin is loaded, you can open a `.hdf5` file from the `File` -> `Open` menu.
+
+In the `Properties` panel, press Apply to generate the octree. The octree will appear in the 3D view.
+
+You can configure the plugin further in the `Properties` panel:
+
+**Bucket size**:
+The bucket size is the number of vertices in each octree leaf.
+
+**Filter by value/by percent**:
+When enabled, the reader will filter the octree cells with an interval query on the octree.
+The filtering is done before the data is converted into VTK objects and send to Paraview.
+It can reduce the memory consumption and speed up the rendering, but it also means the filtered data cannot be accessed in Paraview.
+Alternatively, you can disable this option and use one of Paraview's built-in filters to filter the octree cells or hide octree cells with transparency.
+
+**Max. octree level**:
+The maximum octree level to show. At 0 (default) all levels are shown. If you use this, the above filter does not apply.
+
+**Show edges until octree level**:
+Shows some of the edges of vascular network segments until the specified octree level. This can help to visualize the vascular network structure. The edges can be turned into 3D tubes with ParaView's TubeFilter.
+If you enable this, you also have to enable the "eye" icon next to "Edges" in the pipeline browser to actually render the edges.
+
+**Show only a subtree**
+Specify a point in space, and the octree cell containing this point will be used as the root of a subtree to display. With the *parents* slider you can also choose to show some of the parent nodes.
+
+**Move octree**
+For some datasets, one corner of the octree might be placed directly on the origin or the first octree division is placed on one of the large edges of the vascular network. This can make it difficult to see the octree structure, especially if a coordinate-grid is shown. You can use this option to move the octree away from the origin. You supply a single point, that is added to the octree as its first point to infuence the outer cube of the octree.
+
+
 ### Further Information
 
 This project is based on the tutorial and code at https://github.com/CGAL/cgal-paraview-plugins
 
-You can find further information on VTK and Paraview on their [wiki](https://vtk.org/Wiki/VTK/) and [documentation](https://vtk.org/documentation/) pages. For CGAL questions or issues, you can use the channels described on [this page](https://www.cgal.org/mailing_list.html) as well as the issues of this Github repository.
-
+You can find further information on VTK and Paraview on their [wiki](https://vtk.org/Wiki/VTK/) and [documentation](https://vtk.org/documentation/) pages.
+For infomration on CGAL, see https://www.cgal.org/.
