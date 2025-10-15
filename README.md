@@ -1,8 +1,22 @@
 ## VascReaders
 
-A reader for vascular network data from hdf5 files. Octrees...
+Reads a vascular network data from an hdf5 file and generates an octree.
+
+### Plugin requirements
+
+* cmake version 3.11 or higher
+* Boost library version 1.71 or higher
+* CGAL version 5.3 or higher
+* ParaView: Tested with version 5.6 and 5.11.
+
+The plugin uses the execution policies from C++17 e.g. `std::execution::par`. As per this table https://stackoverflow.com/a/77563340/ it requires at least GCC 9.
+For older GCC versions, that don't provide the header `#include <execution>`, the parallelization is automatically disabled and the loops run sequentially.
+
+> **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required**
 
 ### Building Paraview from Sources
+
+If you don't have a Paraview build yet, you can build it from sources:
 
 First, obtain Paraview's sources from [the official repository](https://gitlab.kitware.com/paraview/paraview). You can either directly download the release 5.6, or clone the repository and check out the tag `5.6`. Note that if you chose to clone the repository, you will also need to update the submodules. To do so, go to the source directory, and run:
 
@@ -18,19 +32,9 @@ cmake <path-to-Paraview-sources>
 make
 ```
 
-### Plugin requirements
-
-* cmake version 3.11 or higher
-* Boost library version 1.71 or higher
-* CGAL version 5.3 or higher
-* ParaView: Tested with version 5.6 and 5.11.
-
-The plugin uses the execution policies from C++17 e.g. `std::execution::par`. As per this table https://stackoverflow.com/a/77563340/ it requires at least GCC 9.
-For older GCC versions, that don't provide the header `#include <execution>`, the parallelization is automatically disabled and the loops run sequentially.
-
 ### Building the Plugin
 
-To build a plugin, use CMake and provide the location of the [CGAL library](https://github.com/CGAL/cgal/releases/tag/v5.6) with `CGAL_DIR`. For example:
+To build the plugin, use CMake and provide the location of the [CGAL library](https://github.com/CGAL/cgal/releases/tag/v5.6) with `CGAL_DIR`. For example:
 ```
   cd <path-to-build-dir>
   cmake -DCGAL_DIR=~/CGAL/releases/CGAL-5.6/cmake/platforms/release -DParaView_DIR=<PATH-TO-Paraview-DIR> <path-to-dir-containing-plugin's-CMakeLists.txt>
@@ -47,9 +51,9 @@ Until Paraview 5.6.0 (included), the variable `Paraview_DIR` is simply the build
 ### Loading the Plugin in Paraview
 Launch Paraview, go to `Tools->Manage Plugins` and click on `Load New`. Select the library file of your plugin in the list, and click `Close`. The library file should be in `{BUILD_DIR}/bin/paraview-5.11/plugins/VascReader/Release/`
 
-You can now open a `.hdf5` file from the `File` -> `Open` menu
+You can now open a `.hdf5` file from the `File` -> `Open` menu.
 
-> **_NOTE:_** **Since a Paraview plugin can only be loaded within the same version of Paraview that it was built with, a developer version of Paraview is required**
+You can find a sample file with a small vascular network at `sample/fake-5gen-3D.h5`, this network doesn't contain simulation results, but random data for testing.
 
 ### Interaction with the Plugin
 
