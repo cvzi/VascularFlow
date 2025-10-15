@@ -11,6 +11,7 @@
 #include <iterator>
 #include <limits>
 #include <algorithm>
+#include <memory>
 
 #include <chrono>
 
@@ -44,6 +45,8 @@
 #include "vtkVascReader.h"
 #include "myTypes.h"
 #include "OctreeIterator.h"
+
+
 
 
 // Decide reading precision for HDF5 files
@@ -425,1015 +428,6 @@ vtkVascReader::~vtkVascReader()
 }
 
 
-// ----------------------------------------------------------------------------
-// Read the complete dataset into memory
-// Calculates an octree
-// Generates a vtkUnstructuredGrid containing the octree
-int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
-	vtkInformationVector** vtkNotUsed(inputVector),
-	vtkInformationVector* outputVector)
-{
-	vtkDebugWithObjectMacro(this, << "vtkVascReader::RequestData()");
-
-
-	#if defined(USE_DOUBLE_PRECISION)
-	vtkDebugWithObjectMacro(this, << "Using floating point precision: double");
-	#else
-	vtkDebugWithObjectMacro(this, << "Using floating point precision: float");
-	#endif
-
-
-	double* scalar_range = GetScalarRange();
-	bool scalar_filter_enabled = GetScalarFilterEnabled() > 0;
-	bool scalar_filter_inverted = GetScalarFilterInverted() > 0;
-	bool percentage_filter_enabled = GetPercentageFilterEnabled() > 0;
-	bool subtree_filter_enabled = GetSubtreeEnabled() > 0;
-	Point subtree_point;
-	if (subtree_filter_enabled) {
-		char* cs = GetSubtreePoint();
-		if (cs) {
-			subtree_filter_enabled = pointFromChars(cs, subtree_point);
-		}
-		else {
-			subtree_filter_enabled = false;
-		}
-
-	}
-
-
-	if (scalar_filter_enabled || percentage_filter_enabled)
-		vtkDebugWithObjectMacro(this, << "ScalarRange: " << scalar_range[0] << " - " << scalar_range[1] << (percentage_filter_enabled ? " %" : "") << (scalar_filter_inverted ? " inverted" : ""));
-
-
-	int maxOctreeLevelsToDisplay = GetMaxOctreeLevelsToDisplay();
-	maxOctreeLevelsToDisplay = maxOctreeLevelsToDisplay < 0 ? 0 : maxOctreeLevelsToDisplay;
-
-	char* filename = GetFileName();
-
-	vtkDebugWithObjectMacro(this, << "Cache.SetFileName( " << filename << " )");
-	Cache.SetFileName(filename);
-
-	int bucketSize = GetBucketSize();
-	bucketSize = bucketSize > 0 ? bucketSize : 1;
-
-	vtkDebugWithObjectMacro(this, << "Cache.SetBucketSize( " << bucketSize << " )");
-	Cache.SetBucketSize(bucketSize);
-
-	int showEdgesUntilLevel = GetShowEdgesLevel();
-	bool showEdges = GetShowEdgesEnabled() > 0 && showEdgesUntilLevel > 0;
-	vtkDebugWithObjectMacro(this, << "Show edges: " << (showEdges ? "yes " : "no ") << (showEdges ? GetShowEdgesLevel() : 0));
-
-	hid_t file = H5Fopen(filename, H5F_ACC_RDONLY, H5P_DEFAULT);
-
-	vtkDebugWithObjectMacro(this, << "Cache.ShouldReloadOctree()): " << (Cache.ShouldReloadOctree() ? "true" : "false"));
-	if (Cache.ShouldReloadOctree()) {
-
-		auto start_time = std::chrono::steady_clock::now();
-
-		read_geometry(file);
-
-		auto end_time = std::chrono::steady_clock::now();
-		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
-		if (seconds < 3) {
-			vtkWarningWithObjectMacro(this, << "[time] Read geometry in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
-		}
-		else {
-			vtkWarningWithObjectMacro(this, << "[time] Read geometry in " << seconds << " seconds");
-		}
-
-		// If bucket size is 0 (the default value), then set it to a reasonable value
-		if (GetBucketSize() == 0) {
-			bucketSize = Cache.rows / 1000;
-			bucketSize = bucketSize > 0 ? bucketSize : 1;
-			SetBucketSize(bucketSize);
-			Cache.SetBucketSize(bucketSize);
-			vtkDebugWithObjectMacro(this, << "Bucket size set to " << bucketSize);
-		}
-
-		// Create an octree from the points
-		UpdateProgress(0.5);
-		SetProgressText("Create octree");
-		Cache.octree = new Octree(Cache.points, Cache.points.point_map());
-		vtkDebugWithObjectMacro(this, << "Octree created!");
-	}
-
-	vtkDebugWithObjectMacro(this, << "Cache.ShouldReloadCells(): " << (Cache.ShouldReloadCells() ? "true" : "false"));
-	if (Cache.ShouldReloadCells()) {
-
-
-		vtkDebugWithObjectMacro(this, << "Octree depth:" << Cache.octree->depth());
-		SetProgressText(("Refine octree to bucket size " + std::to_string(bucketSize)).c_str());
-		UpdateProgress(0.0);
-		// Build the octree with a specific bucket size
-		auto start_time = std::chrono::steady_clock::now();
-
-		Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(bucketSize));
-		vtkDebugWithObjectMacro(this, << "Octree refined, new depth: " << Cache.octree->depth());
-
-		// Add edges into octree
-		SetProgressText("Sort edges into octree");
-		UpdateProgress(0.01);
-		vtkDebugWithObjectMacro(this, << "Sort edges into octree");
-		auto octree_segments = MapNodeIdToSegmentList();
-
-		Real seg_bbox_xmin, seg_bbox_xmax, seg_bbox_ymin, seg_bbox_ymax, seg_bbox_zmin, seg_bbox_zmax;
-		Bbox seg_bbox, node_bbox;
-
-
-		int i = 0;
-		for (auto iter = Cache.segments.begin(); iter != Cache.segments.end(); ++iter) {
-			seg_bbox = iter->bbox();
-			seg_bbox_xmin = seg_bbox.xmin();
-			seg_bbox_xmax = seg_bbox.xmax();
-			seg_bbox_ymin = seg_bbox.ymin();
-			seg_bbox_ymax = seg_bbox.ymax();
-			seg_bbox_zmin = seg_bbox.zmin();
-			seg_bbox_zmax = seg_bbox.zmax();
-
-			Node node = Cache.octree->locate(iter->point(0)); // start with node
-			node_bbox = Cache.octree->bbox(node);
-
-			// Check if the segment is inside the bbox
-			while (seg_bbox_xmin < node_bbox.xmin() || seg_bbox_xmax > node_bbox.xmax() ||
-				seg_bbox_ymin < node_bbox.ymin() || seg_bbox_ymax > node_bbox.ymax() ||
-				seg_bbox_zmin < node_bbox.zmin() || seg_bbox_zmax > node_bbox.zmax()) {
-				// it's not -> go one level up
-				node = node.parent();
-				node_bbox = Cache.octree->bbox(node);
-			}
-			add_to_octree_cell(&octree_segments, node, &(*iter));
-
-
-			if (!(++i % 100000)) {
-				this->UpdateProgress(static_cast<double>(i) / static_cast<double>(Cache.segments.size()));
-				vtkDebugWithObjectMacro(this, << "Sort edges into octree " << (100.0 * static_cast<double>(i) / static_cast<double>(Cache.segments.size())) << " %");
-				if (this->GetAbortExecute())
-				{
-					return 0;
-				}
-			}
-
-		}
-
-		auto end_time = std::chrono::steady_clock::now();
-		auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
-		if (seconds < 3) {
-			vtkWarningWithObjectMacro(this, << "[time] Octree refined in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
-		}
-		else {
-			vtkWarningWithObjectMacro(this, << "[time] Octree refined in " << seconds << " seconds");
-		}
-
-		UpdateProgress(0.0);
-
-		SetProgressText("Read flow values");
-		if (!Cache.flow_healthy) {
-			vtkDebugWithObjectMacro(this, << "Read flow values from HDF5");
-			read_healthy_flow(file);
-		}
-
-		SetProgressText("Read damaged flow values");
-		if (!Cache.flow_damaged) {
-			vtkDebugWithObjectMacro(this, << "Read damaged flow values from HDF5");
-			read_damaged_flow(file);
-		}
-
-		if (Cache.flow_damaged == nullptr) {
-			vtkErrorWithObjectMacro(this, << "This file has no damaged flow, using healthy flow!");
-			Cache.flow_damaged = (Real*)malloc(sizeof(Real) * Cache.rows);
-			memcpy(Cache.flow_healthy, Cache.flow_damaged, sizeof(Real) * Cache.rows);
-		}
-
-		if (!Cache.radii_damaged) {
-			vtkDebugWithObjectMacro(this, << "Read damaged radii values from HDF5");
-			read_damaged_radii(file);
-		}
-
-		if (Cache.radii_damaged == nullptr) {
-			vtkErrorWithObjectMacro(this, << "This file has no damaged radii, using healthy radii!");
-			Cache.radii_damaged = (Real*)malloc(sizeof(Real) * Cache.rows);
-			memcpy(Cache.radius, Cache.radii_damaged, sizeof(Real) * Cache.rows);
-		}
-
-		H5Fclose(file);
-
-		SetProgressText("Create hash map for flow values");
-		vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
-		std::unordered_map<Segment*, size_t> segment_index_map;
-		size_t index = 0;
-		for (auto iter = Cache.segments.begin(); iter != Cache.segments.end(); ++iter) {
-			segment_index_map[&(*iter)] = index++;
-		}
-
-		// Traverse octree using Leaves_traversal
-		SetProgressText("Traverse octree and calculate intersections...");
-
-		if (Cache.number_of_leaves < 0) {
-			auto iter = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-			Cache.number_of_leaves = std::distance(iter.begin(), iter.end());
-		}
-
-		if (Cache.number_of_leaves < 65) {
-			vtkDebugWithObjectMacro(this, << "Bucket size '" << bucketSize << "' is too small resulting in only " << Cache.number_of_leaves << " octree leaves");
-		}
-		else {
-			vtkDebugWithObjectMacro(this, << "#Leaves: " << Cache.number_of_leaves);
-		}
-
-		SetProgressText(("Traverse octree and calculate intersections... #" + std::to_string(Cache.number_of_leaves)).c_str());
-		UpdateProgress(0.0);
-
-		int leaf_counter = 0;
-
-		/*
-		This loop traverses all the leaves of the octree and calculates the intersections for each leaf.
-		It is parallelized using std::execution::par_unseq. Most of the loop only reads from std-containers
-		which can be done without locking the threads. The last line of the loop is locked with a mutex to
-		store the results in a std-container (it map an octree cell to a NodeData object).
-		For an sequential execution, std::execution::par_unse can be replaced with std::execution::seq.
-		*/
-		start_time = std::chrono::steady_clock::now();
-		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-		//std::for_each(std::execution::par_unseq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		#if __has_include(<execution>)
-		  vtkDebugWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
-		  std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		#else
-		vtkErrorWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
-		  std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		#endif
-			if (this->GetAbortExecute()) {
-				return;
-			}
-
-			// Calculate intersection of the edges (Segments) with the cell
-			int segment_counter = 0;
-			Real total_healthy_flow = 0.0;
-			Real total_damaged_flow = 0.0;
-			Real total_healthy_flow_area = 0.0;
-			Real total_damaged_flow_area = 0.0;
-			Real radius_healthy_total = 0.0;
-			Real radius_damaged_total = 0.0;
-
-			Real sum_raw_healthy_flow = 0.0;
-			Real sum_raw_damaged_flow = 0.0;
-
-			Real max_healthy_flow = 0.0;
-			Real max_damaged_flow = 0.0;
-
-			Real flow_healthy = 0.0;
-			Real flow_damaged = 0.0;
-
-			std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
-			std::list<IntersectionData*> intersectionDataList = std::list<IntersectionData*>();
-
-			Real r, r_damaged, len, segment_area_healthy, segment_area_damaged;
-			Real contained_length;
-			size_t segment_index;
-
-			int flowin_segment_counter = 0;
-
-			CGAL::Bbox_3 bbox = Cache.octree->bbox(leaf);
-
-			// Edges that are fully contained in the cell
-			std::list<Segment*>* contained_segments = get_from_octree_cell(&octree_segments, leaf);
-			if (contained_segments) {
-				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
-					segment_index = segment_index_map[*segment];
-					r = Cache.radius[segment_index];
-					r_damaged = Cache.radii_damaged[segment_index];
-					radius_healthy_total += r;
-					radius_damaged_total += r_damaged;
-
-					flow_healthy = Cache.flow_healthy[segment_index];
-					flow_damaged = Cache.flow_damaged[segment_index];
-
-
-					len = segment_length_p(*segment);
-					//segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
-					//segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
-					//total_healthy_flow += len * segment_area_healthy * flow_healthy;
-					//total_damaged_flow += len * segment_area_damaged  * flow_damaged;
-
-					sum_raw_healthy_flow += flow_healthy;
-					sum_raw_damaged_flow += flow_damaged;
-
-					//max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-					//max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-
-					intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
-
-					segment_counter++;
-				}
-			}
-
-			// Get all the edges potentially intersecting the cell from higher levels of the octree
-			interesting_segments.clear();
-			Node parent = leaf.parent();
-			while (!parent.is_null()) {
-				auto new_segment_list = get_from_octree_cell(&octree_segments, parent);
-				if (new_segment_list) {
-					interesting_segments.push_back(new_segment_list);
-				}
-				parent = parent.parent();
-			}
-
-
-			// Check which edges from higher levels actually intersect with this cell
-			for (auto interesting_segments_iter = interesting_segments.begin(); interesting_segments_iter != interesting_segments.end(); ++interesting_segments_iter) {
-				for (auto segment = (*interesting_segments_iter)->begin(); segment != (*interesting_segments_iter)->end(); ++segment) {
-					// Calculate intersection of the segment with the cell
-
-					auto intersection = CGAL::intersection(**segment, bbox);
-					if (intersection) {
-						segment_index = segment_index_map[*segment];
-						r = Cache.radius[segment_index];
-						r_damaged = Cache.radii_damaged[segment_index];
-						flow_healthy = Cache.flow_healthy[segment_index];
-						flow_damaged = Cache.flow_damaged[segment_index];
-
-						if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
-							segment_counter++;
-							contained_length = segment_length_p(partial_segment);
-
-							// TODO Sum_segments[segment_volume  * segment_flow] / (cell_volume) = volume/time
-							// TODO Sum_segments[PI*radius^2*partial_length  * flow] / (cell_volume)
-
-							intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
-
-
-							auto p0 = (*segment)->point(0);
-							auto p1 = (*segment)->point(1);
-							if (p0.x() <= bbox.xmin() || p0.x() >= bbox.xmax() || p0.y() <= bbox.ymin() || p0.y() >= bbox.ymax() || p0.z() <= bbox.zmin() || p0.z() >= bbox.zmax()
-								|| p1.x() <= bbox.xmin() || p1.x() >= bbox.xmax() || p1.y() <= bbox.ymin() || p1.y() >= bbox.ymax() || p1.z() <= bbox.zmin() || p1.z() >= bbox.zmax()
-								) {
-								// Edge is not completely inside of the cell
-								flowin_segment_counter++;
-
-								sum_raw_healthy_flow += flow_healthy;
-								sum_raw_damaged_flow += flow_damaged;
-
-								radius_healthy_total += r;
-								radius_damaged_total += r_damaged;
-
-								segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
-								segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
-
-								total_healthy_flow_area += flow_healthy * segment_area_healthy;
-								total_damaged_flow_area += flow_damaged * segment_area_damaged;
-
-								total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
-								total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
-
-								max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-								max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-							}
-
-						}
-						else {
-
-							const Point* p = boost::get<Point>(&*intersection);
-							/*
-							vtkWarningWithObjectMacro(this, << "Intersection Point:");
-							vtkWarningWithObjectMacro(this, << *p);
-							vtkWarningWithObjectMacro(this, << leaf);
-							*/
-
-							CGAL::Point_3 segment_point_1 = (*segment)->max();
-
-							if (*p == segment_point_1) {
-								// Edges ends at the edge of the cell boundary and flows in
-
-								flowin_segment_counter++;
-
-								sum_raw_healthy_flow += flow_healthy;
-								sum_raw_damaged_flow += Cache.flow_damaged[segment_index];
-
-								segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
-								segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
-
-								total_healthy_flow_area += flow_healthy * segment_area_healthy;
-								total_damaged_flow_area += flow_damaged * segment_area_damaged;
-
-								max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-								max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-
-							}
-
-						}
-
-					}
-				}
-
-			}
-
-			if (segment_counter == 0) {
-				// skip empty cells
-				//continue;
-				return;
-			}
-
-			if (contained_segments && flowin_segment_counter == 0) {
-				// All edges are in the cell and none intersect the cell boundary. This happens because of floating point errors.
-				// (It's also the case for the very first edge)
-				Real max_length = -1;
-				Segment* max_segment = nullptr;
-				// assume that the longest edge is the one that flows into the cell
-				for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
-					len = segment_length_p(*segment);
-					if (len > max_length) {
-						max_length = len;
-						max_segment = *segment;
-					}
-
-				}
-
-				flowin_segment_counter++;
-
-				contained_length = segment_length_p(max_segment);
-
-				segment_index = segment_index_map[max_segment];
-
-				r = Cache.radius[segment_index];
-				r_damaged = Cache.radii_damaged[segment_index];
-
-
-				flow_healthy = Cache.flow_healthy[segment_index];
-				flow_damaged = Cache.flow_damaged[segment_index];
-
-				sum_raw_healthy_flow += flow_healthy;
-				sum_raw_damaged_flow += flow_damaged;
-
-				segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
-				segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
-
-				total_healthy_flow_area += flow_healthy * segment_area_healthy;
-				total_damaged_flow_area += flow_damaged * segment_area_damaged;
-
-				total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
-				total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
-
-				max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
-				max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
-
-			}
-
-			Real cell_volume = volume_bbox(bbox);
-			Real cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
-			Real cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
-			boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
-			nodeData->healthy_flow_area = total_healthy_flow_area;
-			nodeData->damaged_flow_area = total_damaged_flow_area;
-			nodeData->radius_change = (radius_damaged_total + radius_healthy_total) > 0 ? 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total) : 0;
-			nodeData->average_healthy_flow = segment_counter > 0 ? sum_raw_healthy_flow / segment_counter : 0;
-			nodeData->average_damaged_flow = segment_counter > 0 ? sum_raw_damaged_flow / segment_counter : 0;
-			nodeData->max_healthy_flow = max_healthy_flow;
-			nodeData->max_damaged_flow = max_damaged_flow;
-			nodeData->inflow_edges_count = flowin_segment_counter;
-
-			std::lock_guard<std::mutex> guard(node_data_map_mutex);
-			Cache.node_data_map.emplace(nodeId(leaf), nodeData);
-			leaf_counter++;
-			if (!(leaf_counter % 100)) {
-				vtkWarningWithObjectMacro(this, << "Calculate intersections " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
-				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
-			}
-			});
-
-		end_time = std::chrono::steady_clock::now();
-		seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
-		if (seconds < 3) {
-			vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms");
-		}
-		else {
-
-			vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in " << seconds << " seconds");
-		}
-
-
-	}
-
-	Cache.SetCacheFilled();
-
-
-	/*
-	Calculate min/max values for higher nodes (only if filter mode is selected)
-	*/
-	if ((percentage_filter_enabled || scalar_filter_enabled) && Cache.node_min_max_map.size() == 0) {
-		vtkWarningWithObjectMacro(this, << "Calculate min/max...");
-		this->UpdateProgress(0.0);
-		int leaf_counter = 0;
-		auto tr = Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
-
-		#if __has_include(<execution>)
-			vtkWarningWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
-			std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		#else
-			vtkWarningWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
-			std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
-		#endif
-			if (this->GetAbortExecute()) {
-				return;
-			}
-
-			Octree::Node node = leaf;
-
-			NodeData* nodeData = Cache.get_from_octree_cell(leaf).get();
-
-			if (!nodeData) {
-				return;
-			}
-
-			while (!node.is_null()) {
-				auto minMax = Cache.get_cell_min_max(node).get();
-				if (!minMax) {
-					boost::shared_ptr<NodeMinMax> nodeMinMax(new NodeMinMax(nodeData));
-					Cache.node_min_max_map.emplace(nodeId(node), nodeMinMax);
-				}
-				else {
-					minMax->add(nodeData);
-				}
-				node = node.parent();
-			}
-
-			leaf_counter++;
-			if (!(leaf_counter % 100)) {
-				vtkWarningWithObjectMacro(this, << "Calculate min/max " << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves)) << " %");
-				this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(Cache.number_of_leaves));
-			}
-
-			});
-		vtkWarningWithObjectMacro(this, << "Min/max Calculated!");
-	}
-
-
-
-
-	// Generate unstructrured grid with octree-cell-hexahedrons and cell data
-	vtkWarningWithObjectMacro(this, << "Generate cell data");
-	UpdateProgress(0.0);
-
-
-	// Reset vtk data
-	all_cells->Reset();
-	all_vtk_points->Reset();
-	healthy_flow_cell_array->Reset();
-	damaged_flow_cell_array->Reset();
-	changed_flow_cell_array->Reset();
-	segment_count_cell_array->Reset();
-	depth_cell_array->Reset();
-	healthy_flow_area_array->Reset();
-	damaged_flow_area_array->Reset();
-	flow_area_diff_array->Reset();
-	radius_change_array->Reset();
-	average_flow_change_array->Reset();
-	max_flow_change_array->Reset();
-	average_healthy_flow_array->Reset();
-	average_damaged_flow_array->Reset();
-	flowin_edges_count_array->Reset();
-
-
-	healthy_flow_cell_array->SetName(array_name_healthy_flow);
-	damaged_flow_cell_array->SetName(array_name_damaged_flow);
-	changed_flow_cell_array->SetName(array_name_flow_change);
-	segment_count_cell_array->SetName(array_name_segment_count);
-	depth_cell_array->SetName(array_name_octree_level);
-	healthy_flow_area_array->SetName(array_name_heathly_flow_area);
-	damaged_flow_area_array->SetName(array_name_damaged_flow_area);
-	flow_area_diff_array->SetName(array_name_flow_area_diff);
-	radius_change_array->SetName(array_name_radius_change);
-	average_flow_change_array->SetName(array_name_average_flow_change);
-	max_flow_change_array->SetName(array_name_max_flow_change);
-	average_healthy_flow_array->SetName(array_name_average_healthy_flow);
-	average_damaged_flow_array->SetName(array_name_average_damaged_flow);
-	flowin_edges_count_array->SetName(array_name_flowin_edges);
-
-
-
-	My_Octree_iterator* iterator = nullptr;
-	if (maxOctreeLevelsToDisplay > 0) {
-		iterator = new Full_Level_iterator(maxOctreeLevelsToDisplay, Cache.octree->root());
-	}
-	else if (percentage_filter_enabled || scalar_filter_enabled) {
-		std::function<bool(const Node& node)> condition;
-
-		condition = [&](const Node& node) -> bool {
-			return true;
-		};
-
-		Real selected_min = scalar_range[0];
-		Real selected_max = scalar_range[1];
-
-		if (percentage_filter_enabled) {
-			NodeMinMax* rootMinMax = Cache.get_cell_min_max(Cache.octree->root()).get();
-
-			vtkWarningWithObjectMacro(this, << "rootMinMax: " << rootMinMax);
-
-			if (!scalar_filter_inverted) {
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](const Node& node) -> bool {
-						Real d = static_cast<Real>(node.depth());
-						Real total = static_cast<Real>(Cache.octree->depth());
-						if (total <= 0) {
-							return true;
-						}
-						Real p = d * 100 / total;
-						if (node.is_leaf()) {
-							return p >= selected_min && p <= selected_max;
-						}
-						else {
-							return true;
-						}
-					};
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
-				}
-
-			}
-			else {
-				// inverted
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](const Node& node) -> bool {
-						Real d = static_cast<Real>(node.depth());
-						Real total = static_cast<Real>(Cache.octree->depth());
-						if (total <= 0) {
-							return true;
-						}
-						Real p = d * 100 / total;
-						if (node.is_leaf()) {
-							return p < selected_min || p > selected_max;
-						}
-						else {
-							return true;
-						}
-					};
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
-				}
-
-			}
-
-
-			vtkWarningWithObjectMacro(this, << "set condition");
-
-
-		}
-		else {
-			// scalar interval filter
-			if (!scalar_filter_inverted) {
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](const Node& node) -> bool {
-						int d = node.depth();
-						if (node.is_leaf()) {
-							return d >= selected_min && d <= selected_max;
-						}
-						else {
-							return true;
-						}
-					};
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
-				}
-
-			}
-			else {
-				// inverted
-				if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
-					condition = [&](const Node& node) -> bool {
-						int d = node.depth();
-						if (node.is_leaf()) {
-							return d < selected_min || d > selected_max;
-						}
-						else {
-							return true;
-						}
-					};
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
-				}
-				else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) {
-					condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
-				}
-
-			}
-
-
-
-		}
-
-		iterator = new Min_max_iterator(Cache.octree->root(), condition);
-	}
-	else if (subtree_filter_enabled) {
-		iterator = new Subtree_iterator(Cache.octree, subtree_point, GetSubtreeLevel());
-		vtkWarningWithObjectMacro(this, << "Using Subtree_iterator");
-	}
-	else {
-		iterator = new Leaves_iterator(Cache.octree);
-	}
-
-
-	CGAL::Bbox_3 bbox;
-	int leaf_counter = 0;
-	NodeData* nodeData = nullptr;
-	bool deleteNodeData = false;
-
-	// Loop through selected nodes and generate vtk hexahedron for each node
-
-	for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
-		leaf_counter++;
-		//vtkWarningWithObjectMacro(this, << "Node: " << node);
-		if (!node.is_leaf()) {
-			// Accumulate data from children leaves
-			deleteNodeData = true;
-			nodeData = new NodeData();
-
-			Real damaged_flow_sum = 0.0;
-			Real healthy_flow_sum = 0.0;
-
-			Real healthy_flow_area_sum = 0.0;
-			Real damaged_flow_area_sum = 0.0;
-			Real radius_change_sum = 0.0;
-			Real average_healthy_flow_sum = 0.0;
-			Real average_damaged_flow_sum = 0.0;
-			Real max_healthy_flow_sum = 0.0;
-			Real max_damaged_flow_sum = 0.0;
-			Real inflow_edges_count_sum = 0.0;
-
-
-			int node_counter = 0;
-			size_t seg_counter = 0;
-			for (Octree::Node subNode : traverse_subtree_leaves(node)) {
-				NodeData* subNodeData = Cache.get_from_octree_cell(subNode).get();
-				if (!subNodeData) {
-					continue;
-				}
-
-				healthy_flow_sum += subNodeData->healthy_flow;
-				damaged_flow_sum += subNodeData->damaged_flow;
-				healthy_flow_area_sum += subNodeData->healthy_flow_area;
-				damaged_flow_area_sum += subNodeData->damaged_flow_area;
-				radius_change_sum += subNodeData->radius_change;
-				average_healthy_flow_sum += subNodeData->average_healthy_flow;
-				average_damaged_flow_sum += subNodeData->average_damaged_flow;
-				max_healthy_flow_sum += subNodeData->max_healthy_flow;
-				max_damaged_flow_sum += subNodeData->max_damaged_flow;
-				inflow_edges_count_sum += subNodeData->InvolvedEdgesSize();
-
-				seg_counter += subNodeData->InvolvedEdgesSize();
-				node_counter++;
-			}
-			if (node_counter > 0) {
-				nodeData->healthy_flow = healthy_flow_sum / node_counter;
-				nodeData->damaged_flow = damaged_flow_sum / node_counter;
-				nodeData->healthy_flow_area = healthy_flow_area_sum / node_counter;
-				nodeData->damaged_flow_area = damaged_flow_area_sum / node_counter;
-				nodeData->radius_change = radius_change_sum / node_counter;
-				nodeData->average_healthy_flow = average_healthy_flow_sum / node_counter;
-				nodeData->average_damaged_flow = average_damaged_flow_sum / node_counter;
-				nodeData->max_healthy_flow = max_healthy_flow_sum / node_counter;
-				nodeData->max_damaged_flow = max_damaged_flow_sum / node_counter;
-				nodeData->inflow_edges_count = inflow_edges_count_sum / node_counter;
-				nodeData->SetInvolvedEdgesSize(seg_counter / node_counter);
-			}
-			else {
-				nodeData->SetInvolvedEdgesSize(0);
-			}
-		}
-		else {
-			nodeData = Cache.get_from_octree_cell(node).get();
-			deleteNodeData = false;
-		}
-
-		if (!nodeData) {
-			continue;
-		}
-
-		if (nodeData->InvolvedEdgesSize() == 0) {
-			// Skip nodes that don't have any edges inside of them
-			vtkWarningWithObjectMacro(this, << "Skip nodes that don't have any edges inside of them");
-			continue;
-		}
-		if (!(leaf_counter % 100)) {
-			this->UpdateProgress(static_cast<double>(nodeData->InvolvedEdgesSize()) / static_cast<double>(Cache.number_of_leaves));
-			if (this->GetAbortExecute())
-			{
-				return 0;
-			}
-		}
-
-		bbox = Cache.octree->bbox(node);
-
-		makeVtkOctreeCube(nodeData, bbox, node.depth());
-
-		if (deleteNodeData) {
-			delete nodeData;
-		}
-	}
-	delete iterator;
-
-
-	vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
-	vtkInformation* outInfo = outputVector->GetInformationObject(0);
-	vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
-	all_uGrid->SetPoints(all_vtk_points);
-	all_uGrid->SetCells(VTK_HEXAHEDRON, all_cells);
-	all_uGrid->GetCellData()->AddArray(healthy_flow_cell_array);
-	all_uGrid->GetCellData()->AddArray(damaged_flow_cell_array);
-	all_uGrid->GetCellData()->AddArray(changed_flow_cell_array);
-	all_uGrid->GetCellData()->AddArray(segment_count_cell_array);
-	all_uGrid->GetCellData()->AddArray(depth_cell_array);
-	all_uGrid->GetCellData()->AddArray(healthy_flow_area_array);
-	all_uGrid->GetCellData()->AddArray(damaged_flow_area_array);
-	all_uGrid->GetCellData()->AddArray(flow_area_diff_array);
-	all_uGrid->GetCellData()->AddArray(radius_change_array);
-	all_uGrid->GetCellData()->AddArray(average_flow_change_array);
-	all_uGrid->GetCellData()->AddArray(max_flow_change_array);
-	all_uGrid->GetCellData()->AddArray(average_healthy_flow_array);
-	all_uGrid->GetCellData()->AddArray(average_damaged_flow_array);
-	all_uGrid->GetCellData()->AddArray(flowin_edges_count_array);
-
-
-
-	// Show edges as lines
-	if (showEdges) {
-
-
-		vtkWarningWithObjectMacro(this, << "Showing edges from " << showEdgesUntilLevel << " of " << Cache.octree->depth() << " levels");
-		vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
-		vtkPolyData* polyData = vtkPolyData::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
-
-		addEdgesToPolyData(polyData, showEdgesUntilLevel, maxOctreeLevelsToDisplay);
-	}
-
-	else {
-		// TOOD show a warning that edges are disabled
-	}
-
-	if (this->PointDataArraySelection->GetNumberOfArrays() == 0) {
-		this->PointDataArraySelection->AddArray(healthy_flow_cell_array->GetName());
-		this->PointDataArraySelection->AddArray(damaged_flow_cell_array->GetName());
-		this->PointDataArraySelection->AddArray(changed_flow_cell_array->GetName());
-		this->PointDataArraySelection->AddArray(segment_count_cell_array->GetName());
-		this->PointDataArraySelection->AddArray(depth_cell_array->GetName());
-		this->PointDataArraySelection->AddArray(healthy_flow_area_array->GetName());
-		this->PointDataArraySelection->AddArray(damaged_flow_area_array->GetName());
-		this->PointDataArraySelection->AddArray(flow_area_diff_array->GetName());
-		this->PointDataArraySelection->AddArray(radius_change_array->GetName());
-		this->PointDataArraySelection->AddArray(average_flow_change_array->GetName());
-		this->PointDataArraySelection->AddArray(max_flow_change_array->GetName());
-		this->PointDataArraySelection->AddArray(average_healthy_flow_array->GetName());
-		this->PointDataArraySelection->AddArray(average_damaged_flow_array->GetName());
-		DisableAllScalarSelectionArrays();
-	}
-	return 1;
-}
-
-
 void vtkVascReader::makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth) {
 	Real box_x0, box_y0, box_z0, box_x1, box_y1, box_z1;
 
@@ -1766,4 +760,755 @@ void vtkVascReader::SetScalarSelectionArrayStatus(const char* name, int status)
 		this->PointDataArraySelection->DisableArray(name);
 	}
 }
+
+
+// Put all the user parameters into a struct for easier passing
+vtkVascReader::UserParameters vtkVascReader::CollectUserParameters() {
+#if defined(USE_DOUBLE_PRECISION)
+  vtkDebugWithObjectMacro(this, << "Using floating point precision: double");
+#else
+  vtkDebugWithObjectMacro(this, << "Using floating point precision: float");
+#endif
+  UserParameters p;
+  p.scalar_range = this->GetScalarRange();
+  p.scalar_filter_enabled = this->GetScalarFilterEnabled() > 0;
+  p.scalar_filter_inverted = this->GetScalarFilterInverted() > 0;
+  p.percentage_filter_enabled = this->GetPercentageFilterEnabled() > 0;
+
+  p.subtree_filter_enabled = this->GetSubtreeEnabled() > 0;
+  if (p.subtree_filter_enabled) {
+    char* cs = this->GetSubtreePoint();
+    if (cs) {
+      p.subtree_filter_enabled = this->pointFromChars(cs, p.subtree_point);
+    } else {
+      p.subtree_filter_enabled = false;
+    }
+  }
+
+  if (p.scalar_filter_enabled || p.percentage_filter_enabled) {
+    vtkDebugWithObjectMacro(
+      this,
+      << "ScalarRange: " << p.scalar_range[0] << " - " << p.scalar_range[1]
+      << (p.percentage_filter_enabled ? " %" : "")
+      << (p.scalar_filter_inverted ? " inverted" : ""));
+  }
+
+  p.maxOctreeLevelsToDisplay = std::max(0, this->GetMaxOctreeLevelsToDisplay());
+
+  p.filename = this->GetFileName();
+  vtkDebugWithObjectMacro(this, << "Cache.SetFileName( " << p.filename << " )");
+  this->Cache.SetFileName(p.filename);
+
+  p.bucketSize = this->GetBucketSize();
+  p.bucketSize = p.bucketSize > 0 ? p.bucketSize : 1;
+  vtkDebugWithObjectMacro(this, << "Cache.SetBucketSize( " << p.bucketSize << " )");
+  this->Cache.SetBucketSize(p.bucketSize);
+
+  p.showEdgesUntilLevel = this->GetShowEdgesLevel();
+  p.showEdges = this->GetShowEdgesEnabled() > 0 && p.showEdgesUntilLevel > 0;
+  vtkDebugWithObjectMacro(
+    this,
+    << "Show edges: " << (p.showEdges ? "yes " : "no ")
+    << (p.showEdges ? this->GetShowEdgesLevel() : 0));
+
+  return p;
+}
+
+// Load the geometry from HDF5 and generate the octree
+void vtkVascReader::LoadGeometryAndGenerateOctree(hid_t file, UserParameters& p) {
+  vtkDebugWithObjectMacro(this, << "Cache.ShouldReloadOctree()): "
+                               << (this->Cache.ShouldReloadOctree() ? "true" : "false"));
+  if (!this->Cache.ShouldReloadOctree()) return;
+
+  auto start_time = std::chrono::steady_clock::now();
+  this->read_geometry(file);
+  auto end_time = std::chrono::steady_clock::now();
+  auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+  if (seconds < 3) {
+    vtkWarningWithObjectMacro(this, << "[time] Read geometry in "
+      << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count()
+      << " ms");
+  } else {
+    vtkWarningWithObjectMacro(this, << "[time] Read geometry in " << seconds << " seconds");
+  }
+
+  if (this->GetBucketSize() == 0) {
+    p.bucketSize = static_cast<int>(this->Cache.rows / 1000);
+    p.bucketSize = p.bucketSize > 0 ? p.bucketSize : 1;
+    this->SetBucketSize(p.bucketSize);
+    this->Cache.SetBucketSize(p.bucketSize);
+    vtkDebugWithObjectMacro(this, << "Bucket size set to " << p.bucketSize);
+  }
+
+  this->UpdateProgress(0.5);
+  this->SetProgressText("Create octree");
+  this->Cache.octree = new Octree(this->Cache.points, this->Cache.points.point_map());
+  vtkDebugWithObjectMacro(this, << "Octree created!");
+}
+
+// If necessary, refine the octree,  then fill the octree cells with segments, calculate the intersection between segments and cells
+void vtkVascReader::RefineAndFillOctree(hid_t file, UserParameters& p) {
+  vtkDebugWithObjectMacro(this, << "Cache.ShouldReloadCells(): "
+                               << (this->Cache.ShouldReloadCells() ? "true" : "false"));
+  if (!this->Cache.ShouldReloadCells()) return;
+
+  vtkDebugWithObjectMacro(this, << "Octree depth:" << this->Cache.octree->depth());
+  this->SetProgressText((std::string("Refine octree to bucket size ") + std::to_string(p.bucketSize)).c_str());
+  this->UpdateProgress(0.0);
+
+  auto start_time = std::chrono::steady_clock::now();
+  this->Cache.octree->refine(CGAL::Orthtrees::Maximum_number_of_inliers(p.bucketSize));
+  vtkDebugWithObjectMacro(this, << "Octree refined, new depth: " << this->Cache.octree->depth());
+
+
+  this->SetProgressText("Sort edges into octree");
+  this->UpdateProgress(0.01);
+  vtkDebugWithObjectMacro(this, << "Sort edges into octree");
+  auto octree_segments = MapNodeIdToSegmentList();
+
+  Real seg_bbox_xmin, seg_bbox_xmax, seg_bbox_ymin, seg_bbox_ymax, seg_bbox_zmin, seg_bbox_zmax;
+  Bbox seg_bbox, node_bbox;
+
+  int i = 0;
+  for (auto iter = this->Cache.segments.begin(); iter != this->Cache.segments.end(); ++iter) {
+    seg_bbox = iter->bbox();
+    seg_bbox_xmin = seg_bbox.xmin();
+    seg_bbox_xmax = seg_bbox.xmax();
+    seg_bbox_ymin = seg_bbox.ymin();
+    seg_bbox_ymax = seg_bbox.ymax();
+    seg_bbox_zmin = seg_bbox.zmin();
+    seg_bbox_zmax = seg_bbox.zmax();
+
+    Node node = this->Cache.octree->locate(iter->point(0));
+    node_bbox = this->Cache.octree->bbox(node);
+
+    while (seg_bbox_xmin < node_bbox.xmin() || seg_bbox_xmax > node_bbox.xmax() ||
+           seg_bbox_ymin < node_bbox.ymin() || seg_bbox_ymax > node_bbox.ymax() ||
+           seg_bbox_zmin < node_bbox.zmin() || seg_bbox_zmax > node_bbox.zmax()) {
+      node = node.parent();
+      node_bbox = this->Cache.octree->bbox(node);
+    }
+    add_to_octree_cell(&octree_segments, node, &(*iter));
+
+    if (!(++i % 100000)) {
+      this->UpdateProgress(static_cast<double>(i) / static_cast<double>(this->Cache.segments.size()));
+      vtkDebugWithObjectMacro(this, << "Sort edges into octree "
+        << (100.0 * static_cast<double>(i) / static_cast<double>(this->Cache.segments.size()))
+        << " %");
+      if (this->GetAbortExecute()) return;
+    }
+  }
+
+  auto end_time = std::chrono::steady_clock::now();
+  auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+  if (seconds < 3) {
+    vtkWarningWithObjectMacro(this, << "[time] Octree refined in "
+      << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count()
+      << " ms");
+  } else {
+    vtkWarningWithObjectMacro(this, << "[time] Octree refined in " << seconds << " seconds");
+  }
+
+
+
+  // TODO  Split the function here: this next step loads the scalar values from file
+
+
+
+  this->UpdateProgress(0.0);
+
+  this->SetProgressText("Read flow values");
+  if (!this->Cache.flow_healthy) {
+    vtkDebugWithObjectMacro(this, << "Read flow values from HDF5");
+    this->read_healthy_flow(file);
+  }
+  this->SetProgressText("Read damaged flow values");
+  if (!this->Cache.flow_damaged) {
+    vtkDebugWithObjectMacro(this, << "Read damaged flow values from HDF5");
+    this->read_damaged_flow(file);
+  }
+  if (this->Cache.flow_damaged == nullptr) {
+    vtkErrorWithObjectMacro(this, << "This file has no damaged flow, using healthy flow!");
+    this->Cache.flow_damaged = (Real*)malloc(sizeof(Real) * this->Cache.rows);
+    memcpy(this->Cache.flow_healthy, this->Cache.flow_damaged, sizeof(Real) * this->Cache.rows);
+  }
+  if (!this->Cache.radii_damaged) {
+    vtkDebugWithObjectMacro(this, << "Read damaged radii values from HDF5");
+    this->read_damaged_radii(file);
+  }
+  if (this->Cache.radii_damaged == nullptr) {
+    vtkErrorWithObjectMacro(this, << "This file has no damaged radii, using healthy radii!");
+    this->Cache.radii_damaged = (Real*)malloc(sizeof(Real) * this->Cache.rows);
+    memcpy(this->Cache.radius, this->Cache.radii_damaged, sizeof(Real) * this->Cache.rows);
+  }
+
+  this->SetProgressText("Create hash map for flow values");
+  vtkWarningWithObjectMacro(this, << "Create hash map for flow values");
+  std::unordered_map<Segment*, size_t> segment_index_map;
+  size_t index = 0;
+  for (auto iter = this->Cache.segments.begin(); iter != this->Cache.segments.end(); ++iter) {
+    segment_index_map[&(*iter)] = index++;
+  }
+
+  // TODO  Split the function here: this next step  calculates intersections
+
+
+  this->SetProgressText("Traverse octree and calculate intersections...");
+  if (this->Cache.number_of_leaves < 0) {
+    auto iter = this->Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+    this->Cache.number_of_leaves = std::distance(iter.begin(), iter.end());
+  }
+  if (this->Cache.number_of_leaves < 65) {
+    vtkDebugWithObjectMacro(this, << "Bucket size '" << p.bucketSize
+                                  << "' is too small resulting in only "
+                                  << this->Cache.number_of_leaves << " octree leaves");
+  } else {
+    vtkDebugWithObjectMacro(this, << "#Leaves: " << this->Cache.number_of_leaves);
+  }
+
+  this->SetProgressText((std::string("Traverse octree and calculate intersections... #")
+                         + std::to_string(this->Cache.number_of_leaves)).c_str());
+  this->UpdateProgress(0.0);
+
+  int leaf_counter = 0;
+  start_time = std::chrono::steady_clock::now();
+  auto tr = this->Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+
+#if __has_include(<execution>)
+  vtkDebugWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
+  std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+#else
+  vtkErrorWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
+  std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+#endif
+    if (this->GetAbortExecute()) {
+      return;
+    }
+
+    int segment_counter = 0;
+    Real total_healthy_flow = 0.0;
+    Real total_damaged_flow = 0.0;
+    Real total_healthy_flow_area = 0.0;
+    Real total_damaged_flow_area = 0.0;
+    Real radius_healthy_total = 0.0;
+    Real radius_damaged_total = 0.0;
+
+    Real sum_raw_healthy_flow = 0.0;
+    Real sum_raw_damaged_flow = 0.0;
+
+    Real max_healthy_flow = 0.0;
+    Real max_damaged_flow = 0.0;
+
+    Real flow_healthy = 0.0;
+    Real flow_damaged = 0.0;
+
+    std::list<std::list<Segment*>*> interesting_segments = std::list<std::list<Segment*>*>();
+    std::list<IntersectionData*> intersectionDataList = std::list<IntersectionData*>();
+
+    Real r, r_damaged, len, segment_area_healthy, segment_area_damaged;
+    Real contained_length;
+    size_t segment_index;
+
+    int flowin_segment_counter = 0;
+
+    CGAL::Bbox_3 bbox = this->Cache.octree->bbox(leaf);
+
+    std::list<Segment*>* contained_segments = get_from_octree_cell(&octree_segments, leaf);
+    if (contained_segments) {
+      for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
+        segment_index = segment_index_map[*segment];
+        r = this->Cache.radius[segment_index];
+        r_damaged = this->Cache.radii_damaged[segment_index];
+        radius_healthy_total += r;
+        radius_damaged_total += r_damaged;
+
+        flow_healthy = this->Cache.flow_healthy[segment_index];
+        flow_damaged = this->Cache.flow_damaged[segment_index];
+
+        len = segment_length_p(*segment);
+        sum_raw_healthy_flow += flow_healthy;
+        sum_raw_damaged_flow += flow_damaged;
+
+        intersectionDataList.push_back(new IntersectionData{ segment_index, len, r });
+        segment_counter++;
+      }
+    }
+
+    interesting_segments.clear();
+    Node parent = leaf.parent();
+    while (!parent.is_null()) {
+      auto new_segment_list = get_from_octree_cell(&octree_segments, parent);
+      if (new_segment_list) interesting_segments.push_back(new_segment_list);
+      parent = parent.parent();
+    }
+
+    for (auto interesting_segments_iter = interesting_segments.begin();
+         interesting_segments_iter != interesting_segments.end(); ++interesting_segments_iter) {
+      for (auto segment = (*interesting_segments_iter)->begin();
+           segment != (*interesting_segments_iter)->end(); ++segment) {
+        auto intersection = CGAL::intersection(**segment, bbox);
+        if (!intersection) continue;
+
+        segment_index = segment_index_map[*segment];
+        r = this->Cache.radius[segment_index];
+        r_damaged = this->Cache.radii_damaged[segment_index];
+        flow_healthy = this->Cache.flow_healthy[segment_index];
+        flow_damaged = this->Cache.flow_damaged[segment_index];
+
+        if (const Segment* partial_segment = boost::get<Segment>(&*intersection)) {
+          segment_counter++;
+          contained_length = segment_length_p(partial_segment);
+          intersectionDataList.push_back(new IntersectionData{ segment_index, contained_length, r });
+
+          auto p0 = (*segment)->point(0);
+          auto p1 = (*segment)->point(1);
+          if (p0.x() <= bbox.xmin() || p0.x() >= bbox.xmax() || p0.y() <= bbox.ymin() || p0.y() >= bbox.ymax() ||
+              p0.z() <= bbox.zmin() || p0.z() >= bbox.zmax() || p1.x() <= bbox.xmin() || p1.x() >= bbox.xmax() ||
+              p1.y() <= bbox.ymin() || p1.y() >= bbox.ymax() || p1.z() <= bbox.zmin() || p1.z() >= bbox.zmax()) {
+            flowin_segment_counter++;
+            sum_raw_healthy_flow += flow_healthy;
+            sum_raw_damaged_flow += flow_damaged;
+            radius_healthy_total += r;
+            radius_damaged_total += r_damaged;
+            segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
+            segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
+            total_healthy_flow_area += flow_healthy * segment_area_healthy;
+            total_damaged_flow_area += flow_damaged * segment_area_damaged;
+            total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
+            total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
+            max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+            max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+          }
+        } else {
+          const Point* p = boost::get<Point>(&*intersection);
+          CGAL::Point_3 segment_point_1 = (*segment)->max();
+          if (*p == segment_point_1) {
+            flowin_segment_counter++;
+            sum_raw_healthy_flow += flow_healthy;
+            sum_raw_damaged_flow += this->Cache.flow_damaged[segment_index];
+            segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
+            segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
+            total_healthy_flow_area += flow_healthy * segment_area_healthy;
+            total_damaged_flow_area += flow_damaged * segment_area_damaged;
+            max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+            max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+          }
+        }
+      }
+    }
+
+    if (segment_counter == 0) {
+      return;
+    }
+
+    if (contained_segments && flowin_segment_counter == 0) {
+      Real max_length = -1;
+      Segment* max_segment = nullptr;
+      for (auto segment = contained_segments->begin(); segment != contained_segments->end(); ++segment) {
+        len = segment_length_p(*segment);
+        if (len > max_length) { max_length = len; max_segment = *segment; }
+      }
+      flowin_segment_counter++;
+      contained_length = segment_length_p(max_segment);
+      segment_index = segment_index_map[max_segment];
+      r = this->Cache.radius[segment_index];
+      r_damaged = this->Cache.radii_damaged[segment_index];
+      flow_healthy = this->Cache.flow_healthy[segment_index];
+      flow_damaged = this->Cache.flow_damaged[segment_index];
+      sum_raw_healthy_flow += flow_healthy;
+      sum_raw_damaged_flow += flow_damaged;
+      segment_area_healthy = boost::math::constants::pi<Real>() * r * r;
+      segment_area_damaged = boost::math::constants::pi<Real>() * r_damaged * r_damaged;
+      total_healthy_flow_area += flow_healthy * segment_area_healthy;
+      total_damaged_flow_area += flow_damaged * segment_area_damaged;
+      total_healthy_flow += flow_healthy * segment_area_healthy * contained_length;
+      total_damaged_flow += flow_damaged * segment_area_damaged * contained_length;
+      max_healthy_flow = std::max(max_healthy_flow, flow_healthy);
+      max_damaged_flow = std::max(max_damaged_flow, flow_damaged);
+    }
+
+    Real cell_volume = volume_bbox(bbox);
+    Real cell_healthy_flow = segment_counter > 0 ? total_healthy_flow / cell_volume : 0;
+    Real cell_damaged_flow = segment_counter > 0 ? total_damaged_flow / cell_volume : 0;
+    boost::shared_ptr<NodeData> nodeData(new NodeData(cell_healthy_flow, cell_damaged_flow, &intersectionDataList));
+    nodeData->healthy_flow_area = total_healthy_flow_area;
+    nodeData->damaged_flow_area = total_damaged_flow_area;
+    nodeData->radius_change = (radius_damaged_total + radius_healthy_total) > 0
+                                ? 2 * (radius_damaged_total - radius_healthy_total) / (radius_damaged_total + radius_healthy_total)
+                                : 0;
+    nodeData->average_healthy_flow = segment_counter > 0 ? sum_raw_healthy_flow / segment_counter : 0;
+    nodeData->average_damaged_flow = segment_counter > 0 ? sum_raw_damaged_flow / segment_counter : 0;
+    nodeData->max_healthy_flow = max_healthy_flow;
+    nodeData->max_damaged_flow = max_damaged_flow;
+    nodeData->inflow_edges_count = flowin_segment_counter;
+
+    std::lock_guard<std::mutex> guard(vtkVascReader::node_data_map_mutex);
+    this->Cache.node_data_map.emplace(nodeId(leaf), nodeData);
+    leaf_counter++;
+    if (!(leaf_counter % 100)) {
+      vtkWarningWithObjectMacro(this, << "Calculate intersections "
+        << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves))
+        << " %");
+      this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves));
+    }
+  });
+
+  end_time = std::chrono::steady_clock::now();
+  seconds = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count();
+  if (seconds < 3) {
+    vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in "
+      << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count()
+      << " ms");
+  } else {
+    vtkWarningWithObjectMacro(this, << "[time] Intersections calculated! in " << seconds << " seconds");
+  }
+
+  this->Cache.SetCacheFilled();
+}
+
+// Reset and name all vtk arrays
+void vtkVascReader::ResetAndNameVtkArrays() {
+  this->all_cells->Reset();
+  this->all_vtk_points->Reset();
+  this->healthy_flow_cell_array->Reset();
+  this->damaged_flow_cell_array->Reset();
+  this->changed_flow_cell_array->Reset();
+  this->segment_count_cell_array->Reset();
+  this->depth_cell_array->Reset();
+  this->healthy_flow_area_array->Reset();
+  this->damaged_flow_area_array->Reset();
+  this->flow_area_diff_array->Reset();
+  this->radius_change_array->Reset();
+  this->average_flow_change_array->Reset();
+  this->max_flow_change_array->Reset();
+  this->average_healthy_flow_array->Reset();
+  this->average_damaged_flow_array->Reset();
+  this->flowin_edges_count_array->Reset();
+
+  this->healthy_flow_cell_array->SetName(array_name_healthy_flow);
+  this->damaged_flow_cell_array->SetName(array_name_damaged_flow);
+  this->changed_flow_cell_array->SetName(array_name_flow_change);
+  this->segment_count_cell_array->SetName(array_name_segment_count);
+  this->depth_cell_array->SetName(array_name_octree_level);
+  this->healthy_flow_area_array->SetName(array_name_heathly_flow_area);
+  this->damaged_flow_area_array->SetName(array_name_damaged_flow_area);
+  this->flow_area_diff_array->SetName(array_name_flow_area_diff);
+  this->radius_change_array->SetName(array_name_radius_change);
+  this->average_flow_change_array->SetName(array_name_average_flow_change);
+  this->max_flow_change_array->SetName(array_name_max_flow_change);
+  this->average_healthy_flow_array->SetName(array_name_average_healthy_flow);
+  this->average_damaged_flow_array->SetName(array_name_average_damaged_flow);
+  this->flowin_edges_count_array->SetName(array_name_flowin_edges);
+}
+
+// Create an iterator to traverse the octree based on user parameters
+My_Octree_iterator* vtkVascReader::BuildIterator(const UserParameters& p) {
+  if (p.maxOctreeLevelsToDisplay > 0) {
+    return new Full_Level_iterator(p.maxOctreeLevelsToDisplay, this->Cache.octree->root());
+  }
+
+  if (p.percentage_filter_enabled || p.scalar_filter_enabled) {
+    std::function<bool(const Node& node)> condition = [&](const Node&) { return true; };
+
+    Real selected_min = p.scalar_range[0];
+    Real selected_max = p.scalar_range[1];
+
+    if (p.percentage_filter_enabled) {
+      NodeMinMax* rootMinMax = this->Cache.get_cell_min_max(this->Cache.octree->root()).get();
+      if (!p.scalar_filter_inverted) {
+        if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow))         condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow))    condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change))   condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change))     condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges))    condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+          condition = [&](const Node& node) -> bool {
+            Real d = static_cast<Real>(node.depth());
+            Real total = static_cast<Real>(this->Cache.octree->depth());
+            if (total <= 0) return true;
+            Real pcent = d * 100 / total;
+            return node.is_leaf() ? (pcent >= selected_min && pcent <= selected_max) : true;
+          };
+        }
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff))  condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) condition = MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
+      } else {
+        if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow))         condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow))    condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, healthy_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, damaged_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change))   condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, radius_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, average_damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change))     condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges))    condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, inflow_edges_count);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+          condition = [&](const Node& node) -> bool {
+            Real d = static_cast<Real>(node.depth());
+            Real total = static_cast<Real>(this->Cache.octree->depth());
+            if (total <= 0) return true;
+            Real pcent = d * 100 / total;
+            return node.is_leaf() ? (pcent < selected_min || pcent > selected_max) : true;
+          };
+        }
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff))  condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, area_diff);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, avg_flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) condition = INV_MIN_MAX_PERCENT(node, rootMinMax, selected_min, selected_max, max_flow_change);
+      }
+    } else {
+      if (!p.scalar_filter_inverted) {
+        if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow))         condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow))    condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change))   condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change))     condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges))    condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+          condition = [&](const Node& node) -> bool {
+            int d = node.depth();
+            return node.is_leaf() ? (d >= selected_min && d <= selected_max) : true;
+          };
+        }
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff))  condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) condition = MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
+      } else {
+        if (this->PointDataArraySelection->ArrayIsEnabled(array_name_healthy_flow))         condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow))    condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_heathly_flow_area)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, healthy_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_damaged_flow_area)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, damaged_flow_area);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_radius_change))   condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, radius_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_healthy_flow)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_healthy_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_damaged_flow)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, average_damaged_flow);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_change))     condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flowin_edges))    condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, inflow_edges_count);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_octree_level)) {
+          condition = [&](const Node& node) -> bool {
+            int d = node.depth();
+            return node.is_leaf() ? (d < selected_min || d > selected_max) : true;
+          };
+        }
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_flow_area_diff))  condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, area_diff);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_average_flow_change)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, avg_flow_change);
+        else if (this->PointDataArraySelection->ArrayIsEnabled(array_name_max_flow_change)) condition = INV_MIN_MAX_INTERVAL(node, selected_min, selected_max, max_flow_change);
+      }
+    }
+
+    return new Min_max_iterator(this->Cache.octree->root(), condition);
+  }
+
+  if (p.subtree_filter_enabled) {
+    vtkWarningWithObjectMacro(this, << "Using Subtree_iterator");
+    return new Subtree_iterator(this->Cache.octree, p.subtree_point, this->GetSubtreeLevel());
+  }
+
+  return new Leaves_iterator(this->Cache.octree);
+}
+
+// Aggregate the scalar values from blood vessel segemnts that intersect octree cells
+void vtkVascReader::AggregateValuesInCells(My_Octree_iterator* iterator) {
+  CGAL::Bbox_3 bbox;
+  int leaf_counter = 0;
+  NodeData* nodeData = nullptr;
+  bool deleteNodeData = false;
+
+  for (Node node = iterator->next(); !node.is_null(); node = iterator->next()) {
+    leaf_counter++;
+    if (!node.is_leaf()) {
+      deleteNodeData = true;
+      nodeData = new NodeData();
+
+      Real damaged_flow_sum = 0.0, healthy_flow_sum = 0.0;
+      Real healthy_flow_area_sum = 0.0, damaged_flow_area_sum = 0.0;
+      Real radius_change_sum = 0.0, average_healthy_flow_sum = 0.0, average_damaged_flow_sum = 0.0;
+      Real max_healthy_flow_sum = 0.0, max_damaged_flow_sum = 0.0, inflow_edges_count_sum = 0.0;
+
+      int node_counter = 0; size_t seg_counter = 0;
+      for (Octree::Node subNode : traverse_subtree_leaves(node)) {
+        NodeData* subNodeData = this->Cache.get_from_octree_cell(subNode).get();
+        if (!subNodeData) continue;
+        healthy_flow_sum += subNodeData->healthy_flow;
+        damaged_flow_sum += subNodeData->damaged_flow;
+        healthy_flow_area_sum += subNodeData->healthy_flow_area;
+        damaged_flow_area_sum += subNodeData->damaged_flow_area;
+        radius_change_sum += subNodeData->radius_change;
+        average_healthy_flow_sum += subNodeData->average_healthy_flow;
+        average_damaged_flow_sum += subNodeData->average_damaged_flow;
+        max_healthy_flow_sum += subNodeData->max_healthy_flow;
+        max_damaged_flow_sum += subNodeData->max_damaged_flow;
+        inflow_edges_count_sum += subNodeData->InvolvedEdgesSize();
+        seg_counter += subNodeData->InvolvedEdgesSize();
+        node_counter++;
+      }
+      if (node_counter > 0) {
+        nodeData->healthy_flow = healthy_flow_sum / node_counter;
+        nodeData->damaged_flow = damaged_flow_sum / node_counter;
+        nodeData->healthy_flow_area = healthy_flow_area_sum / node_counter;
+        nodeData->damaged_flow_area = damaged_flow_area_sum / node_counter;
+        nodeData->radius_change = radius_change_sum / node_counter;
+        nodeData->average_healthy_flow = average_healthy_flow_sum / node_counter;
+        nodeData->average_damaged_flow = average_damaged_flow_sum / node_counter;
+        nodeData->max_healthy_flow = max_healthy_flow_sum / node_counter;
+        nodeData->max_damaged_flow = max_damaged_flow_sum / node_counter;
+        nodeData->inflow_edges_count = inflow_edges_count_sum / node_counter;
+        nodeData->SetInvolvedEdgesSize(seg_counter / node_counter);
+      } else {
+        nodeData->SetInvolvedEdgesSize(0);
+      }
+    } else {
+      nodeData = this->Cache.get_from_octree_cell(node).get();
+      deleteNodeData = false;
+    }
+
+    if (!nodeData) continue;
+    if (nodeData->InvolvedEdgesSize() == 0) {
+      vtkWarningWithObjectMacro(this, << "Skip nodes that don't have any edges inside of them");
+      continue;
+    }
+    if (!(leaf_counter % 100)) {
+      this->UpdateProgress(static_cast<double>(nodeData->InvolvedEdgesSize()) /
+                           static_cast<double>(this->Cache.number_of_leaves));
+      if (this->GetAbortExecute()) return;
+    }
+
+    bbox = this->Cache.octree->bbox(node);
+    this->makeVtkOctreeCube(nodeData, bbox, node.depth());
+
+    if (deleteNodeData) delete nodeData;
+  }
+}
+
+
+void vtkVascReader::AssembleUnstructuredGrid(vtkInformationVector* outputVector) {
+  vtkWarningWithObjectMacro(this, << "Create vtkUnstructuredGrid");
+  vtkInformation* outInfo = outputVector->GetInformationObject(0);
+  vtkUnstructuredGrid* all_uGrid = vtkUnstructuredGrid::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
+  all_uGrid->SetPoints(this->all_vtk_points);
+  all_uGrid->SetCells(VTK_HEXAHEDRON, this->all_cells);
+  all_uGrid->GetCellData()->AddArray(this->healthy_flow_cell_array);
+  all_uGrid->GetCellData()->AddArray(this->damaged_flow_cell_array);
+  all_uGrid->GetCellData()->AddArray(this->changed_flow_cell_array);
+  all_uGrid->GetCellData()->AddArray(this->segment_count_cell_array);
+  all_uGrid->GetCellData()->AddArray(this->depth_cell_array);
+  all_uGrid->GetCellData()->AddArray(this->healthy_flow_area_array);
+  all_uGrid->GetCellData()->AddArray(this->damaged_flow_area_array);
+  all_uGrid->GetCellData()->AddArray(this->flow_area_diff_array);
+  all_uGrid->GetCellData()->AddArray(this->radius_change_array);
+  all_uGrid->GetCellData()->AddArray(this->average_flow_change_array);
+  all_uGrid->GetCellData()->AddArray(this->max_flow_change_array);
+  all_uGrid->GetCellData()->AddArray(this->average_healthy_flow_array);
+  all_uGrid->GetCellData()->AddArray(this->average_damaged_flow_array);
+  all_uGrid->GetCellData()->AddArray(this->flowin_edges_count_array);
+}
+
+// Generate edges of the octree up to a certain level for visualization
+void vtkVascReader::GenerateEdges(vtkInformationVector* outputVector, const UserParameters& p) {
+  if (!p.showEdges) return;
+  vtkWarningWithObjectMacro(this, << "Showing edges from " << p.showEdgesUntilLevel
+                                  << " of " << this->Cache.octree->depth() << " levels");
+  vtkInformation* edges_outInfo = outputVector->GetInformationObject(1);
+  vtkPolyData* polyData = vtkPolyData::SafeDownCast(edges_outInfo->Get(vtkDataObject::DATA_OBJECT()));
+  this->addEdgesToPolyData(polyData, p.showEdgesUntilLevel, p.maxOctreeLevelsToDisplay);
+}
+
+// Create the arrays for the filter selection by the user
+void vtkVascReader::EnsureArraySelectionInitialized() {
+  if (this->PointDataArraySelection->GetNumberOfArrays() != 0) return;
+  this->PointDataArraySelection->AddArray(this->healthy_flow_cell_array->GetName());
+  this->PointDataArraySelection->AddArray(this->damaged_flow_cell_array->GetName());
+  this->PointDataArraySelection->AddArray(this->changed_flow_cell_array->GetName());
+  this->PointDataArraySelection->AddArray(this->segment_count_cell_array->GetName());
+  this->PointDataArraySelection->AddArray(this->depth_cell_array->GetName());
+  this->PointDataArraySelection->AddArray(this->healthy_flow_area_array->GetName());
+  this->PointDataArraySelection->AddArray(this->damaged_flow_area_array->GetName());
+  this->PointDataArraySelection->AddArray(this->flow_area_diff_array->GetName());
+  this->PointDataArraySelection->AddArray(this->radius_change_array->GetName());
+  this->PointDataArraySelection->AddArray(this->average_flow_change_array->GetName());
+  this->PointDataArraySelection->AddArray(this->max_flow_change_array->GetName());
+  this->PointDataArraySelection->AddArray(this->average_healthy_flow_array->GetName());
+  this->PointDataArraySelection->AddArray(this->average_damaged_flow_array->GetName());
+  this->DisableAllScalarSelectionArrays();
+}
+
+// Main method that VTK calls to execute the filter when you press "Apply" in the ParaView Plugin
+// * Read the dataset
+// * Generate an octree
+// * Compute intersections of segments with octree cells
+// * Aggragate per-cell data from the intersecting segments
+// * Generates a vtkUnstructuredGrid containing the octree
+// * Generates a vtkPolyData containing the edges of the octree up to a certain level
+int vtkVascReader::RequestData(vtkInformation* vtkNotUsed(request),
+                               vtkInformationVector** vtkNotUsed(inputVector),
+                               vtkInformationVector* outputVector) {
+  vtkDebugWithObjectMacro(this, << "vtkVascReader::RequestData()");
+
+  UserParameters p = this->CollectUserParameters();
+
+  hid_t file = H5Fopen(p.filename, H5F_ACC_RDONLY, H5P_DEFAULT);
+
+  this->LoadGeometryAndGenerateOctree(file, p);
+  this->RefineAndFillOctree(file, p);
+
+  H5Fclose(file);
+
+  if ((p.percentage_filter_enabled || p.scalar_filter_enabled) && this->Cache.node_min_max_map.size() == 0) {
+    vtkWarningWithObjectMacro(this, << "Calculate min/max...");
+    this->UpdateProgress(0.0);
+    int leaf_counter = 0;
+    auto tr = this->Cache.octree->traverse<CGAL::Orthtrees::Leaves_traversal>();
+#if __has_include(<execution>)
+    vtkWarningWithObjectMacro(this, << "Using parallelization with std::execution::par_unseq");
+    std::for_each(std::execution::seq, tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+#else
+    vtkWarningWithObjectMacro(this, << "Using NO parallelization, use a newer compiler that support C++17 and has the header <execution> from c++stdlib");
+    std::for_each(tr.begin(), tr.end(), [&](Octree::Node& leaf) -> void {
+#endif
+      if (this->GetAbortExecute()) return;
+      Octree::Node node = leaf;
+      NodeData* nodeData = this->Cache.get_from_octree_cell(leaf).get();
+      if (!nodeData) return;
+      while (!node.is_null()) {
+        auto minMax = this->Cache.get_cell_min_max(node).get();
+        if (!minMax) {
+          boost::shared_ptr<NodeMinMax> nodeMinMax(new NodeMinMax(nodeData));
+          this->Cache.node_min_max_map.emplace(nodeId(node), nodeMinMax);
+        } else {
+          minMax->add(nodeData);
+        }
+        node = node.parent();
+      }
+      leaf_counter++;
+      if (!(leaf_counter % 100)) {
+        vtkWarningWithObjectMacro(this, << "Calculate min/max "
+          << (100.0 * static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves))
+          << " %");
+        this->UpdateProgress(static_cast<double>(leaf_counter) / static_cast<double>(this->Cache.number_of_leaves));
+      }
+    });
+    vtkWarningWithObjectMacro(this, << "Min/max Calculated!");
+  }
+
+  vtkWarningWithObjectMacro(this, << "Generate cell data");
+  this->UpdateProgress(0.0);
+  this->ResetAndNameVtkArrays();
+
+  std::unique_ptr<My_Octree_iterator> iterator(this->BuildIterator(p));
+  this->AggregateValuesInCells(iterator.get());
+
+  this->AssembleUnstructuredGrid(outputVector);
+  this->GenerateEdges(outputVector, p);
+
+  this->EnsureArraySelectionInitialized();
+
+  return 1;
+}
+
 

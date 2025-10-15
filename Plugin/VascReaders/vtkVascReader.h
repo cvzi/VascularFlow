@@ -13,6 +13,7 @@
 #include "myTypes.h"
 #include "NodeData.h"
 #include "VascCache.h"
+#include "OctreeIterator.h"
 
 
 
@@ -119,6 +120,22 @@ private:
 	static std::mutex node_data_map_mutex;
 
 
+
+	struct UserParameters {
+		double* scalar_range = nullptr;
+		bool scalar_filter_enabled = false;
+		bool percentage_filter_enabled = false;
+		bool scalar_filter_inverted = false;
+		bool subtree_filter_enabled = false;
+		Point subtree_point = Point(0, 0, 0);
+		int maxOctreeLevelsToDisplay = 0;
+		int showEdgesUntilLevel = 0;
+		bool showEdges = false;
+		int bucketSize = 1;
+		char* filename = nullptr;
+	};
+
+
 	vtkNew<vtkCellArray> all_cells;
 	vtkNew<vtkPoints> all_vtk_points;
 	vtkNew<VtkRealArray> healthy_flow_cell_array;
@@ -164,9 +181,21 @@ private:
 	bool pointFromChars(const char* str, Point& point);
 
 
-	// Not implemented TODO ?
-	vtkVascReader(const vtkVascReader&);
-	void operator=(const vtkVascReader&);
+	UserParameters CollectUserParameters();
+	void LoadGeometryAndGenerateOctree(hid_t file, UserParameters& p);
+	void RefineAndFillOctree(hid_t file, UserParameters& p);
+	void ResetAndNameVtkArrays();
+	My_Octree_iterator* BuildIterator(const UserParameters& p);
+	void AggregateValuesInCells(My_Octree_iterator* iterator);
+	void AssembleUnstructuredGrid(vtkInformationVector* outputVector);
+	void GenerateEdges(vtkInformationVector* outputVector, const UserParameters& p);
+	void EnsureArraySelectionInitialized();
+
+
+  // Not implemented TODO ?
+  vtkVascReader(const vtkVascReader&);
+  void operator=(const vtkVascReader&);
+
 };
 
 
