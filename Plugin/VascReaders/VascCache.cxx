@@ -17,7 +17,7 @@ VascCache::VascCache() : node_data_map(), node_min_max_map()
 	octree = nullptr;
 	BucketSize = 10;
 	shouldReloadOctree = true;
-	shoudReloadCells = true;
+	shouldReloadCells = true;
 	number_of_leaves = -1;
 }
 
@@ -57,7 +57,7 @@ void VascCache::SetBucketSize(int newBucketSize)
 }
 
 void VascCache::SetCacheFilled() {
-	shoudReloadCells = false;
+	shouldReloadCells = false;
 	shouldReloadOctree = false;
 }
 
@@ -66,12 +66,12 @@ bool VascCache::ShouldReloadOctree() {
 }
 
 bool VascCache::ShouldReloadCells() {
-	return shoudReloadCells;
+	return shouldReloadCells;
 }
 
 
 void VascCache::ResetOctreeCellsOnly() {
-	shoudReloadCells = true;
+	shouldReloadCells = true;
 
 	number_of_leaves = -1;
 	node_data_map.clear();

@@ -1,5 +1,5 @@
-#ifndef CGALTYPES_H
-#define CGALTYPES_H
+#ifndef MYTYPES_H
+#define MYTYPES_H
 
 #include <ostream>
 

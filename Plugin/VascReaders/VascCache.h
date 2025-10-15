@@ -47,7 +47,7 @@ private:
 	char* FileName;
 
 	bool shouldReloadOctree;
-	bool shoudReloadCells;
+	bool shouldReloadCells;
 
 
 	void ResetOctreeCellsOnly();

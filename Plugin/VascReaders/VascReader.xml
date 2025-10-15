@@ -1,8 +1,8 @@
 <ServerManagerConfiguration>
 	<ProxyGroup name="sources">
-		<SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HD5 reader">
-			<Documentation short_help="Read HDF5 vascular data sets" long_help="Generates an onctree to view large vascular networks">
-				This source generates an octree from a vascular network from a HDF5 file.
+		<SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HDF5 reader">
+			<Documentation short_help="Read HDF5 vascular data sets" long_help="Generates an octree to view large vascular networks">
+				This source generates an octree from a vascular network from an HDF5 file.
 				It outputs an unstructured grid with the octree and a polydata with the edges of the vascular network.
 			</Documentation>
 			<!-- Dialog to choose the input -->
