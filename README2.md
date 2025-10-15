@@ -78,24 +78,23 @@ make
 
 ## Building the Plugin
 
-To build **VascReaders**, provide CMake with the paths to your CGAL and ParaView builds:
-
-```bash
-cd <path-to-build-dir>
-cmake -DCGAL_DIR=~/CGAL/releases/CGAL-5.6/cmake/platforms/release       -DParaView_DIR=<PATH-TO-Paraview-BUILD>       <path-to-plugin-source>
-make -j$(nproc)
+To build the plugin, use CMake and provide the location of the [CGAL library](https://github.com/CGAL/cgal/releases/tag/v5.6) with `CGAL_DIR`. For example:
 ```
-
-### Floating Point Precision
-You can switch between `float` and `double` precision:
-
-```bash
-cmake -DUSE_DOUBLE_PRECISION=ON ...
+  cd <path-to-build-dir>
+  cmake -DCGAL_DIR=~/CGAL/releases/CGAL-5.6/cmake/platforms/release -DParaView_DIR=<PATH-TO-Paraview-DIR> <path-to-dir-containing-plugin's-CMakeLists.txt>
+  make
 ```
 
 > Until ParaView 5.6.0, `ParaView_DIR` refers to the build directory containing `ParaViewConfig.cmake`.
 
 > Ensure the **same Qt version** is used for both ParaView and the plugin.
+
+### Floating Point Precision
+You can switch between `float` and `double` precision with the `USE_DOUBLE_PRECISION` option:
+
+```bash
+cmake -DUSE_DOUBLE_PRECISION=ON ...
+```
 
 ---
 
