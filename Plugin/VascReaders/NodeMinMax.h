@@ -12,36 +12,36 @@ public:
 	void add(NodeData* nodeData);
 
 
-	float healthy_flow_min;
-	float damaged_flow_min;
-	float healthy_flow_area_min;
-	float damaged_flow_area_min;
-	float average_healthy_flow_min;
-	float average_damaged_flow_min;
-	float max_healthy_flow_min;
-	float max_damaged_flow_min;
-	float radius_change_min;
+	Real healthy_flow_min;
+	Real damaged_flow_min;
+	Real healthy_flow_area_min;
+	Real damaged_flow_area_min;
+	Real average_healthy_flow_min;
+	Real average_damaged_flow_min;
+	Real max_healthy_flow_min;
+	Real max_damaged_flow_min;
+	Real radius_change_min;
 	unsigned int inflow_edges_count_min;
-	float area_diff_min;
-	float max_flow_change_min;
-	float avg_flow_change_min;
-	float flow_change_min;
+	Real area_diff_min;
+	Real max_flow_change_min;
+	Real avg_flow_change_min;
+	Real flow_change_min;
 
 
-	float healthy_flow_max;
-	float damaged_flow_max;
-	float healthy_flow_area_max;
-	float damaged_flow_area_max;
-	float average_healthy_flow_max;
-	float average_damaged_flow_max;
-	float max_healthy_flow_max;
-	float max_damaged_flow_max;
-	float radius_change_max;
+	Real healthy_flow_max;
+	Real damaged_flow_max;
+	Real healthy_flow_area_max;
+	Real damaged_flow_area_max;
+	Real average_healthy_flow_max;
+	Real average_damaged_flow_max;
+	Real max_healthy_flow_max;
+	Real max_damaged_flow_max;
+	Real radius_change_max;
 	unsigned int inflow_edges_count_max;
-	float area_diff_max;
-	float max_flow_change_max;
-	float avg_flow_change_max;
-	float flow_change_max;
+	Real area_diff_max;
+	Real max_flow_change_max;
+	Real avg_flow_change_max;
+	Real flow_change_max;
 };
 
 

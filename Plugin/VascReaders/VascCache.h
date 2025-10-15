@@ -3,7 +3,6 @@
 
 #include <vtkPoints.h>
 #include <vtkNew.h>
-#include <vtkFloatArray.h>
 #include <vtkIntArray.h>
 #include <vtkCellArray.h>
 #include <vtk_hdf5.h>
@@ -24,7 +23,7 @@ public:
 	// File specific data
 	std::vector<Segment> segments;
 	Point_set points;
-	float* radius, *flow_healthy, *flow_damaged, *radii_damaged;
+	Real* radius, *flow_healthy, *flow_damaged, *radii_damaged;
 	hsize_t rows;
 
 

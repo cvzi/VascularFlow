@@ -121,19 +121,19 @@ private:
 
 	vtkNew<vtkCellArray> all_cells;
 	vtkNew<vtkPoints> all_vtk_points;
-	vtkNew<vtkFloatArray> healthy_flow_cell_array;
-	vtkNew<vtkFloatArray> damaged_flow_cell_array;
-	vtkNew<vtkFloatArray> changed_flow_cell_array;
+	vtkNew<VtkRealArray> healthy_flow_cell_array;
+	vtkNew<VtkRealArray> damaged_flow_cell_array;
+	vtkNew<VtkRealArray> changed_flow_cell_array;
 	vtkNew<vtkIntArray> segment_count_cell_array;
 	vtkNew<vtkIntArray> depth_cell_array;
-	vtkNew<vtkFloatArray> healthy_flow_area_array;
-	vtkNew<vtkFloatArray> damaged_flow_area_array;
-	vtkNew<vtkFloatArray> flow_area_diff_array;
-	vtkNew<vtkFloatArray> radius_change_array;
-	vtkNew<vtkFloatArray> average_flow_change_array;
-	vtkNew<vtkFloatArray> max_flow_change_array;
-	vtkNew<vtkFloatArray> average_healthy_flow_array;
-	vtkNew<vtkFloatArray> average_damaged_flow_array;
+	vtkNew<VtkRealArray> healthy_flow_area_array;
+	vtkNew<VtkRealArray> damaged_flow_area_array;
+	vtkNew<VtkRealArray> flow_area_diff_array;
+	vtkNew<VtkRealArray> radius_change_array;
+	vtkNew<VtkRealArray> average_flow_change_array;
+	vtkNew<VtkRealArray> max_flow_change_array;
+	vtkNew<VtkRealArray> average_healthy_flow_array;
+	vtkNew<VtkRealArray> average_damaged_flow_array;
 	vtkNew<vtkIntArray> flowin_edges_count_array;
 
 
@@ -151,13 +151,13 @@ private:
 	void segmentToVtkPolyLine(const size_t segment_index,
 		vtkNew<vtkPoints>& points,
 		vtkNew<vtkCellArray>& cells,
-		vtkNew<vtkFloatArray>& healthy_radius_array,
-		vtkNew<vtkFloatArray>& damaged_radius_array,
-		vtkNew<vtkFloatArray>& radius_change_array,
-		vtkNew<vtkFloatArray>& healthy_flow_array,
-		vtkNew<vtkFloatArray>& damaged_flow_array,
-		vtkNew<vtkFloatArray>& flow_change_array,
-		vtkNew<vtkFloatArray>& flow_cross_section_change_array);
+		vtkNew<VtkRealArray>& healthy_radius_array,
+		vtkNew<VtkRealArray>& damaged_radius_array,
+		vtkNew<VtkRealArray>& radius_change_array,
+		vtkNew<VtkRealArray>& healthy_flow_array,
+		vtkNew<VtkRealArray>& damaged_flow_array,
+		vtkNew<VtkRealArray>& flow_change_array,
+		vtkNew<VtkRealArray>& flow_cross_section_change_array);
 
 	void makeVtkOctreeCube(const NodeData* nodeData, const CGAL::Bbox_3& bbox, int depth);
 

@@ -5,35 +5,35 @@
 
 NodeMinMax::NodeMinMax()
 {
-	this->healthy_flow_min = std::numeric_limits<float>::max();
-	this->damaged_flow_min = std::numeric_limits<float>::max();
-	this->healthy_flow_area_min = std::numeric_limits<float>::max();
-	this->damaged_flow_area_min = std::numeric_limits<float>::max();
-	this->radius_change_min = std::numeric_limits<float>::max();
-	this->average_healthy_flow_min = std::numeric_limits<float>::max();
-	this->average_damaged_flow_min = std::numeric_limits<float>::max();
-	this->max_healthy_flow_min = std::numeric_limits<float>::max();
-	this->max_damaged_flow_min = std::numeric_limits<float>::max();
+	this->healthy_flow_min = std::numeric_limits<Real>::max();
+	this->damaged_flow_min = std::numeric_limits<Real>::max();
+	this->healthy_flow_area_min = std::numeric_limits<Real>::max();
+	this->damaged_flow_area_min = std::numeric_limits<Real>::max();
+	this->radius_change_min = std::numeric_limits<Real>::max();
+	this->average_healthy_flow_min = std::numeric_limits<Real>::max();
+	this->average_damaged_flow_min = std::numeric_limits<Real>::max();
+	this->max_healthy_flow_min = std::numeric_limits<Real>::max();
+	this->max_damaged_flow_min = std::numeric_limits<Real>::max();
 	this->inflow_edges_count_min = std::numeric_limits<unsigned int>::max();
-	this->area_diff_min = std::numeric_limits<float>::max();
-	this->max_flow_change_min = std::numeric_limits<float>::max();
-	this->avg_flow_change_min = std::numeric_limits<float>::max();
-	this->flow_change_min = std::numeric_limits<float>::max();
+	this->area_diff_min = std::numeric_limits<Real>::max();
+	this->max_flow_change_min = std::numeric_limits<Real>::max();
+	this->avg_flow_change_min = std::numeric_limits<Real>::max();
+	this->flow_change_min = std::numeric_limits<Real>::max();
 
-	this->healthy_flow_max = std::numeric_limits<float>::lowest();
-	this->damaged_flow_max = std::numeric_limits<float>::lowest();
-	this->healthy_flow_area_max = std::numeric_limits<float>::lowest();
-	this->damaged_flow_area_max = std::numeric_limits<float>::lowest();
-	this->radius_change_max = std::numeric_limits<float>::lowest();
-	this->average_healthy_flow_max = std::numeric_limits<float>::lowest();
-	this->average_damaged_flow_max = std::numeric_limits<float>::lowest();
-	this->max_healthy_flow_max = std::numeric_limits<float>::lowest();
-	this->max_damaged_flow_max = std::numeric_limits<float>::lowest();
+	this->healthy_flow_max = std::numeric_limits<Real>::lowest();
+	this->damaged_flow_max = std::numeric_limits<Real>::lowest();
+	this->healthy_flow_area_max = std::numeric_limits<Real>::lowest();
+	this->damaged_flow_area_max = std::numeric_limits<Real>::lowest();
+	this->radius_change_max = std::numeric_limits<Real>::lowest();
+	this->average_healthy_flow_max = std::numeric_limits<Real>::lowest();
+	this->average_damaged_flow_max = std::numeric_limits<Real>::lowest();
+	this->max_healthy_flow_max = std::numeric_limits<Real>::lowest();
+	this->max_damaged_flow_max = std::numeric_limits<Real>::lowest();
 	this->inflow_edges_count_max = 0;
-	this->area_diff_max = std::numeric_limits<float>::lowest();
-	this->max_flow_change_max = std::numeric_limits<float>::lowest();
-	this->avg_flow_change_max = std::numeric_limits<float>::lowest();
-	this->flow_change_max = std::numeric_limits<float>::lowest();
+	this->area_diff_max = std::numeric_limits<Real>::lowest();
+	this->max_flow_change_max = std::numeric_limits<Real>::lowest();
+	this->avg_flow_change_max = std::numeric_limits<Real>::lowest();
+	this->flow_change_max = std::numeric_limits<Real>::lowest();
 }
 
 NodeMinMax::NodeMinMax(NodeData* nodeData)

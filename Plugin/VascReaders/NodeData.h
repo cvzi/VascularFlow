@@ -7,15 +7,15 @@
 typedef struct IntersectionData
 {
 	size_t segmentIndex;
-	float length;
-	float radius;
+	Real length;
+	Real radius;
 } IntersectionData;
 
 class NodeData
 {
 public:
 
-	NodeData(float healthy_flow, float damaged_flow, std::list<IntersectionData*>* intersectionDataList);
+	NodeData(Real healthy_flow, Real damaged_flow, std::list<IntersectionData*>* intersectionDataList);
 	NodeData();
 	~NodeData();
 	IntersectionData** GetInvolvedEdges() const;
@@ -23,25 +23,25 @@ public:
 	size_t InvolvedEdgesSize() const;
 	void SetInvolvedEdgesSize(size_t v);
 
-	float healthy_flow;
-	float damaged_flow;
-	float healthy_flow_area;
-	float damaged_flow_area;
+	Real healthy_flow;
+	Real damaged_flow;
+	Real healthy_flow_area;
+	Real damaged_flow_area;
 
-	float average_healthy_flow;
-	float average_damaged_flow;
+	Real average_healthy_flow;
+	Real average_damaged_flow;
 
-	float max_healthy_flow;
-	float max_damaged_flow;
+	Real max_healthy_flow;
+	Real max_damaged_flow;
 
-	float radius_change;
+	Real radius_change;
 
 	unsigned int inflow_edges_count;
 
-	float area_diff() const;
-	float max_flow_change() const;
-	float avg_flow_change() const;
-	float flow_change() const;
+	Real area_diff() const;
+	Real max_flow_change() const;
+	Real avg_flow_change() const;
+	Real flow_change() const;
 
 
 private:

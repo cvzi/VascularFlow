@@ -13,6 +13,16 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}"
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 
+
+# Use float or double
+option(USE_DOUBLE_PRECISION "Use double precision (Real=double, VtkRealArray=vtkDoubleArray)" OFF)
+if(USE_DOUBLE_PRECISION)
+    add_compile_definitions(USE_DOUBLE_PRECISION)
+endif()
+
+
+
+
 message("ParaView version: ${ParaView_VERSION}")
 
 if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)

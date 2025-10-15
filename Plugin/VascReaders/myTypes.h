@@ -2,6 +2,33 @@
 #define CGALTYPES_H
 
 #include <ostream>
+
+// Switch numeric precision by defining USE_DOUBLE_PRECISION:
+//   (undefined)              -> uses float (default)
+//   -DUSE_DOUBLE_PRECISION   -> uses double
+#if defined(USE_DOUBLE_PRECISION)
+using Real = double;
+#else
+using Real = float;
+#endif
+
+// VTK array type alias for Real
+#if defined(USE_DOUBLE_PRECISION)
+#include <vtkDoubleArray.h>
+using VtkRealArray = vtkDoubleArray;
+#else
+#include <vtkFloatArray.h>
+using VtkRealArray = vtkFloatArray;
+#endif
+
+// Decide reading precision for HDF5 files
+#if defined(USE_DOUBLE_PRECISION)
+#define HDF5_REAL_TYPE H5T_NATIVE_DOUBLE
+#else
+#define HDF5_REAL_TYPE H5T_NATIVE_FLOAT
+#endif
+
+
 #include <sstream>
 #include <string>
 #include <iostream>
@@ -41,13 +68,13 @@
 
 
 // Useful typedefs
-typedef CGAL::Simple_cartesian<float> K;
+typedef CGAL::Simple_cartesian<Real> K;
 typedef K::FT FT;
 typedef K::Point_3 Point;
 typedef K::Plane_3 Plane;
 typedef K::Segment_3 Segment;
 typedef K::Triangle_3 Triangle;
-typedef CGAL::Box_intersection_d::Box_d<float, 3, CGAL::Box_intersection_d::ID_NONE> Box;
+typedef CGAL::Box_intersection_d::Box_d<Real, 3, CGAL::Box_intersection_d::ID_NONE> Box;
 typedef K::Iso_cuboid_3 Iso_cuboid;
 typedef CGAL::Point_set_3<Point> Point_set;
 typedef Point_set::Point_map Point_map;
@@ -66,7 +93,7 @@ typedef boost::iterator_range<CGAL::Traversal_iterator<Node> > Node_range;
 
 struct Vertex
 {
-	float x, y, z;
+	Real x, y, z;
 };
 
 struct NodeId
@@ -156,12 +183,12 @@ NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
 } \
-float d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
+Real d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
 if (d == 0) { \
 	return false; \
 } \
-float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
-float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
+Real p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
+Real p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
 if (node.is_leaf()) { \
 	return p_min >= selected_min && p_max <= selected_max; \
 } \
@@ -178,12 +205,12 @@ NodeMinMax* minMax = Cache.get_cell_min_max(node).get(); \
 if (minMax == nullptr) { \
 	return false; \
 } \
-float d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
+Real d = rootMinMax-> member ## _max - rootMinMax-> member ## _min; \
 if (d == 0) { \
 	return false; \
 } \
-float p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
-float p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
+Real p_min = ((minMax-> member ## _min - rootMinMax-> member ## _min) * 100) / d; \
+Real p_max = ((minMax-> member ## _max - rootMinMax-> member ## _min) * 100) / d; \
 return p_min < selected_min || p_max > selected_max; \
 }
 
