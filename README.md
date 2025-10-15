@@ -72,7 +72,7 @@ In the `Properties` panel, press Apply to generate the octree. The octree will a
 You can configure the plugin further in the `Properties` panel:
 
 **Bucket size**:
-The bucket size is the number of vertices in each octree leaf.
+The bucket size is the maximum number of vertices in each octree leaf.
 
 **Filter by value/by percent**:
 When enabled, the reader will filter the octree cells with an interval query on the octree.
