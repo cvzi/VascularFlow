@@ -14,10 +14,10 @@ if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)
   # ParaView 5.6
   include(${VTK_USE_FILE})
 
-  add_paraview_plugin(VascReaders "1.0"
-    SERVER_MANAGER_XML VascReader.xml
+  add_paraview_plugin(VascularFlow "1.0"
+    SERVER_MANAGER_XML VascularOctree.xml
     SERVER_MANAGER_SOURCES
-      vtkVascReader.cxx
+      vtkVascularOctree.cxx
     SOURCES
       VascCache.cxx
       NodeData.cxx
@@ -27,20 +27,20 @@ if(ParaView_VERSION VERSION_LESS_EQUAL 5.6)
     )
 
   # Set C++ standard 17
-  target_compile_features(VascReaders PRIVATE cxx_std_17)
+  target_compile_features(VascularFlow PRIVATE cxx_std_17)
 
   # Link with CGAL
-  target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
+  target_link_libraries(VascularFlow PRIVATE CGAL::CGAL)
 
   # Include missing vtkhdf5 headers
   # See https://discourse.paraview.org/t/compile-a-reader-plugin-using-hdf5/1864
-  target_include_directories(VascReaders PRIVATE
+  target_include_directories(VascularFlow PRIVATE
    /opt/paraviewopenfoam56/include/paraview-5.6/vtkhdf5
    /opt/paraviewopenfoam56/include/paraview-5.6/vtkhdf5/src)
 
 
   # TODO can this be removed?
-  target_compile_definitions(VascReaders PRIVATE
+  target_compile_definitions(VascularFlow PRIVATE
     ISOTROPICREMESHINGFILTERS_EXPORT=
     CGAL_ISOTROPIC_REMESHING_NO_MODULE)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
@@ -51,7 +51,7 @@ else()
   # in the UI
 
   set(classes
-    vtkVascReader
+    vtkVascularOctree
     VascCache
     NodeData
     NodeMinMax
@@ -64,16 +64,16 @@ else()
     NodeMinMax.h
     OctreeIterator.h)
 
-  vtk_module_add_module(VascReaders FORCE_STATIC
+  vtk_module_add_module(VascularFlow FORCE_STATIC
     SOURCES myTypes.cxx
     CLASSES ${classes}
     PRIVATE_HEADERS ${private_headers})
 
-  paraview_add_server_manager_xmls(XMLS VascReader.xml)
+  paraview_add_server_manager_xmls(XMLS VascularOctree.xml)
 
   # Link with CGAL
-  target_link_libraries(VascReaders PRIVATE CGAL::CGAL)
+  target_link_libraries(VascularFlow PRIVATE CGAL::CGAL)
 
   # Set C++ standard 17
-  target_compile_features(VascReaders PRIVATE cxx_std_17)
+  target_compile_features(VascularFlow PRIVATE cxx_std_17)
 endif()

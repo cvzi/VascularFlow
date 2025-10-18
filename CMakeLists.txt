@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
-project(Vasc_Reader)
+project(Vascular_Octree)
 enable_language(CXX)
 
 #If the plugin is used internally (inside Paraview's source directory),
@@ -38,7 +38,7 @@ else()
   # --------------------
   #  `paraview_plugin_build` uses `add_subdirectory` so it has to be in a sub-directory
   paraview_plugin_scan(
-    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/VascReader.plugin"
+    PLUGIN_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Plugin/VascularOctree.plugin"
     ENABLE_BY_DEFAULT ON
     HIDE_PLUGINS_FROM_CACHE ON
     PROVIDES_PLUGINS  plugins

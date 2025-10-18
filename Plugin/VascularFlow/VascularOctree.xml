@@ -1,15 +1,15 @@
 <ServerManagerConfiguration>
 	<ProxyGroup name="sources">
-		<SourceProxy name="VascReader" class="vtkVascReader" label="Vascular HDF5 reader">
+		<SourceProxy name="VascularOctree" class="vtkVascularOctree" label="Vascular Octree from HDF5">
 			<Documentation short_help="Read HDF5 vascular data sets" long_help="Generates an octree to view large vascular networks">
-				This source generates an octree from a vascular network from an HDF5 file.
+				This plugin generates an octree from a vascular network from an HDF5 file.
 				It outputs an unstructured grid with the octree and a polydata with the edges of the vascular network.
 			</Documentation>
 			<!-- Dialog to choose the input -->
 			<StringVectorProperty name="FileName" animateable="0" command="SetFileName" number_of_elements="1">
 				<FileListDomain name="files"/>
 				<Documentation>
-					This property specifies the file name for the Vasc reader.
+					Filename of the HDF5 vascular dataset to read.
 				</Documentation>
 			</StringVectorProperty>
 			<!-- Elements of configuration of the filter -->
@@ -51,6 +51,7 @@
 				<ArraySelectionInformationHelper attribute_name="ScalarSelection" />
 			</StringVectorProperty>
 
+
 			<StringVectorProperty name="ScalarSelectionArrayStatus" command="SetScalarSelectionArrayStatus" number_of_elements="2" repeat_command="1" number_of_elements_per_command="2" element_types="2 0" information_property="ScalarSelectionArrayInfo" label="Filter by">
 				<ArraySelectionDomain name="array_list">
 					<RequiredProperties>
@@ -61,6 +62,7 @@
 					This property contains a list of the available scalar arrays.
 				</Documentation>
 			</StringVectorProperty>
+
 
 			<IntVectorProperty name="MaxOctreeLevelsToDisplay" command="SetMaxOctreeLevelsToDisplay" default_values="0" label="Max. octree level" number_of_elements="1" panel_visibility="default">
 				<IntRangeDomain max="20" min="0" name="range" />
@@ -110,12 +112,37 @@
 
 			<OutputPort index="0" name="Octree" />
 			<OutputPort index="1" name="Edges" />
-			<!-- Show in the Filters menu under "HDF5"-->
 			<Hints>
+				<!-- Show in the Filters menu under "HDF5"-->
 				<ReaderFactory extensions="hdf5 h5" file_description="Vascular dataset (Hierarchical Data Format 5)" />
 				<View type="RenderView" port="0" />
 				<View type="None" port="1" />
+
+
 			</Hints>
+
+
+			<!-- Group related properties together-->
+			<PropertyGroup label="Interval Query">
+				<Property name="ScalarFilterEnabled"/>
+				<Property name="PercentageFilterEnabled"/>
+				<Property name="ScalarFilterInverted"/>
+				<Property name="ScalarSelectionArrayStatus" />
+				<Property name="ScalarRange"/>
+			</PropertyGroup>
+
+			<PropertyGroup label="Display Options">
+				<Property name="ShowEdgesEnabled"/>
+				<Property name="ShowEdgesLevel"/>
+				<Property name="MaxOctreeLevelsToDisplay"/>
+			</PropertyGroup>
+
+			<PropertyGroup label="Subtree Selection">
+				<Property name="SubtreeEnabled"/>
+				<Property name="SubtreeLevel"/>
+				<Property name="SubtreePoint"/>
+			</PropertyGroup>
+			
 		</SourceProxy>
 	</ProxyGroup>
 </ServerManagerConfiguration>

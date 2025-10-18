@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#ifndef vtkVascReader_h
-#define vtkVascReader_h
+#ifndef vtkVascularOctree_h
+#define vtkVascularOctree_h
 #include <vtkFiltersCoreModule.h>
 #include <vtkUnstructuredGridAlgorithm.h>
 #include <vtkDataArraySelection.h>
@@ -18,12 +18,12 @@
 
 
 // Inherit from the desired filter
-class vtkVascReader : public vtkUnstructuredGridAlgorithm
+class vtkVascularOctree : public vtkUnstructuredGridAlgorithm
 {
 public:
 	// VTK requirements
-	static vtkVascReader* New();
-	vtkTypeMacro(vtkVascReader, vtkUnstructuredGridAlgorithm);
+	static vtkVascularOctree* New();
+	vtkTypeMacro(vtkVascularOctree, vtkUnstructuredGridAlgorithm);
 	// Prints the values of the specific data
 	void PrintSelf(ostream& os, vtkIndent indent) override;
 
@@ -67,17 +67,14 @@ public:
 	vtkSetMacro(SubtreeLevel, int);
 	vtkGetMacro(SubtreeLevel, int);
 
-	//@{
-	/** Array selector
-	 */
+
+	//Array selector for interval queries:
 	int GetNumberOfScalarSelectionArrays();
 	const char* GetScalarSelectionArrayName(int index);
 	int GetScalarSelectionArrayStatus(const char* name);
 	void SetScalarSelectionArrayStatus(const char* name, int status);
-
 	void DisableAllScalarSelectionArrays();
 	void EnableAllScalarSelectionArrays();
-	//@}
 
 
 	// Pipeline functions:
@@ -88,13 +85,12 @@ public:
 	int FillOutputPortInformation(int, vtkInformation* info)override;
 
 protected:
-	vtkVascReader();
-	~vtkVascReader();
+	vtkVascularOctree();
+	~vtkVascularOctree();
 
 	int RequestInformation(vtkInformation*, vtkInformationVector**, vtkInformationVector*) override;
 	// The input file's name.
 	char* FileName;
-
 
 	vtkNew<vtkCallbackCommand> SelectionObserver;
 	vtkNew<vtkDataArraySelection> PointDataArraySelection;
@@ -199,8 +195,8 @@ private:
 
 
 	// Not implemented TODO ?
-	vtkVascReader(const vtkVascReader&);
-	void operator=(const vtkVascReader&);
+	vtkVascularOctree(const vtkVascularOctree&);
+	void operator=(const vtkVascularOctree&);
 
 };
 

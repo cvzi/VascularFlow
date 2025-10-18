@@ -1,4 +1,4 @@
-# 🩸 VascReaders - ParaView Plugin for Vascular Network Visualization
+# 🩸 VascularFlow - ParaView Plugin for Vascular Network Visualization
 
 A [ParaView](https://www.paraview.org/) plugin that reads **vascular network data** from an **HDF5** file and generates an **octree** representation.
 
@@ -78,7 +78,7 @@ cmake -DUSE_DOUBLE_PRECISION=ON ...
 2. Navigate to: `Tools → Manage Plugins → Load New`.
 3. Open the plugin library located at:
    ```
-   {BUILD_DIR}/bin/paraview-5.11/plugins/VascReader/Release/
+   {BUILD_DIR}/bin/paraview-5.11/plugins/VascularOctree/Release/
    ```
 4. Select the plugin library file and click **Close**.
 5. Open a `.hdf5` dataset via `File → Open`.

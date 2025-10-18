@@ -1,5 +1,5 @@
 NAME
-  VascReaders
+  VascularFlow
 DEPENDS
   VTK::FiltersCore
   VTK::hdf5
