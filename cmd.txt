@@ -1,4 +1,0 @@
-cmake-gui -DCMAKE_PREFIX_PATH=C:\dev\pv\pvb\install -DCMAKE_BUILD_TYPE=Release C:\Users\cuzi\Dropbox\Uni\Praktikum\cgal\plugin
-
-paraview -v MAX -l out.log,MAX
-
