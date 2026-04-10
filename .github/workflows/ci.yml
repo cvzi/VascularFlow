@@ -62,7 +62,7 @@ jobs:
       working-directory: ${{github.workspace}}/build
       run: xvfb-run ctest -j 2 --output-on-failure || xvfb-run ctest -j 1 --rerun-failed -VV
 
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v7
       with:
         name: build-${{ matrix.paraview_version }}
         path: ${{github.workspace}}/build
